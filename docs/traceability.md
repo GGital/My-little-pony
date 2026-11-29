@@ -133,7 +133,7 @@ test (component test or Playwright) · **M** manual check with recorded evidence
 | NFR-13 | Environment config, no secrets, health check, Docker-ready | SR-04 | Sprint 1 (design) | AC-SR4-01 · I, M → **Pass**: TEST-SR4-01 | Lab 5 (Docker, CI/CD, GCP) |
 | NFR-14 | Every AC linked to a test; every BR has a negative test | SR-07 | Sprint 1 | AC-SR7-01 · M (traceability review) → **Pass**: TEST-SR7-01 | 2, 3 (at `v1.0.0`: AC-SR7-02 → **Planned**: TEST-SR7-02) |
 | NFR-15 | Schema validation, no state change by GET, text shown as text | SR-02, Feature-C | Sprint 1 | AC-SR2-02, AC-SR2-03, AC-C-06 · I, E → **Pass**: TEST-SR2-02, TEST-SR2-03, TEST-SR2-05, TEST-C-06 | 2, 3 |
-| NFR-16 | 5 failed sign-ins in 10 min → 429 | Feature-T | Sprint 3 | AC-T-01 … 05 · U, I, C → **Planned**: TEST-T-01 … 05 (Sprint 3 STS) | — |
+| NFR-16 | 5 failed sign-ins in 10 min → 429 | Feature-T | Sprint 3 | AC-T-01 … 05 · U, I, C → **Pass**: TEST-T-01 … 06 (Sprint 3 STS; red `cf56d8d`, green `b7e2447`; release candidate `4f61f77`; live S3-T01 on `v0.3.0`) | — |
 | NFR-17 | Safe image uploads (CH-11) | Feature-V, SR-04 | Sprint 3 | AC-V-01, AC-V-03, AC-V-06 · U, I, M → **Planned**: TEST-V-01, TEST-V-03, TEST-V-06 (Sprint 3 STS) | — |
 | NFR-18 | Pairing 256 entries < 1 s; no rematch in 1,000 tournaments (CH-12) | Feature-W | Sprint 3 | AC-W-03, AC-W-07 · U (property, benchmark) → **Planned**: TEST-W-03, TEST-W-07 (Sprint 3 STS) | — |
 
@@ -307,3 +307,4 @@ in the Sprint 2 contracts PR (S2-00), and the course's approved-scope rule for D
 | v0.12 | 27 Nov 2026 | S2-08 release records: covers the S2-07 and S2-09 rows above. FR-08, FR-09, FR-28 (Sprint 2 ACs), BR-08, BR-09, BR-15 and NFR-10 (AC-C-08) Pass from their Issues' green commits, rerun on the release candidate `2075544`; JRN-03 added to FR-08, FR-09 and FR-28; all 15 Sprint 2 requirements Pass; NFR-08 names TEST-SR5-05 (renumbered from TEST-SR5-02, which is Sprint 3's axe scan) | Team (AI-assisted) |
 | #118 | 27 Nov 2026 | Deliverable 2 check of the Sprint 3 rows: AC-X-07 added to NFR-10 and AC-SR7-02 to NFR-14, so all 53 Sprint 3 ACs are traced; §2.5 BR-14 adds Feature-W and X (AC-W-05, AC-X-06), NFR-10 adds R and X; the duplicated NFR-05 row and two pasted matrix cells removed. No status changes | Team (AI-assisted) |
 | S3-01 | 28 Nov 2026 | FR-21, FR-22, BR-18 and BR-19 Pass from S3-01 (red `89e0f29`, green `b908ca1`); NFR-05 Sprint 3 re-verification TEST-P-06 | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | NFR-16 Pass: TEST-T-01 … 06 on the v0.3.0 release candidate and live S3-T01 | Team (AI-assisted) |

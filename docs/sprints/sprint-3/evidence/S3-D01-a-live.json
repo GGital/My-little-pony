@@ -1,0 +1,13 @@
+{
+  "id": "S3-D01-a",
+  "action": "Quantum Cards publishes \"S3-D01 live check 11-29 13:11\", starting in 62 minutes",
+  "expected": "\"Your event is live.\" on the event page",
+  "actual": {
+    "eventId": 65,
+    "toast": "Your event is live."
+  },
+  "url": "https://tcg-event-hub-932557875237.asia-southeast1.run.app/events/65",
+  "time": "2026-11-29T06:11:36.958Z",
+  "deployedCommit": "424eb6f2ce6b10caa2277b3b18506da74a342329",
+  "screenshot": "S3-D01-a-live.png"
+}

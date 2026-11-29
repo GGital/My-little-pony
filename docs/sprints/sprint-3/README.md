@@ -87,8 +87,8 @@ submitted candidate and never says more than the evidence shows.
 
 | Feature / defect | Issue | Current status (27 Nov) | Achieved AC · tested commit | Remaining action | Depends on | Owner, target |
 |---|---|---|---|---|---|---|
-| Feature-P check-in and undo (AC-P-01 … 06) | [#96](https://github.com/GGital/My-little-pony/issues/96) | Implemented (PR open) | AC-P-01 … 06 · tested `b908ca1` | Review on the real database; merge into `sprint-3-staging`; JRN-05 with Q and S (S3-09) | Tests first, then implement; TEST-P-06 race 20 rounds; seed EV-10; red/green in `sts.md` §5 | `v0.2.0` (released 27 Nov) | Phattaratorn, 30 Nov – 1 Dec |
-| Feature-T sign-in throttling (AC-T-01 … 05) | [#97](https://github.com/GGital/My-little-pony/issues/97) | Implemented (PR open) | AC-T-01 … 05 · tested `b7e2447` | Review on the real database; merge into `sprint-3-staging`; JRN-06 | `v0.2.0` (released 27 Nov) | Praewa, 30 Nov – 1 Dec |
+| Feature-P check-in and undo (AC-P-01 … 06) | [#96](https://github.com/GGital/My-little-pony/issues/96) | Accepted | AC-P-01 … 06 · tested on `4f61f77`, released in `v0.3.0` (`424eb6f`), live S3-D01 Pass | JRN-05 with Q and S (S3-09) | `v0.2.0` | Phattaratorn; merged 28 Nov (#119) |
+| Feature-T sign-in throttling (AC-T-01 … 05) | [#97](https://github.com/GGital/My-little-pony/issues/97) | Accepted | AC-T-01 … 05 (TEST-T-01 … 06) · tested on `4f61f77`, released in `v0.3.0` (`424eb6f`), live S3-T01 Pass | JRN-06 (S3-09) | `v0.2.0` | Praewa; merged 28 Nov (#120) |
 | Feature-Q attendance report (AC-Q-01 … 05) | [#98](https://github.com/GGital/My-little-pony/issues/98) | Planned | — | All ACs; the axe check on the report | S3-01 | Phattaratorn, 2 Dec |
 | Feature-V logo and banner (AC-V-01 … 07) | [#99](https://github.com/GGital/My-little-pony/issues/99) | Planned | — | Bucket and IAM, `MediaStore`, endpoints (30 Nov), UI states, deploy check V-06 | S2-09 | Praewa, 8 Dec |
 | Feature-R organizer summary (AC-R-01 … 05) | [#100](https://github.com/GGital/My-little-pony/issues/100) | Planned | — | All ACs | S3-02 | Phattaratorn, 3 Dec |
@@ -135,3 +135,4 @@ Issue. Sprint 3 adds:
 | #118 | 27 Nov 2026 | §2.1 UX enhancements in Sprint 3 scope: UX-18 and UX-21 … UX-28, each tied to an existing AC; UX-P1 … P5 not approved. §3: the focus limitation is now specified by AC-SR5-04 (UX-28) | Team (AI-assisted) |
 | S3-01 | 28 Nov 2026 | §3 (28 Nov): Feature-P is Implemented, AC-P-01 … 06 tested on `b908ca1`. Team decision 27 Nov (evening): the Deliverable 2 brief still asks for one Sprint 3 rule built and tested, so S3-01 (Phattaratorn) and S3-05 (Praewa) are built before 29 Nov after all; the 30 Nov dates of the #118 rows above are kept as history | Team (AI-assisted) |
 | S3-05 | 28 Nov 2026 | §3: Feature-T row, status and tested commit | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | §3: Feature-P and Feature-T are Accepted: released in `v0.3.0` (PR #121, `424eb6f`), deployed 29 Nov as revision tcg-event-hub-00020-qqz, live checks S3-D01, S3-T01 and S3-D02 Pass | Team (AI-assisted) |

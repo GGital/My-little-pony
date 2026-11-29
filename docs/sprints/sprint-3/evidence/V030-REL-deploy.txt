@@ -1,0 +1,30 @@
+# V030-REL: release v0.3.0 deploy (DoD-10)
+# action: merge of release PR #121 (sprint-3-staging 4f61f77 -> main) starts Deploy demo
+# expected: tests green; migration job applies 20261128000000_s3-01_attendance and 20261128010000_s3-05_login_attempt and the seed; Cloud Run serves the merge SHA at 100 %; smoke test passes with /api/version = merge SHA
+# actual: see below; /api/version read at 2026-11-29T05:51:18Z: {"commit":"424eb6f2ce6b10caa2277b3b18506da74a342329"}
+# commit: 424eb6f2ce6b10caa2277b3b18506da74a342329 (tree = 4f61f77); run: https://github.com/GGital/My-little-pony/actions/runs/46230332648
+
+## jobs
+test / test-and-docker: success (2026-11-29T05:43:01Z - 2026-11-29T05:48:27Z)
+deploy: success (2026-11-29T05:48:32Z - 2026-11-29T05:50:45Z)
+
+## deploy job, selected lines
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/tcg-event-hub/tcg-event-hub:$IMAGE_TAG"
+#21 exporting to image
+#21 naming to asia-southeast1-docker.pkg.dev/cpe334-en007/tcg-event-hub/tcg-event-hub:424eb6f2ce6b10caa2277b3b18506da74a342329 done
+#21 unpacking to asia-southeast1-docker.pkg.dev/cpe334-en007/tcg-event-hub/tcg-event-hub:424eb6f2ce6b10caa2277b3b18506da74a342329
+#21 unpacking to asia-southeast1-docker.pkg.dev/cpe334-en007/tcg-event-hub/tcg-event-hub:424eb6f2ce6b10caa2277b3b18506da74a342329 1.6s done
+Execution [tcg-event-hub-migrate-sgbwv] has successfully completed.
+Service [tcg-event-hub] revision [tcg-event-hub-00020-qqz] has been deployed and is serving 100 percent of traffic.
+Service URL: https://tcg-event-hub-932557875237.asia-southeast1.run.app
+  100% LATEST (currently tcg-event-hub-00020-qqz)
+Service URL: https://tcg-event-hub-kwdr2zue6a-as.a.run.app
+PASS /api/health
+PASS /api/ready
+PASS /
+PASS /api/events
+PASS /api/version
+  echo "- Commit image tag: \`$IMAGE_TAG\`"
+  echo "- Smoke test: passed (health, readiness/DB, HTML page, events, running commit = image tag)."
