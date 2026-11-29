@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '../../src/auth/AuthContext';
 import { SignInPage } from '../../src/routes/pages/SignInPage';
@@ -33,7 +33,8 @@ describe('TEST-T-05 (C) sign-in page with a 429 (AC-T-05, NFR-16)', () => {
     expect(alert).toHaveTextContent(MESSAGE);
     expect(screen.getByLabelText('Email')).toHaveValue('mint@player.example');
     expect(screen.getByLabelText('Password')).toHaveValue('');
-    expect(alert).toHaveFocus();
+    // Focus moves in a passive effect after the alert renders; wait for it (CI run 46240426305 failed here once).
+    await waitFor(() => expect(alert).toHaveFocus());
     expect(screen.queryByText(/seconds? left|countdown|\d+:\d{2}/i)).toBeNull();
   });
 });
