@@ -1,6 +1,6 @@
 # Sprint 3 Feature Engineering Contracts
 
-Project: **TCG Event Hub** · Sprint 3 (23 Nov – 13 Dec 2026) · Document version: v0.2 — **draft for team review** (changes in §15)
+Project: **TCG Event Hub** · Sprint 3 (23 Nov – 13 Dec 2026) · Document version: v0.3 — approved in PR #76; Feature-P and Feature-T released in `v0.3.0` (changes in §15)
 Inputs: [`../../srs.md`](../../srs.md) v0.9 · [`../../features.md`](../../features.md) v0.7 ·
 [`../../traceability.md`](../../traceability.md) v0.12 · [`../../system-sds.md`](../../system-sds.md) v0.15 ·
 [`../plan.md`](../plan.md) v0.3 §4 · [`../../ui/design-direction.md`](../../ui/design-direction.md) v0.6 ·
@@ -725,3 +725,4 @@ here. Each one is linked to at least one AC above.
 | S3-01 | 28 Nov 2026 | S3-01: §0.2 E-08 `checkIn` gains `state` (NOT_YET, OPEN, CLOSED), so Behaviour 4 can say "opens at" or "closed at" without the page comparing times; §1 Data: the migration folder has a timestamp name (AGENTS.md §4); E-15 clears the check-in fields when it cancels an event with players already checked in (BR-19; the attendance rows keep the history); JRN-05: EV-4 belongs to Dragon's Den, not Quantum Cards. The server messages of the two new codes are fixed text; the page adds the player's name | Team (AI-assisted) |
 | S3-05 | 28 Nov 2026 | §5 Feature-T: the `LoginAttempt` migration is `20261128010000_s3-05_login_attempt` (timestamped folder, AGENTS.md §4), not `0005_sprint3_attendance`, which S3-01 replaced with its own timestamped folder. No AC changes | Team (AI-assisted) |
 | S3-05 | 29 Nov 2026 | §5 Feature-T: F is the 5th-newest failure (review of PR #120); sign-ins for one email are serialised, TEST-T-06 added | Team (AI-assisted) |
+| v0.3 | 29 Nov 2026 | `v0.3.0` release records (#122): covers the #118, S3-01 and S3-05 rows above; out of draft (approved in PR #76) | Team (AI-assisted) |

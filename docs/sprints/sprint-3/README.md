@@ -1,6 +1,6 @@
 # Sprint 3: engineering contracts, tests and Definition of Done
 
-Project: **TCG Event Hub** · Sprint 3 (23 Nov – 13 Dec 2026) · Version v0.2 — **draft for team review** (changes in §6)
+Project: **TCG Event Hub** · Sprint 3 (23 Nov – 13 Dec 2026) · Version v0.3 — approved in PR #76; Feature-P and Feature-T released in `v0.3.0` (changes in §6)
 
 | Document | What it is |
 |---|---|
@@ -28,7 +28,8 @@ Branches start from `sprint-3-staging`, named `feature/s3-<n>-<slug>` and create
 the rest of `sprint-2-staging` on 27 Nov, after `v0.2.0` was released (PR #117). The contracts (S3-00) were reviewed
 and merged with the Sprint 2 contracts in PR #76 (21 Nov). Deliverable 2 asks for the Sprint 3 specification documents
 to be complete, as they were for Sprints 1 and 2 before their code, and not for Sprint 3 code. So no Sprint 3 feature
-branch starts before **30 Nov** (team decision 27 Nov; [`../plan.md`](../plan.md), revised schedule of 27 Nov).
+branch was to start before **30 Nov** (team decision 27 Nov); that evening the team built S3-01 and S3-05 for the
+Deliverable 2 candidate after all, and both were released in `v0.3.0` (see §3 and the version history).
 
 | Issue | GitHub | Title | Contract | Tests it must make pass | Depends on | Student | Target |
 |---|---|---|---|---|---|---|---|
@@ -85,7 +86,7 @@ submitted candidate and never says more than the evidence shows.
 | **Tested** | merged into `sprint-3-staging`; the Sprint 1–3 suites pass on the merge commit |
 | **Accepted** | released on `main` in a tag and deployed; post-deploy check recorded |
 
-| Feature / defect | Issue | Current status (27 Nov) | Achieved AC · tested commit | Remaining action | Depends on | Owner, target |
+| Feature / defect | Issue | Current status (29 Nov) | Achieved AC · tested commit | Remaining action | Depends on | Owner, target |
 |---|---|---|---|---|---|---|
 | Feature-P check-in and undo (AC-P-01 … 06) | [#96](https://github.com/GGital/My-little-pony/issues/96) | Accepted | AC-P-01 … 06 · tested on `4f61f77`, released in `v0.3.0` (`424eb6f`), live S3-D01 Pass | JRN-05 with Q and S (S3-09) | `v0.2.0` | Phattaratorn; merged 28 Nov (#119) |
 | Feature-T sign-in throttling (AC-T-01 … 05) | [#97](https://github.com/GGital/My-little-pony/issues/97) | Accepted | AC-T-01 … 05 (TEST-T-01 … 06) · tested on `4f61f77`, released in `v0.3.0` (`424eb6f`), live S3-T01 Pass | JRN-06 (S3-09) | `v0.2.0` | Praewa; merged 28 Nov (#120) |
@@ -136,3 +137,4 @@ Issue. Sprint 3 adds:
 | S3-01 | 28 Nov 2026 | §3 (28 Nov): Feature-P is Implemented, AC-P-01 … 06 tested on `b908ca1`. Team decision 27 Nov (evening): the Deliverable 2 brief still asks for one Sprint 3 rule built and tested, so S3-01 (Phattaratorn) and S3-05 (Praewa) are built before 29 Nov after all; the 30 Nov dates of the #118 rows above are kept as history | Team (AI-assisted) |
 | S3-05 | 28 Nov 2026 | §3: Feature-T row, status and tested commit | Team (AI-assisted) |
 | #122 | 29 Nov 2026 | §3: Feature-P and Feature-T are Accepted: released in `v0.3.0` (PR #121, `424eb6f`), deployed 29 Nov as revision tcg-event-hub-00020-qqz, live checks S3-D01, S3-T01 and S3-D02 Pass | Team (AI-assisted) |
+| v0.3 | 29 Nov 2026 | `v0.3.0` release records (#122): covers the #118, S3-01, S3-05 and #122 rows above; out of draft (approved in PR #76) | Team (AI-assisted) |

@@ -8,7 +8,7 @@ answer "where is this built, when, and how do we know it works?":
 
 ```
  Stakeholder problem ─► Requirement ─► Feature / SR ─► Sprint ─► Acceptance criterion ─► Test ─► Result
-   (SRS §1.1)          (FR/BR/NFR)    (features.md)  (plan)    (Sprint contract, E)    (STS)   (Part F)
+   (SRS §1.1)          (FR/BR/NFR)    (features.md)  (plan)    (Sprint contract, E)    (STS)   (STS §6)
                         └──────────────── this document ───────────────┘
 ```
 
@@ -48,7 +48,7 @@ test (component test or Playwright) · **M** manual check with recorded evidence
 | Req. | What it requires (short) | Feature / SR | Established | Planned verification | Re-verified |
 |---|---|---|---|---|---|
 | FR-01 | Sign in, session with role | Feature-A | Sprint 1 | AC-A-01 · I, E → **Pass**: TEST-A-01 | 2, 3 |
-| FR-02 | One generic message for bad credentials | Feature-A | Sprint 1 | AC-A-02 · I → **Pass**: TEST-A-02 | 3 (Feature-T) |
+| FR-02 | One generic message for bad credentials | Feature-A | Sprint 1 | AC-A-02 · I → **Pass**: TEST-A-02 | 3 (Feature-T: TEST-T-03 **Pass**, a locked unknown email answers like a known one; `4f61f77`) |
 | FR-03 | Current-user request | Feature-A | Sprint 1 | AC-A-03 · I → **Pass**: TEST-A-03 | 2, 3 |
 | FR-04 | Sign-out ends the session | Feature-A | Sprint 1 | AC-A-04 · I, E → **Pass**: TEST-A-04 | 2, 3 |
 | FR-05 | Role navigation; protected pages redirect | Feature-C | Sprint 1 | AC-C-01, AC-C-02 · E → **Pass**: TEST-C-01, TEST-C-02 | 2, 3 |
@@ -254,7 +254,7 @@ These checks are run by a script against the documents, not counted by hand.
 ### 4.2 Approved changes since the first SRS draft
 
 A review pass on 4 Nov 2026 compared the SRS, the feature inventory and the diagrams line by line. These changes were
-made. Each still needs the teammate's approval in the spec Pull Request.
+made. They were approved in the spec Pull Requests (PR #1 for Sprint 1, PR #76 for Sprints 2 and 3).
 
 | Change | What changed | Why | Affects |
 |---|---|---|---|
@@ -270,9 +270,10 @@ made. Each still needs the teammate's approval in the spec Pull Request.
 | CH-10 | NFR-03 hashing changed from bcrypt to scrypt (D-15) | Chosen while writing the SDS: reuses reviewed TokTickIT code and avoids a native dependency in Docker | Feature-A, AC-A-05 |
 | CH-11 | Store identity and game: FR-29 … FR-31 (FR-30 includes the store's public contact details, D-37), NFR-17, X-01 and X-08 revised, X-14 added (SRS v0.6, 21 Nov 2026). Split by D-24: game in Sprint 2, images in Sprint 3 | Players need to know which card game an event is for, and stores asked to be recognisable in the list | Feature-U, Feature-V (new); Feature-D, J, L (re-verified) |
 | CH-12 | Swiss tournaments: FR-32 … FR-37, BR-21 … BR-24, NFR-18, X-05 narrowed, BR-16 exception D-32 (SRS v0.7, 21 Nov 2026), Sprint 3 (D-36) | Stores run tournaments and need pairings, results and a winner; the brief's "organizer management" covers it once check-in exists | Feature-W, Feature-X (new); Feature-P, S (re-verified) |
+| CH-13 | BR-02: a new event must start at least 60 minutes after it is created (D-39; Lab 7, Issue #77; released in `v0.1.2`, synced into Sprint 2 by #92) | Registration closes at the start, so an event starting minutes after it is published cannot realistically be found, joined and travelled to | Feature-D, Feature-K, Feature-L |
 
-No requirement was withdrawn and no ID was renumbered. CH-11 is a scope addition: it needs the teammate's approval
-in the Sprint 2 contracts PR (S2-00), and the course's approved-scope rule for Deliverable 2.
+No requirement was withdrawn and no ID was renumbered. CH-11 is a scope addition, approved in the Sprint 2 contracts PR #76 (S2-00) under the course's approved-scope rule. CH-13
+was approved by the TA before any code (D-39).
 
 ---
 
@@ -280,7 +281,9 @@ in the Sprint 2 contracts PR (S2-00), and the course's approved-scope rule for D
 
 - A Pull Request that adds or changes a requirement, feature, AC or test updates this matrix in the same PR.
 - At each sprint release, the "Planned verification" column gains the **actual test file/name and result**
-  (Deliverable 1 Part F results table). A requirement is "verified" only when its tests ran on the release commit.
+  (each sprint's STS §6). A requirement is "verified" only when its tests ran on the release commit. A **Pass** written
+  without a commit was recorded from that sprint's release candidate: Sprint 1 `fc429d9` (`v0.1.0`), Sprint 2 `2075544`
+  (`v0.2.0`); every Sprint 1 and 2 test passes again on the `v0.3.0` candidate `4f61f77`.
 - When a later sprint's contract is written, its rows gain AC IDs in the same `AC-<feature>-nn` form.
 - **Sprint 1 release (8 Nov 2026):** all 40 Sprint 1 rows show their tests and **Pass**, from the runs on `fc429d9`. The file and test names for each ID are in the STS §2, and the commands and counts in the STS §6.
 
@@ -308,3 +311,4 @@ in the Sprint 2 contracts PR (S2-00), and the course's approved-scope rule for D
 | #118 | 27 Nov 2026 | Deliverable 2 check of the Sprint 3 rows: AC-X-07 added to NFR-10 and AC-SR7-02 to NFR-14, so all 53 Sprint 3 ACs are traced; §2.5 BR-14 adds Feature-W and X (AC-W-05, AC-X-06), NFR-10 adds R and X; the duplicated NFR-05 row and two pasted matrix cells removed. No status changes | Team (AI-assisted) |
 | S3-01 | 28 Nov 2026 | FR-21, FR-22, BR-18 and BR-19 Pass from S3-01 (red `89e0f29`, green `b908ca1`); NFR-05 Sprint 3 re-verification TEST-P-06 | Team (AI-assisted) |
 | #122 | 29 Nov 2026 | NFR-16 Pass: TEST-T-01 … 06 on the v0.3.0 release candidate and live S3-T01 | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | §4.2 gains the CH-13 row; approval wording brought up to date; §5 says which release candidate a Pass without a commit comes from; FR-02 re-verified by Feature-T | Team (AI-assisted) |

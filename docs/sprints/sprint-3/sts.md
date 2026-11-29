@@ -1,6 +1,6 @@
 # Sprint 3 Software Test Specification (STS)
 
-Project: **TCG Event Hub** · Sprint 3 · Document version: v0.2 — **draft for team review** (changes in §8)
+Project: **TCG Event Hub** · Sprint 3 · Document version: v0.3 — approved in PR #76; Feature-P and Feature-T results recorded at `v0.3.0` (changes in §8)
 Contracts: [`feature-contracts.md`](feature-contracts.md) v0.2 · Issues and Definition of Done: [`README.md`](README.md) ·
 Earlier STS: [`../sprint-1/sts.md`](../sprint-1/sts.md), [`../sprint-2/sts.md`](../sprint-2/sts.md)
 
@@ -288,6 +288,7 @@ are the Sprint 3 TDD evidence in the 29 Nov PDF.
 
 | Item | Value |
 |---|---|
+| Interim release `v0.3.0` (Deliverable 2) | `424eb6f`, release candidate `4f61f77`: server **594 / 594**, client **233 / 233**, E2E **112 / 112**, 0 failed, 0 skipped; TEST-P-06 20 rounds; live S3-D01, S3-T01, S3-D02 and S2-F01 Pass on revision `tcg-event-hub-00020-qqz` (`evidence/V030-*`, `S3-D0*`, `S3-T01`, `S2-F01`) |
 | Release commit / tag | `v1.0.0` — Pending |
 | Server / client / E2E counts (passed / failed / skipped) | Pending |
 | Concurrency: TEST-P-06 and TEST-W-06, 20 rounds | Pending |
@@ -321,3 +322,4 @@ node scripts/perf.mjs events report summary
 | #118 | 27 Nov 2026 | TEST-SR5-04 follows AC-SR5-04: four journeys, with focus on the cancel notice after Cancel registration | Team (AI-assisted) |
 | S3-01 | 28 Nov 2026 | TEST-P-01 … 06 Pass on `b908ca1` (red `89e0f29`, `71745a0`); §5 S3-01 row with the red and green runs and the `FOR UPDATE` mutation check | Team (AI-assisted) |
 | #122 | 29 Nov 2026 | TEST-T-01 … 05 Pass from the v0.3.0 release-candidate run (`4f61f77`, server 594 / 594); TEST-T-06, added by S3-05 (#120) and in its §5 row, gets its §2 row | Team (AI-assisted) |
+| v0.3 | 29 Nov 2026 | `v0.3.0` release records (#122): covers the #118, S3-01, S3-05 and #122 rows above; out of draft (approved in PR #76); §6 gains the interim `v0.3.0` row | Team (AI-assisted) |
