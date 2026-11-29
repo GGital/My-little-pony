@@ -2,7 +2,7 @@
 
 Project: **TCG Event Hub** — Event Registration and Attendance System
 Document version: v0.7 — approved in PR #76 (CH-11 incl. store contact, CH-12, D-38 theme); v0.2 approved in PR #1 (4 Nov 2026)
-Source of requirements: [`docs/srs.md`](srs.md) v0.7 · Next document: `docs/traceability.md`
+Source of requirements: [`docs/srs.md`](srs.md) v0.9 (no requirement changes since v0.7) · Next document: `docs/traceability.md`
 
 This is step 2 of the course design process. The whole product is split into **features**: pieces small enough to
 specify, build, test and review on their own, yet large enough to give a user something they can see. Each feature
@@ -158,3 +158,4 @@ Both students review each other's Pull Requests, so each student reads and appro
 | v0.6 | 21 Nov 2026 | Feature-U scope gains the store's public contact details (FR-30, D-37) | Team (AI-assisted) |
 | v0.7 | 21 Nov 2026 | Feature-C: theme revised in Sprint 2 (D-38, Deep Lagoon, Inter, Manrope) | Team (AI-assisted) |
 | #122 | 29 Nov 2026 | Header: v0.7 was approved in PR #76 (it still said "draft for team review") | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | Source line names SRS v0.9 | Team (AI-assisted) |

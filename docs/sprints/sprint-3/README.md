@@ -40,9 +40,9 @@ Deliverable 2 candidate after all, and both were released in `v0.3.0` (see §3 a
 | S3-06 | [#99](https://github.com/GGital/My-little-pony/issues/99) | Feature-V: store logo and event banner (bucket, API, UI) | §6 | TEST-V-01 … 07 | S2-09 | 2 (Praewa) | 30 Nov (API) · 8 Dec (UI) |
 | S3-03 | [#100](https://github.com/GGital/My-little-pony/issues/100) | Feature-R: organizer summary | §3 | TEST-R-01 … 05 | S3-02 | 1 (Phattaratorn) | Thu 3 Dec |
 | S3-04 | [#101](https://github.com/GGital/My-little-pony/issues/101) | Feature-S: participant history | §4 | TEST-S-01 … 05 | S3-01 | 2 (Praewa) | Fri 4 Dec |
-| S3-10 | [#102](https://github.com/GGital/My-little-pony/issues/102) | Feature-W: Swiss pairing engine, start, rounds, drops | §7 | TEST-W-01 … 07 | S3-01 | 1 (Phattaratorn) | 5 Dec (engine) · 10 Dec |
+| S3-10 | [#102](https://github.com/GGital/My-little-pony/issues/102) | Feature-W: Swiss pairing engine, start, rounds, drops | §7 | TEST-W-01 … 07 | S3-01 | 1 (Phattaratorn) | 5 Dec (engine) · Tue 8 Dec |
 | S3-11 | [#103](https://github.com/GGital/My-little-pony/issues/103) | Feature-X: results, standings, finish, player view | §8 | TEST-X-01 … 07 | S3-10, S3-04 | 2 (Praewa) | Thu 10 Dec |
-| S3-07 | [#104](https://github.com/GGital/My-little-pony/issues/104) | SR-05: accessibility scan, keyboard walk-through, fixes | §9 | TEST-SR5-02 … 04 | all screens | 1 (Phattaratorn) | Thu 10 Dec |
+| S3-07 | [#104](https://github.com/GGital/My-little-pony/issues/104) | SR-05: accessibility scan, keyboard walk-through, fixes | §9 | TEST-SR5-02 … 04 | all screens | 1 (Phattaratorn) | Fri 11 Dec |
 | S3-08 | [#105](https://github.com/GGital/My-little-pony/issues/105) | SR-06: performance seed and load run | §10 | TEST-SR6-01, 02 | S3-03 | 2 (Praewa) | Thu 10 Dec |
 | S3-09 | [#106](https://github.com/GGital/My-little-pony/issues/106) | Integration, UAT re-tests, release `v1.0.0`, video | §11 … §13 | JRN-05 … 08, TEST-SR7-02, regression | all | both | Sun 13 Dec |
 
@@ -94,13 +94,13 @@ submitted candidate and never says more than the evidence shows.
 | Feature-V logo and banner (AC-V-01 … 07) | [#99](https://github.com/GGital/My-little-pony/issues/99) | Planned | — | Bucket and IAM, `MediaStore`, endpoints (30 Nov), UI states, deploy check V-06 | S2-09 | Praewa, 8 Dec |
 | Feature-R organizer summary (AC-R-01 … 05) | [#100](https://github.com/GGital/My-little-pony/issues/100) | Planned | — | All ACs | S3-02 | Phattaratorn, 3 Dec |
 | Feature-S participant history (AC-S-01 … 05) | [#101](https://github.com/GGital/My-little-pony/issues/101) | Planned | — | All ACs | S3-01 | Praewa, 4 Dec |
-| Feature-W Swiss pairings (AC-W-01 … 07) | [#102](https://github.com/GGital/My-little-pony/issues/102) | Planned | — | Pairing engine and property test first (NFR-18), then endpoints and the pairings screen; seed EV-11; decide on the fallback on 8 Dec if late | S3-01 | Phattaratorn, 5 Dec (engine), 10 Dec |
+| Feature-W Swiss pairings (AC-W-01 … 07) | [#102](https://github.com/GGital/My-little-pony/issues/102) | Planned | — | Pairing engine and property test first (NFR-18), then endpoints and the pairings screen; seed EV-11; decide on the fallback on 8 Dec if late | S3-01 | Phattaratorn, 5 Dec (engine), 8 Dec |
 | Feature-X results and standings (AC-X-01 … 07) | [#103](https://github.com/GGital/My-little-pony/issues/103) | Planned | — | Results, standings with the worked fixture, finish, player view, History placing | S3-10, S3-04 | Praewa, 10 Dec |
-| SR-05 accessibility (AC-SR5-02 … 04) | [#104](https://github.com/GGital/My-little-pony/issues/104) | Planned | — | Scan, fixes, keyboard record (M evidence) | all screens | Phattaratorn, 10 Dec |
+| SR-05 accessibility (AC-SR5-02 … 04) | [#104](https://github.com/GGital/My-little-pony/issues/104) | Planned | — | Scan, fixes, keyboard record (M evidence) | all screens | Phattaratorn, 11 Dec |
 | SR-06 performance (AC-SR6-01, 02) | [#105](https://github.com/GGital/My-little-pony/issues/105) | Planned | — | Perf seed, load run, indexes if needed (M evidence) | S3-03 | Praewa, 10 Dec |
 | SR-07, journeys, release (AC-SR7-02, JRN-05 … 08) | [#106](https://github.com/GGital/My-little-pony/issues/106) | Planned | — | Regression, UAT re-tests of the Lab 6 cases, `v1.0.0`, demo video of at most 10 minutes | all | Both, 12–13 Dec |
 
-No defect is open on 27 Nov 2026 (the Lab 6 findings are closed; #64 is delivered by S2-04). One known limitation
+One defect is open on 29 Nov 2026, S2-FOCUS (the Lab 6 findings are closed; #64 is delivered by S2-04). This known limitation
 comes from the Sprint 2 release (Sprint 2 `sts.md` §6): where focus goes after a confirmed Cancel registration is not
 yet tested. AC-SR5-04 now specifies it (UX-28), and S3-07 ([#104](https://github.com/GGital/My-little-pony/issues/104))
 builds and tests it. Sprint 2 rows are tracked in the Sprint 2 README and `sts.md` §5; they are not repeated here.
@@ -138,3 +138,4 @@ Issue. Sprint 3 adds:
 | S3-05 | 28 Nov 2026 | §3: Feature-T row, status and tested commit | Team (AI-assisted) |
 | #122 | 29 Nov 2026 | §3: Feature-P and Feature-T are Accepted: released in `v0.3.0` (PR #121, `424eb6f`), deployed 29 Nov as revision tcg-event-hub-00020-qqz, live checks S3-D01, S3-T01 and S3-D02 Pass | Team (AI-assisted) |
 | v0.3 | 29 Nov 2026 | `v0.3.0` release records (#122): covers the #118, S3-01, S3-05 and #122 rows above; out of draft (approved in PR #76) | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | Team decision 29 Nov: W, X and SR-05 no longer share 10 Dec. S3-10 W endpoints and screen Tue 8 Dec (with the fallback decision), S3-11 X Thu 10 Dec after W, S3-07 SR-05 Fri 11 Dec after all screens; §3 names S2-FOCUS as the one open defect | Team (AI-assisted) |

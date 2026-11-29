@@ -203,7 +203,7 @@ accepted) is kept in the README §3 table, so a test result is never used as a f
 | TEST-SR6-01 | M | AC-SR6-01, NFR-12 | the perf database, production build | `node scripts/perf.mjs events report` | p95 < 500 ms for E-04 ×2 and E-20 | `docs/sprints/sprint-3/evidence/perf-<commit>.txt` | Pending |
 | TEST-SR6-02 | M | AC-SR6-02, NFR-12 | the same | `node scripts/perf.mjs summary`; `EXPLAIN ANALYZE` | p95 < 500 ms; plans recorded | `docs/sprints/sprint-3/evidence/perf-<commit>.txt` | Pending |
 | TEST-SR7-02 | M | AC-SR7-02, NFR-14 | the `v1.0.0` candidate | `npm run sts:check -- sprint-1/2/3`; traceability review | all ACs with results; every BR with a rejection; every matrix row with a test and a result | this file §6 | Pending |
-| TEST-B-03 (rows added) | I | AC-B-03, NFR-02 | — | rows for E-18 … E-22, E-24 … E-32 | matrix statuses | `server/tests/sprint-1/authorization.api.test.ts` | Pending |
+| TEST-B-03 (rows added) | I | AC-B-03, NFR-02 | — | rows for E-18 … E-22, E-24 … E-32 | matrix statuses | `server/tests/sprint-1/authorization.api.test.ts` | Pending (E-18 and E-19 rows **Pass** on `4f61f77`; the other rows arrive with their features) |
 | TEST-SR1-02 (revised) | I | AC-SR1-02 | — | the seed twice | 11 events with EV-10 and EV-11 as in contracts §0.3; second run adds 0 | `server/tests/sprint-1/seed.api.test.ts` | Pending |
 | TEST-SR2-03, 04 (rows added) | I, U | AC-SR2-03, NFR-07 | — | new routes and codes | GET on POST/PUT/DELETE paths → 404; codes map to their status | `server/tests/sprint-1/validation.api.test.ts`, `server/tests/sprint-1/unit/errors.unit.test.ts` | Pending |
 | JRN-05 | E2E | P, Q, S | contracts §13 | | | `e2e/sprint-3/journey.spec.ts` | Pending |
@@ -323,3 +323,4 @@ node scripts/perf.mjs events report summary
 | S3-01 | 28 Nov 2026 | TEST-P-01 … 06 Pass on `b908ca1` (red `89e0f29`, `71745a0`); §5 S3-01 row with the red and green runs and the `FOR UPDATE` mutation check | Team (AI-assisted) |
 | #122 | 29 Nov 2026 | TEST-T-01 … 05 Pass from the v0.3.0 release-candidate run (`4f61f77`, server 594 / 594); TEST-T-06, added by S3-05 (#120) and in its §5 row, gets its §2 row | Team (AI-assisted) |
 | v0.3 | 29 Nov 2026 | `v0.3.0` release records (#122): covers the #118, S3-01, S3-05 and #122 rows above; out of draft (approved in PR #76); §6 gains the interim `v0.3.0` row | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | TEST-B-03: the E-18 and E-19 rows pass on the release candidate; the row stays Pending until every Sprint 3 endpoint has its cells | Team (AI-assisted) |

@@ -1,7 +1,7 @@
 # System-Level Software Design Specification (SDS)
 
 Project: **TCG Event Hub** · Document version: v0.15 — Sprint 2 line with Lab 7 CH-13 merged in (v0.14 reviewed in PR #76; v0.2 reviewed in PR 2; changes in §14)
-Inputs: [`srs.md`](srs.md) v0.7 · [`features.md`](features.md) v0.5 · [`traceability.md`](traceability.md) v0.6 ·
+Inputs: [`srs.md`](srs.md) v0.9 · [`features.md`](features.md) v0.7 · [`traceability.md`](traceability.md) v0.12 ·
 [`ui/design-direction.md`](ui/design-direction.md) v0.6 · [`diagrams/`](diagrams/README.md)
 
 This is step 4 of the course design process. It fixes the decisions that **every** feature shares: the stack, how
@@ -667,3 +667,4 @@ Design points:
 | v0.9.1 | 23 Nov 2026 | Lab 7 change CH-13 (Issue #77): §2.4 BR-02 row uses start ≥ `clock.now()` + 60 min; §6.2 `EVENT_TIME_INVALID` wording. Same status and code, no schema change. A maintenance version on the Sprint 1 line | Team (AI-assisted) |
 | v0.15 | 25 Nov 2026 | Lab 7 CH-13 (v0.9.1, Sprint 1 line, PR #88) merged into the Sprint 2 line: §2.4 BR-02 row and the §6.2 `EVENT_TIME_INVALID` wording; the Sprint 2 and 3 §6.2 rows are kept | Team (AI-assisted) |
 | #122 | 29 Nov 2026 | §4 seed contents list the Sprint 2 and 3 seed events (10 at `v0.3.0`); §9.3 is the deployment in use, not a plan; the image is `node:24-alpine` (as §3 since v0.8); OI-01 resolved; leftover "Sprint 1" and "Part F" wording removed | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | Inputs line names the current SRS v0.9, features v0.7 and traceability v0.12 | Team (AI-assisted) |

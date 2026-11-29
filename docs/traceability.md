@@ -1,7 +1,7 @@
 # Requirements-to-Features Traceability
 
 Project: **TCG Event Hub** · Document version: v0.12 — Sprint 2 release records (S2-08), with Lab 7 CH-13 merged in (v0.8 reviewed in PR #76: Sprint 2 and 3 contracts, CH-11, CH-12); v0.1 approved in PR #1; CH-10 in PR 2; Sprint 1 results in I-12
-Inputs: [`docs/srs.md`](srs.md) v0.7 · [`docs/features.md`](features.md) v0.5 · Diagrams: [`docs/diagrams/`](diagrams/README.md)
+Inputs: [`docs/srs.md`](srs.md) v0.9 · [`docs/features.md`](features.md) v0.7 · Diagrams: [`docs/diagrams/`](diagrams/README.md)
 
 This is step 3 of the course design process. Every requirement is followed through four links, so anyone can
 answer "where is this built, when, and how do we know it works?":
@@ -239,7 +239,7 @@ has at least one rejection criterion, so NFR-14's "negative test for every BR" h
 
 | Check | Result |
 |---|---|
-| Every FR, BR and NFR in SRS v0.7 appears in the matrix | 79 / 79 — no gaps |
+| Every FR, BR and NFR in SRS v0.9 appears in the matrix (no requirement changes since v0.7) | 79 / 79 — no gaps |
 | Every Sprint 2 requirement has at least one planned AC | 15 / 15 (44 ACs in the Sprint 2 contracts) |
 | Every Sprint 3 requirement has at least one planned AC | 24 / 24 (53 ACs in the Sprint 3 contracts) |
 | Requirements implemented but not yet verified | Sprint 2: none, 15 / 15 **Pass** on the release candidate `2075544` (S2-08, 27 Nov 2026; FR-28 Pass for its Sprint 2 ACs). Sprint 3 rows: **Planned** |
@@ -312,3 +312,4 @@ was approved by the TA before any code (D-39).
 | S3-01 | 28 Nov 2026 | FR-21, FR-22, BR-18 and BR-19 Pass from S3-01 (red `89e0f29`, green `b908ca1`); NFR-05 Sprint 3 re-verification TEST-P-06 | Team (AI-assisted) |
 | #122 | 29 Nov 2026 | NFR-16 Pass: TEST-T-01 … 06 on the v0.3.0 release candidate and live S3-T01 | Team (AI-assisted) |
 | #122 | 29 Nov 2026 | §4.2 gains the CH-13 row; approval wording brought up to date; §5 says which release candidate a Pass without a commit comes from; FR-02 re-verified by Feature-T | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | Inputs line and the coverage check name SRS v0.9 and features v0.7 | Team (AI-assisted) |
