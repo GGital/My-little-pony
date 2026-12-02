@@ -38,9 +38,32 @@ export function decideUndo(facts: CheckInFacts, at: Date): UndoDecision {
   return facts.registrationStatus === 'CHECKED_IN' ? 'OK' : 'NOT_CHECKED_IN'
 }
 
-// Feature-Q stubs (S3-02, red): the right signatures with wrong answers, so the tests fail on their assertions.
+/*
+ * Feature-Q rules (Sprint 3 contracts §0.1, §2; BR-20, D-26). Rates are unrounded numbers from 0 to 1, `null` when
+ * there is nothing to divide; only the display rounds.
+ */
 export type EventPhase = 'UPCOMING' | 'IN_PROGRESS' | 'ENDED' | 'CANCELLED'
-export const attendanceRate = (_checkedIn: number, _noShow: number): number | null => Number.NaN
-export const fillRate = (_active: number, _capacity: number): number | null => Number.NaN
-export const formatRate = (_rate: number | null): string => ''
-export const eventPhase = (_event: { status: 'DRAFT' | 'PUBLISHED' | 'CANCELLED'; startAt: Date; endAt: Date }, _at: Date): EventPhase => 'CANCELLED'
+
+/** checkedIn ÷ (checkedIn + noShow); null when the divisor is 0. Callers pass noShow only once the event has ended. */
+export function attendanceRate(checkedIn: number, noShow: number): number | null {
+  const divisor = checkedIn + noShow
+  return divisor === 0 ? null : checkedIn / divisor
+}
+
+/** active ÷ capacity; null when the capacity is 0 (never a NaN). */
+export function fillRate(active: number, capacity: number): number | null {
+  return capacity === 0 ? null : active / capacity
+}
+
+/** "76%": rounds half up to a whole percent, "—" for null. The tiny nudge keeps 0.145 (stored a hair below) at 15%. */
+export function formatRate(rate: number | null): string {
+  return rate === null ? '—' : `${Math.round(rate * 100 + 1e-9)}%`
+}
+
+/** Where the event is on the server clock; a cancelled event is CANCELLED whatever the time (§0.1: ended is `at ≥ endAt`). */
+export function eventPhase(event: { status: 'DRAFT' | 'PUBLISHED' | 'CANCELLED'; startAt: Date; endAt: Date }, at: Date): EventPhase {
+  if (event.status === 'CANCELLED') return 'CANCELLED'
+  const t = at.getTime()
+  if (t < event.startAt.getTime()) return 'UPCOMING'
+  return t < event.endAt.getTime() ? 'IN_PROGRESS' : 'ENDED'
+}
