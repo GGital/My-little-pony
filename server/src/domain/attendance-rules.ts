@@ -37,3 +37,10 @@ export function decideUndo(facts: CheckInFacts, at: Date): UndoDecision {
   if (!isCheckInOpen(facts, at)) return 'NOT_IN_CHECK_IN_WINDOW'
   return facts.registrationStatus === 'CHECKED_IN' ? 'OK' : 'NOT_CHECKED_IN'
 }
+
+// Feature-Q stubs (S3-02, red): the right signatures with wrong answers, so the tests fail on their assertions.
+export type EventPhase = 'UPCOMING' | 'IN_PROGRESS' | 'ENDED' | 'CANCELLED'
+export const attendanceRate = (_checkedIn: number, _noShow: number): number | null => Number.NaN
+export const fillRate = (_active: number, _capacity: number): number | null => Number.NaN
+export const formatRate = (_rate: number | null): string => ''
+export const eventPhase = (_event: { status: 'DRAFT' | 'PUBLISHED' | 'CANCELLED'; startAt: Date; endAt: Date }, _at: Date): EventPhase => 'CANCELLED'
