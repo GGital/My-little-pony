@@ -54,7 +54,8 @@ Rates are returned as unrounded numbers from 0 to 1. The UI rounds half up to a 
 // AttendanceReport (E-20)
 { "event": { "...EventSummary": "…" }, "phase": "UPCOMING | IN_PROGRESS | ENDED | CANCELLED",
   "capacity": 24, "active": 20, "checkedIn": 15, "noShow": 5, "cancelled": 3, "eventCancelled": 0,
-  "fillRate": 0.8333, "attendanceRate": 0.75 }        // noShow and attendanceRate are null until ENDED
+  "fillRate": 0.8333, "attendanceRate": 0.75,         // noShow and attendanceRate are null until ENDED
+  "+cancelReason": null }                             // the owner's reason when phase is CANCELLED, otherwise null
 
 // OrganizerSummary (E-21)
 { "from": "2026-11-01", "to": "2026-11-30", "events": 6, "cancelledEvents": 1,
@@ -196,7 +197,8 @@ updates without reloading the page.
 
 **Rules:** `noShow` and `attendanceRate` are `null` until the event has ended (§0.1). `attendanceRate` is also
 `null` when `checkedIn + noShow = 0`. For a cancelled event, `phase = CANCELLED`, the `EVENT_CANCELLED` count is
-reported, and both rates are `null`. Drafts work too (all zeros), so an owner never meets an error page.
+reported, `cancelReason` carries the reason the owner gave (it is `null` on every other event), and both rates
+(`attendanceRate` and `fillRate`) are `null`. Drafts work too (all zeros), so an owner never meets an error page.
 
 **Permissions:** owner only. Other organizer 404, participant 403, visitor 401.
 
@@ -725,3 +727,4 @@ here. Each one is linked to at least one AC above.
 | S3-01 | 28 Nov 2026 | S3-01: §0.2 E-08 `checkIn` gains `state` (NOT_YET, OPEN, CLOSED), so Behaviour 4 can say "opens at" or "closed at" without the page comparing times; §1 Data: the migration folder has a timestamp name (AGENTS.md §4); E-15 clears the check-in fields when it cancels an event with players already checked in (BR-19; the attendance rows keep the history); JRN-05: EV-4 belongs to Dragon's Den, not Quantum Cards. The server messages of the two new codes are fixed text; the page adds the player's name | Team (AI-assisted) |
 | S3-05 | 28 Nov 2026 | §5 Feature-T: the `LoginAttempt` migration is `20261128010000_s3-05_login_attempt` (timestamped folder, AGENTS.md §4), not `0005_sprint3_attendance`, which S3-01 replaced with its own timestamped folder. No AC changes | Team (AI-assisted) |
 | S3-05 | 29 Nov 2026 | §5 Feature-T: F is the 5th-newest failure (review of PR #120); sign-ins for one email are serialised, TEST-T-06 added | Team (AI-assisted) |
+| S3-02 | 3 Dec 2026 | S3-02: §0.2 and §2 Rules: the E-20 `AttendanceReport` gains `cancelReason` (the owner's reason, `null` unless `phase` is `CANCELLED`), because AC-Q-03 and TEST-Q-03 require the report to show the reason and the shape had no field for it (decided with the team on 3 Dec: one request, the API test can assert it); on a cancelled event `fillRate` is `null` as well as `attendanceRate` ("both rates"). No AC changes | Team (AI-assisted) |
