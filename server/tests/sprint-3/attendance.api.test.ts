@@ -80,7 +80,7 @@ async function sqlCounts(eventId: number): Promise<SqlCounts> {
         SELECT 1 FROM "Registration" newer
         WHERE newer."eventId" = r."eventId" AND newer."participantId" = r."participantId"
           AND (newer."createdAt" > r."createdAt" OR (newer."createdAt" = r."createdAt" AND newer."id" > r."id")))`
-  return row
+  return row!
 }
 
 /** AC-Q-01: ended, capacity 24: 15 CHECKED_IN, 5 REGISTERED, 3 CANCELLED, and one who cancelled, came back and checked in. */
@@ -113,8 +113,8 @@ beforeAll(async () => {
   for (const p of players.slice(15, 20)) await register(acEvent.id, p, 'REGISTERED')
   for (const p of players.slice(20, 23)) await register(acEvent.id, p, 'CANCELLED')
   // The 24th player cancelled, registered again and was checked in: counted once, as checked in (D-28).
-  await register(acEvent.id, players[23], 'CANCELLED', new Date(T.getTime() - 30 * DAY))
-  await register(acEvent.id, players[23], 'CHECKED_IN', new Date(T.getTime() - 20 * DAY))
+  await register(acEvent.id, players[23]!, 'CANCELLED', new Date(T.getTime() - 30 * DAY))
+  await register(acEvent.id, players[23]!, 'CHECKED_IN', new Date(T.getTime() - 20 * DAY))
 }, 120_000)
 afterAll(async () => {
   resetNow()
@@ -163,7 +163,7 @@ describe('TEST-Q-01 (I) · AC-Q-01, FR-23, BR-20, D-28: the report of an ended e
   it('reads the database each time (SD-13): a check-in made after the first read shows in the next one', async () => {
     setNow(T)
     const event = await makeEvent(START, END, { capacity: 8 })
-    const [a, b] = players
+    const [a, b] = players as [number, number]
     await register(event.id, a, 'CHECKED_IN')
     const reg = await register(event.id, b, 'REGISTERED')
     expect((await report(event.id, cookies.quantum)).body).toMatchObject({ checkedIn: 1, noShow: 1, attendanceRate: 0.5 })
