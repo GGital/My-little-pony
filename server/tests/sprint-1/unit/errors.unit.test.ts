@@ -29,9 +29,11 @@ const CATALOGUE: [string, number][] = [
   ['NOT_CHECKED_IN', 409], // Sprint 3 contracts §0.4 (S3-01), SDS §6.2 v0.10
   ['ALREADY_PUBLISHED', 409], // Sprint 2 contracts §0.5 (S2-01)
   ['NOT_PUBLISHED', 409], // Sprint 2 contracts §0.5 (S2-01)
+  ['IMAGE_UNREADABLE', 400], // Sprint 3 contracts §0.4 (S3-06)
   ['PAYLOAD_TOO_LARGE', 413],
   ['UNSUPPORTED_MEDIA_TYPE', 415],
   ['EVENT_TIME_INVALID', 422],
+  ['IMAGE_TOO_SMALL', 422], // Sprint 3 contracts §0.4 (S3-06)
   ['TOO_MANY_ATTEMPTS', 429],
   ['INTERNAL_ERROR', 500],
 ]
