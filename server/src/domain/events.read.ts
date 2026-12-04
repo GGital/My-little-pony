@@ -34,7 +34,7 @@ export type EventSummary = {
   status: EventStatus
   /** Feature-U (FR-29). */
   game: GameValue
-  /** Feature-U: the host store. The logo is Sprint 3 (Feature-V), so `logoUrl` is null for now. */
+  /** Feature-U: the host store. `logoUrl` is the store logo (Feature-V), or null when it has none. */
   store: { displayName: string; logoUrl: string | null }
   /** Sprint 2 Feature-M: the EFFECTIVE deadline, the stored one or startAt (contracts §0.1, BR-08). */
   registrationDeadline: string
