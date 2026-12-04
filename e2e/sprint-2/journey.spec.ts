@@ -66,7 +66,7 @@ test('JRN-03 — draft → hidden → publish → register → capacity and dead
 
   // Nok sees the new capacity and deadline.
   await nok.goto(`/events/${id}`)
-  await expect(nok.getByText(/^Registration closes \w{3} \d{1,2} \w{3} · 18:00$/)).toBeVisible()
+  await expect(nok.locator('dt', { hasText: 'Registration closes' }).locator('xpath=following-sibling::dd')).toHaveText(/^\w{3} \d{1,2} \w{3} · 18:00$/)
   await expect(nok.locator('.seat-card')).toContainText('1 / 20')
 
   // N: Nok cancels in My Events, then registers again.
