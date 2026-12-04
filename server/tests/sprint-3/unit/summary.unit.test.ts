@@ -146,7 +146,10 @@ describe('TEST-R-01 (U) summarise: phases and edges (BR-20, D-26)', () => {
 // TEST-R-03 (U): the query schema. D-30: both ends, real dates, at most 366 days counting both ends, no other key.
 const failures = (query: Record<string, unknown>) => {
   const parsed = summaryQuerySchema.safeParse(query)
-  return parsed.success ? null : parsed.error.issues.map((i) => ({ key: String(i.path[0]), message: i.message }))
+  // An unknown key is reported with an empty path and the key in `keys`; every other issue names its key in the path.
+  return parsed.success
+    ? null
+    : parsed.error.issues.map((i) => ({ key: i.code === 'unrecognized_keys' ? i.keys.join(',') : String(i.path[0]), message: i.message }))
 }
 
 describe('TEST-R-03 (U) summaryQuerySchema (AC-R-03, D-30)', () => {
