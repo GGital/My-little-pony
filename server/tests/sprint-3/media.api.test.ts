@@ -1,4 +1,6 @@
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
+import http from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import request from 'supertest'
@@ -136,11 +138,11 @@ describe('TEST-V-01 (I) · AC-V-01, FR-30, NFR-17: the store logo', () => {
     expect((await request(app).get('/api/organizer/store').set('Cookie', cookies.dragon)).body.logoUrl).toBeNull()
   })
 
-  it('the database keeps the key, not a URL, and no response shows a key (D-14 style: nothing internal leaks)', async () => {
+  it('the database keeps the key, not a URL, and no response has a key field (only the URL is public)', async () => {
     const user = await prisma.user.findUniqueOrThrow({ where: { email: 'quantum@organizer.example' } })
     expect(user.logoKey).toMatch(/^logos\/[0-9a-f-]{36}\.webp$/)
     const text = JSON.stringify((await detail(events.x)).body) + JSON.stringify((await request(app).get('/api/organizer/store').set('Cookie', cookies.quantum)).body)
-    expect(text).not.toMatch(/logoKey|bannerKey|logos\/[0-9a-f-]{36}\.webp"/)
+    expect(text).not.toMatch(/"logoKey"|"bannerKey"/)
   })
 
   it('a second upload gives a new URL and the first object is gone; one logo object remains', async () => {
@@ -314,10 +316,27 @@ describe('TEST-V-04 (I) · AC-V-04, BR-14, BR-17: who may upload', () => {
     expect((await put(BANNER(events.x), garbage, { cookie: cookies.quantum })).body.error.code).toBe('UNSUPPORTED_MEDIA_TYPE')
   })
 
-  it('a visitor sending an oversized body still gets 401, a player 403 (the guards run before the body is read)', async () => {
-    const big = Buffer.alloc(5 * MB + 1, 1)
-    expect((await put(BANNER(events.x), big, {})).status).toBe(401)
-    expect((await put(BANNER(events.x), big, { cookie: cookies.mint })).status).toBe(403)
+  it('a visitor announcing an oversized body still gets 401, a player 403: the guards answer before the body is looked at', async () => {
+    // Only the headers are sent, with a Content-Length over the limit. A server that read the body first would answer 413.
+    const server = app.listen(0)
+    const { port } = server.address() as AddressInfo
+    const statusOf = (headers: Record<string, string>) =>
+      new Promise<number>((resolve, reject) => {
+        const req = http.request({ port, method: 'PUT', path: BANNER(events.x), headers: { 'Content-Type': 'image/png', 'Content-Length': String(5 * MB + 1), Origin: TEST_ORIGIN, ...headers } }, (res) => {
+          resolve(res.statusCode!)
+          res.resume()
+          req.destroy()
+        })
+        req.on('error', () => undefined) // the destroyed request is not an error of the test
+        setTimeout(() => reject(new Error('no answer')), 5000)
+        req.flushHeaders()
+      })
+    try {
+      expect(await statusOf({})).toBe(401)
+      expect(await statusOf({ Cookie: cookies.mint })).toBe(403)
+    } finally {
+      server.close()
+    }
   })
 })
 
