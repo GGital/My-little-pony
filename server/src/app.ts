@@ -16,6 +16,7 @@ import { loadSession } from './http/session.js'
 import { organizerRouter } from './http/organizer.routes.js'
 import { storeRouter } from './http/store.routes.js'
 import { createLogger, type Logger } from './log.js'
+import type { MediaStore } from './media/store.js'
 
 export type AppDeps = {
   prisma: PrismaClient
@@ -25,6 +26,8 @@ export type AppDeps = {
   extraRoutes?: (api: Router) => void
   /** Folder holding the built React app. Default: client/dist next to server/ (the same layout in the image). */
   staticDir?: string
+  /** Where uploaded images go (Feature-V). Default: the driver named by MEDIA_DRIVER. Tests pass a store on a temporary folder. */
+  media?: MediaStore
 }
 
 const BUILT_CLIENT = fileURLToPath(new URL('../../client/dist', import.meta.url))

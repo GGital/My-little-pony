@@ -34,7 +34,8 @@ const schema = z.object({
     .default('local'),
 })
 
-export type Config = z.infer<typeof schema>
+/** Stub for the red run (S3-06): the media variables are typed here but not read yet; the real schema entries arrive in the green commit. */
+export type Config = z.infer<typeof schema> & { MEDIA_DRIVER?: 'local' | 'gcs'; MEDIA_BUCKET?: string; MEDIA_BASE_URL?: string }
 
 export const CONFIG_KEYS = Object.keys(schema.shape)
 /** In .env.example too, but read by the tests and the seed script, not by the server. */

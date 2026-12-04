@@ -8,6 +8,9 @@
 #     rerun     : everything exists   -> nothing replaced (credentials kept)
 #     partial   : DB secret missing   -> DB user password reset + secret created
 #     job-fail  : migration fails     -> script exits 1, service NOT deployed
+#   S3-06 (Feature-V, store logos and event banners): every scenario also checks the media bucket: Storage API on,
+#   bucket created once (uniform access, in the region), public read for objects, the runtime account objectAdmin on
+#   THAT bucket only (never project-wide), and MEDIA_DRIVER / MEDIA_BUCKET / MEDIA_BASE_URL on the service.
 #   Adapted for TCG Event Hub (#33): one seed secret instead of admin/demo, APP_ORIGIN with both service URLs.
 #   It also checks: `--edition=enterprise`, no project-wide secretAccessor role, SEED_PASSWORD given to the
 #   migration job only, APP_ORIGIN = deterministic URL then both URLs, an unknown argument is refused,
@@ -98,6 +101,8 @@ export PATH="$TEST_STATE_DIR/bin:$PATH"
 export PROJECT_ID=stub-gcp-project
 export REGION=asia-southeast1
 export DRY_RUN=0
+# The media bucket is named after the project (bucket names are global): <project>-tcg-event-hub-media.
+MEDIA_BUCKET="stub-gcp-project-tcg-event-hub-media"
 
 # --- Run every scenario and assert on what deploy.sh did ------------------------
 for MODE in first_run rerun partial job-fail; do
@@ -125,6 +130,18 @@ for MODE in first_run rerun partial job-fail; do
   for secret in tcg-event-hub-database-url tcg-event-hub-seed-password; do
     grep -q "^secrets add-iam-policy-binding $secret .*roles/secretmanager.secretAccessor" "$GCLOUD_LOG"
   done
+  # Media bucket (S3-06): the API is on, the bucket is in the region with uniform access, objects are public to read, and
+  # the runtime account may write to this bucket only.
+  grep -q '^services enable .*storage.googleapis.com' "$GCLOUD_LOG"
+  grep -q "^storage buckets describe gs://${MEDIA_BUCKET}" "$GCLOUD_LOG"
+  grep -q "^storage buckets add-iam-policy-binding gs://${MEDIA_BUCKET} .*--member=allUsers .*--role=roles/storage.objectViewer" "$GCLOUD_LOG"
+  grep -q "^storage buckets add-iam-policy-binding gs://${MEDIA_BUCKET} .*--member=serviceAccount:tcg-event-hub-runner@stub-gcp-project.iam.gserviceaccount.com .*--role=roles/storage.objectAdmin" "$GCLOUD_LOG"
+  if grep -q '^projects add-iam-policy-binding .*roles/storage' "$GCLOUD_LOG"; then
+    echo 'FAIL: runtime has project-wide storage access'; exit 1
+  fi
+  if grep -q 'allUsers' "$GCLOUD_LOG" && grep 'allUsers' "$GCLOUD_LOG" | grep -vq 'roles/storage.objectViewer'; then
+    echo 'FAIL: the public member got more than read access'; exit 1
+  fi
   # The migration job gets both secrets and runs migrations + seed; the service gets DATABASE_URL only.
   grep -q '^run jobs deploy .*DATABASE_URL=tcg-event-hub-database-url:latest,SEED_PASSWORD=tcg-event-hub-seed-password:latest' "$GCLOUD_LOG"
   grep -q '^run jobs deploy .*npx prisma migrate deploy && npm run db:seed' "$GCLOUD_LOG"
@@ -132,17 +149,21 @@ for MODE in first_run rerun partial job-fail; do
     if grep '^run deploy ' "$GCLOUD_LOG" | grep -q 'SEED_PASSWORD'; then
       echo 'FAIL: the service received SEED_PASSWORD'; exit 1
     fi
-    grep '^run deploy ' "$GCLOUD_LOG" | grep -qF -- '--set-env-vars ^;^NODE_ENV=production;TZ=Asia/Bangkok;TRUST_PROXY=1;LOG_LEVEL=info;APP_ORIGIN=https://tcg-event-hub-123456789012.asia-southeast1.run.app'
+    grep '^run deploy ' "$GCLOUD_LOG" | grep -qF -- "--set-env-vars ^;^NODE_ENV=production;TZ=Asia/Bangkok;TRUST_PROXY=1;LOG_LEVEL=info;MEDIA_DRIVER=gcs;MEDIA_BUCKET=${MEDIA_BUCKET};MEDIA_BASE_URL=https://storage.googleapis.com/${MEDIA_BUCKET};APP_ORIGIN=https://tcg-event-hub-123456789012.asia-southeast1.run.app"
     grep '^run services update tcg-event-hub ' "$GCLOUD_LOG" | grep -qF -- '--update-env-vars ^;^APP_ORIGIN=https://tcg-event-hub-123456789012.asia-southeast1.run.app,https://tcg-event-hub-abc123-as.a.run.app'
   fi
   case "$MODE" in
     first_run)
       grep -q -- '--edition=enterprise' "$GCLOUD_LOG"
-      grep -q '^sql users create ' "$GCLOUD_LOG" ;;
+      grep -q '^sql users create ' "$GCLOUD_LOG"
+      grep -q "^storage buckets create gs://${MEDIA_BUCKET} .*--location=asia-southeast1 .*--uniform-bucket-level-access" "$GCLOUD_LOG" ;;
     partial) grep -q '^sql users set-password ' "$GCLOUD_LOG" ;;
     rerun)
       if grep -Eq '^(secrets create|sql users (create|set-password)) ' "$GCLOUD_LOG"; then
         echo 'FAIL: rerun replaced existing credentials'; exit 1
+      fi
+      if grep -q '^storage buckets create ' "$GCLOUD_LOG"; then
+        echo 'FAIL: rerun created the media bucket again'; exit 1
       fi ;;
   esac
   if [ -f "$TEST_STATE_DIR/sql-pass" ]; then
