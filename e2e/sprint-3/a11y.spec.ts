@@ -146,7 +146,7 @@ test.describe('TEST-R-05 (E2E) — the organizer summary passes axe, keeps its d
     await expect(page.getByLabel('To')).toHaveAttribute('aria-invalid', 'true')
   })
 
-  test('the Summary link in the organizer navigation opens the page, and a player is sent away', async ({ page, browser }) => {
+  test('the Summary link in the organizer navigation opens the page, and a player sees the not-available page', async ({ page, browser }) => {
     await signIn(page, EMAIL.quantum)
     await page.goto('/organizer')
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Summary' }).click()
@@ -155,7 +155,8 @@ test.describe('TEST-R-05 (E2E) — the organizer summary passes axe, keeps its d
     const player = await browser.newPage()
     await signIn(player, EMAIL.mint)
     await player.goto('/organizer/summary')
-    await expect(player).not.toHaveURL(/\/organizer\/summary/)
+    await expect(player.getByTestId('not-available-page')).toBeVisible() // the guard answers in place, not by redirect
+    await expect(player.getByRole('table')).toHaveCount(0)
     await player.close()
   })
 
