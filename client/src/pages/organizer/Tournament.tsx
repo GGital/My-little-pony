@@ -34,6 +34,16 @@ type TournamentView = {
   standings: Standing[]
 }
 
+/**
+ * The box a wide table scrolls in on a phone. A box that scrolls must be reachable from the keyboard, so it is a focusable
+ * region named like its table (axe: scrollable-region-focusable).
+ */
+const ScrollBox: React.FC<{ name: string; children: React.ReactNode }> = ({ name, children }) => (
+  <div className="table-scroll" tabIndex={0} role="region" aria-label={name}>
+    {children}
+  </div>
+)
+
 /** "2–0", "2–1", "1–1–1": the games won by each side, and the drawn games when there were any. */
 const resultText = (r: Match['result']) => (r === null ? 'No result yet' : `${r.aWins}–${r.bWins}${r.draws > 0 ? `–${r.draws}` : ''}`)
 
@@ -45,7 +55,7 @@ const pairedText = (round: number, matches: Match[]) => {
 
 /** One round as a real table with a caption, the table number first (UX-22). `withResult` is off for the wall print. */
 const PairingsTable: React.FC<{ round: number; matches: Match[]; withResult: boolean }> = ({ round, matches, withResult }) => (
-  <div className="table-scroll">
+  <ScrollBox name={`Round ${round} pairings`}>
     <table className="data-table trn__pairings">
       <caption>Round {round} pairings</caption>
       <thead>
@@ -69,7 +79,7 @@ const PairingsTable: React.FC<{ round: number; matches: Match[]; withResult: boo
         ))}
       </tbody>
     </table>
-  </div>
+  </ScrollBox>
 )
 
 /**
@@ -156,7 +166,7 @@ export const Tournament: React.FC = () => {
           </button>
         </div>
         <h1>{event.title}</h1>
-        <div className="table-scroll">
+        <ScrollBox name={`Round ${currentRound} pairings`}>
           <table className="data-table trn__pairings trn__pairings--wall">
             <caption>Round {currentRound} pairings</caption>
             <thead>
@@ -178,7 +188,7 @@ export const Tournament: React.FC = () => {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
       </div>
     )
   }
@@ -241,7 +251,7 @@ export const Tournament: React.FC = () => {
 
         {status === 'NOT_STARTED' && (
           <section className="trn__start">
-            <div className="table-scroll">
+            <ScrollBox name="Checked-in players">
               <table className="data-table">
                 <caption>Checked-in players</caption>
                 <thead>
@@ -257,7 +267,7 @@ export const Tournament: React.FC = () => {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollBox>
             {enoughPlayers ? (
               <div className="trn__startform">
                 <div className="searchform__field">
@@ -314,7 +324,7 @@ export const Tournament: React.FC = () => {
             </section>
 
             <section className="trn__standings">
-              <div className="table-scroll">
+              <ScrollBox name="Standings">
                 <table className="data-table">
                   <caption>Standings</caption>
                   <thead>
@@ -355,7 +365,7 @@ export const Tournament: React.FC = () => {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollBox>
             </section>
           </>
         )}
