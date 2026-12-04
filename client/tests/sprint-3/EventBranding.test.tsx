@@ -129,7 +129,8 @@ describe('TEST-V-05 (C) with a banner and a logo (AC-V-02, AC-V-01)', () => {
   it('the host line sits below the title: "at Quantum Cards · Bangkok"', async () => {
     renderPage(event())
     const title = await screen.findByRole('heading', { name: 'Friday Night Constructed' })
-    const host = screen.getByText(/^at\s*Quantum Cards\s*· Bangkok/)
+    const host = document.querySelector('.host')!
+    expect(host).toHaveTextContent('at Quantum Cards · Bangkok')
     expect(!!(title.compareDocumentPosition(host) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
   })
 })
