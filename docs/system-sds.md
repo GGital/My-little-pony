@@ -523,6 +523,9 @@ The full flow is in diagram D2 ([`diagrams/seq-auth.png`](diagrams/seq-auth.png)
 | `LOG_LEVEL` | `info` | server | no |
 | `GIT_SHA` | `local`; the full commit SHA in a pipeline image | `GET /api/version`, page footer (Lab 5 R-08) | no |
 | `TRUST_PROXY` | `1` on Cloud Run | Express `trust proxy` for correct protocol | no |
+| `MEDIA_DRIVER` | `local`; `gcs` on Cloud Run (Sprint 3) | `MediaStore` | no |
+| `MEDIA_BUCKET` | empty locally; the bucket name on Cloud Run (`<project>-tcg-event-hub-media`, created by `deploy/deploy.sh`) | `MediaStore` (gcs) | no |
+| `MEDIA_BASE_URL` | `http://localhost:3000/media`; `https://storage.googleapis.com/<bucket>`, no trailing slash | `logoUrl`, `bannerUrl` | no |
 
 Rules:
 - `config.ts` reads and validates every server variable at start-up with zod, and **refuses to start** with a
@@ -569,17 +572,13 @@ routes (SD-01). On `SIGTERM` the server stops taking requests, finishes open one
 | Logs | JSON lines to stdout → Cloud Logging; never passwords, tokens or cookies | NFR-03 |
 | Pipeline | GitHub Actions: on PR run lint, type-check, unit, integration (Postgres service container) and build; on merge to `main`, build the image and deploy after manual approval | Spec §5.3: failed checks block the release path |
 
-### 9.4 Planned variables (Sprint 3, Feature-V, Issue S3-06)
+### 9.4 Media variables (Sprint 3, Feature-V, Issue S3-06)
 
-These variables are not in the code yet, so they are kept out of §9.1: TEST-SR4-01 checks that §9.1,
-`.env.example` and `config.ts` name the same variables. The S3-06 PR moves these rows into §9.1 when it adds
-them to `.env.example` and `config.ts`.
-
-| Variable | Example (`.env.example`) | Used by | Secret? |
-|---|---|---|---|
-| `MEDIA_DRIVER` | `local`; `gcs` on Cloud Run (Sprint 3) | `MediaStore` | no |
-| `MEDIA_BUCKET` | empty locally; the bucket name on Cloud Run | `MediaStore` (gcs) | no |
-| `MEDIA_BASE_URL` | `http://localhost:3000/media`; `https://storage.googleapis.com/<bucket>` | `logoUrl`, `bannerUrl` | no |
+`MEDIA_DRIVER`, `MEDIA_BUCKET` and `MEDIA_BASE_URL` moved into §9.1 when S3-06 added them to `.env.example` and
+`config.ts` (TEST-SR4-01 checks that the three lists name the same variables). `config.ts` refuses to start when
+`MEDIA_DRIVER` is `gcs` and `MEDIA_BUCKET` is empty, or when `MEDIA_BASE_URL` is not a web address or ends with a
+slash. With `local`, the server also serves the folder `server/.media` under `/media`; with `gcs`, the bucket is read
+directly by the browser and the Cloud Run service account is its `roles/storage.objectAdmin` (§9.3).
 
 ---
 
@@ -666,3 +665,4 @@ Design points:
 | v0.14 | 21 Nov 2026 | `MEDIA_*` rows move from §9.1 to a new §9.4 (planned, S3-06), because TEST-SR4-01 requires §9.1 to match `.env.example` and `config.ts` | Team (AI-assisted) |
 | v0.9.1 | 23 Nov 2026 | Lab 7 change CH-13 (Issue #77): §2.4 BR-02 row uses start ≥ `clock.now()` + 60 min; §6.2 `EVENT_TIME_INVALID` wording. Same status and code, no schema change. A maintenance version on the Sprint 1 line | Team (AI-assisted) |
 | v0.15 | 25 Nov 2026 | Lab 7 CH-13 (v0.9.1, Sprint 1 line, PR #88) merged into the Sprint 2 line: §2.4 BR-02 row and the §6.2 `EVENT_TIME_INVALID` wording; the Sprint 2 and 3 §6.2 rows are kept | Team (AI-assisted) |
+| S3-06 | 5 Dec 2026 | §9.1 and §9.4: `MEDIA_DRIVER`, `MEDIA_BUCKET` and `MEDIA_BASE_URL` move into §9.1 now that `config.ts` and `.env.example` have them; the bucket is `<project>-tcg-event-hub-media`, created by `deploy/deploy.sh` | Team (AI-assisted) |

@@ -16,6 +16,7 @@ set -euo pipefail
 #
 # What it does (one-time setup; safe to run again, existing resources are reused, never replaced):
 #   1 enable APIs   2 Artifact Registry   3 Cloud SQL instance   4 database   5 runtime service account
+#   5b media bucket (Sprint 3 Feature-V: store logos and event banners)
 #   6 DB user + DATABASE_URL secret   7 SEED_PASSWORD secret   (per-secret access)   8 build image
 #   9 migration + seed job (must succeed before the service changes)   10 Cloud Run service   11 APP_ORIGIN
 # Routine releases afterwards come from GitHub Actions (deploy.yml -> deploy/release.sh), which only update.
@@ -24,8 +25,13 @@ set -euo pipefail
 #   - names tcg-event-hub*, database and user tcg_event_hub;
 #   - ONE generated seed secret (SEED_PASSWORD) instead of the kit's admin + optional demo passwords: our seed
 #     always creates the six Sprint 1 demo accounts (Lab 6 UAT needs them), and there is no admin account;
-#   - the service gets NODE_ENV, TZ, TRUST_PROXY=1, LOG_LEVEL and APP_ORIGIN; APP_ORIGIN lists both Cloud Run URLs
-#     (deterministic and status.url), so it is set with gcloud's ^;^ delimiter because the value has a comma.
+#   - the service gets NODE_ENV, TZ, TRUST_PROXY=1, LOG_LEVEL, the three MEDIA_* variables and APP_ORIGIN; APP_ORIGIN
+#     lists both Cloud Run URLs (deterministic and status.url), so it is set with gcloud's ^;^ delimiter because the
+#     value has a comma;
+#   - S3-06 adds one Cloud Storage bucket, <project>-tcg-event-hub-media: uniform bucket-level access, objects readable
+#     by everyone (they are public pictures), and the runtime account may write to THIS bucket only (objectAdmin). No
+#     key file: the service account is the credential (SDS §9.3). An organisation policy that forbids public buckets
+#     makes the allUsers step fail: ask for an exception for this one bucket, or serve the pictures another way.
 # Passwords are generated with openssl, stored only in Secret Manager and never printed (--password= is redacted).
 # Offline test: deploy/tests/test_deploy_stub.sh (CI runs it).
 # ==============================================================================
@@ -73,6 +79,7 @@ SQL_INSTANCE="tcg-event-hub-pg"
 DB_NAME="tcg_event_hub"
 DB_USER="tcg_event_hub"
 SERVICE_NAME="tcg-event-hub"
+MEDIA_BUCKET="${PROJECT_ID}-tcg-event-hub-media"
 MIGRATE_JOB_NAME="tcg-event-hub-migrate"
 SA_NAME="tcg-event-hub-runner"
 SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
@@ -97,6 +104,7 @@ run_cmd gcloud services enable \
   cloudbuild.googleapis.com \
   secretmanager.googleapis.com \
   iam.googleapis.com \
+  storage.googleapis.com \
   --project "$PROJECT_ID"
 
 # 2. Artifact Registry repository (stores one image per commit SHA) -------------
@@ -152,6 +160,28 @@ run_cmd gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --role="roles/cloudsql.client" \
   --condition=None \
   --quiet
+
+# 5b. Media bucket for store logos and event banners (Sprint 3, Feature-V, NFR-17) --------------
+#     Bucket names are global, so it is named after the project. The objects are WebP pictures the server made, readable by
+#     everyone; only the runtime service account can write or delete, and only in this bucket (never project-wide).
+if [ "$DRY_RUN" = "1" ]; then
+  run_cmd gcloud storage buckets describe "gs://${MEDIA_BUCKET}" --project "$PROJECT_ID"
+  run_cmd gcloud storage buckets create "gs://${MEDIA_BUCKET}" --location="$REGION" --uniform-bucket-level-access --project "$PROJECT_ID"
+elif ! gcloud storage buckets describe "gs://${MEDIA_BUCKET}" --project "$PROJECT_ID" >/dev/null 2>&1; then
+  run_cmd gcloud storage buckets create "gs://${MEDIA_BUCKET}" \
+    --location="$REGION" \
+    --uniform-bucket-level-access \
+    --project "$PROJECT_ID"
+fi
+
+run_cmd gcloud storage buckets add-iam-policy-binding "gs://${MEDIA_BUCKET}" \
+  --member=allUsers \
+  --role=roles/storage.objectViewer \
+  --project "$PROJECT_ID"
+run_cmd gcloud storage buckets add-iam-policy-binding "gs://${MEDIA_BUCKET}" \
+  --member="serviceAccount:${SA_EMAIL}" \
+  --role=roles/storage.objectAdmin \
+  --project "$PROJECT_ID"
 
 # 6. Database user + DATABASE_URL secret (only when the secret does not exist yet) -------------
 #    The user's password and the one inside DATABASE_URL are the same generated value (stub test checks it).
@@ -233,7 +263,8 @@ else
   PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
 fi
 DETERMINISTIC_URL="https://${SERVICE_NAME}-${PROJECT_NUMBER}.${REGION}.run.app"
-SERVICE_ENV="NODE_ENV=production;TZ=Asia/Bangkok;TRUST_PROXY=1;LOG_LEVEL=info"
+MEDIA_ENV="MEDIA_DRIVER=gcs;MEDIA_BUCKET=${MEDIA_BUCKET};MEDIA_BASE_URL=https://storage.googleapis.com/${MEDIA_BUCKET}"
+SERVICE_ENV="NODE_ENV=production;TZ=Asia/Bangkok;TRUST_PROXY=1;LOG_LEVEL=info;${MEDIA_ENV}"
 
 run_cmd gcloud run deploy "$SERVICE_NAME" \
   --image "$IMAGE_URI" \
@@ -269,6 +300,7 @@ printf '%s\n' "=================================================================
 printf '%s\n' "Deployment Completed!"
 printf '%s\n' "Service URL    : ${SERVICE_URL}"
 printf '%s\n' "Also serves    : ${DETERMINISTIC_URL}"
+printf '%s\n' "Media bucket   : gs://${MEDIA_BUCKET} (public read; the runtime account writes)"
 printf '%s\n' "Health Check   : ${SERVICE_URL}/api/health"
 printf '%s\n' "Readiness Check: ${SERVICE_URL}/api/ready"
 printf '%s\n' "Demo accounts  : quantum@organizer.example, dragon@organizer.example (organizers);"

@@ -3,6 +3,7 @@ import type { Actor } from './actor.js'
 import { bangkokDayRange, escapeLikeWildcards, type SearchQuery } from './search-query.js'
 import { effectiveDeadline, isRegistrationOpen } from './deadline.js'
 import { now } from '../clock.js'
+import { mediaUrl } from '../media/url.js'
 import { hasStarted, upcomingWhere } from './time.js'
 import { canCancelRegistration } from './registration-rules.js'
 import { storeSelect, toContact, type StoreContact } from './store-profile.js'
@@ -51,6 +52,8 @@ export type EventDetail = Omit<EventSummary, 'store'> & {
   /** Public on a cancelled event, null otherwise (Sprint 2 contracts §6, E-05); `cancelledById` is never returned. */
   cancelReason: string | null
   cancelledAt: string | null
+  /** Sprint 3 Feature-V: the event's banner, or null (the page shows the playmat). */
+  bannerUrl: string | null
   hasStarted: boolean
   viewer: {
     action: ViewerAction
@@ -136,7 +139,7 @@ export const summarySelect = {
   status: true,
   game: true,
   registrationDeadline: true,
-  organizer: { select: { displayName: true } },
+  organizer: { select: { displayName: true, logoKey: true } },
   _count: { select: { registrations: { where: { status: ACTIVE_STATUSES } } } },
 } as const
 
@@ -160,7 +163,7 @@ export function toSummary(e: SummaryRow): EventSummary {
     seatsRemaining: Math.max(0, e.capacity - registeredCount),
     status: e.status,
     game: e.game,
-    store: { displayName: e.organizer.displayName, logoUrl: null },
+    store: { displayName: e.organizer.displayName, logoUrl: mediaUrl(e.organizer.logoKey) },
     registrationDeadline: effectiveDeadline(e).toISOString(),
   }
 }
@@ -208,6 +211,7 @@ export async function getEventDetail(
       cancelledAt: true,
       registrationDeadline: true,
       game: true,
+      bannerKey: true,
       organizer: {
         select: storeSelect, // explicit columns: the sign-in email is never read (D-14)
       },
@@ -293,12 +297,13 @@ export async function getEventDetail(
     game: event.game,
     store: {
       displayName: event.organizer.displayName,
-      logoUrl: null,
+      logoUrl: mediaUrl(event.organizer.logoKey),
       games: event.organizer.games,
       contact: toContact(event.organizer),
     },
     cancelReason: event.cancelReason,
     cancelledAt: event.cancelledAt?.toISOString() ?? null,
+    bannerUrl: mediaUrl(event.bannerKey),
     hasStarted: started,
     viewer: {
       action,

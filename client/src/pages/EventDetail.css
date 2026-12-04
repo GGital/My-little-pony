@@ -1,0 +1,130 @@
+/* The event page of the Store Branding prototype (Sprint 3 Feature-V; design-direction §5.2 and §5.4).
+   Feature-local, as AGENTS.md §4 asks; tokens and the shared box, pill and button styles come from theme.css. */
+.evd {
+  display: block;
+}
+
+/* Title column and the action card side by side; the card is dealt over the banner's lower edge. */
+.evd__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: 24px 40px;
+  align-items: start;
+  padding: 0 48px 32px;
+}
+.evd__title {
+  min-width: 0;
+}
+/* The logo's top half sits over the banner, so the title block starts above the white panel's edge. */
+.evd__title .store-logo {
+  margin-top: -40px;
+  position: relative;
+}
+.evd__title h1 {
+  margin-top: 18px;
+  font-size: 32px;
+  overflow-wrap: anywhere;
+}
+.evd__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.pill--muted {
+  background: var(--surface-raised);
+  color: var(--text-muted);
+}
+.evd__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.evd__facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-size: 17px;
+}
+
+/* One card: the seats and the button. The inner boxes lose their own borders so it reads as a single card. */
+.evd__action {
+  margin-top: -88px;
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 14px 36px rgba(7, 27, 43, 0.2);
+  overflow: hidden;
+}
+.evd__action .seat-card .box {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.evd__cta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 24px 24px;
+}
+.evd__cta .btn-big {
+  width: 100%;
+}
+
+.evd__body {
+  display: grid;
+  /* minmax(0, …): long unbroken text must not widen a column past the panel (#59). */
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 24px 48px 40px;
+  background: var(--surface-muted);
+  border-top: 1px solid var(--border);
+}
+.evd__side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Phones and tablets: one column. The logo is 64 px; the card follows the facts so the result of the tap is in view. */
+@media (max-width: 899.98px) {
+  .evd__head {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 24px 24px;
+  }
+  .evd__action {
+    margin-top: 0;
+    box-shadow: 0 10px 26px rgba(7, 27, 43, 0.14);
+  }
+  .evd__body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 16px 28px;
+  }
+}
+@media (max-width: 767.98px) {
+  .evd__title .store-logo {
+    margin-top: -32px;
+  }
+  .evd__title h1 {
+    margin-top: 14px;
+    font-size: 24px;
+  }
+  .evd__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 14px;
+  }
+  .evd__facts > div:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  .evd__facts dd {
+    font-size: 15px;
+  }
+}

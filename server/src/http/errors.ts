@@ -26,9 +26,11 @@ export const ERRORS = {
   NOT_CHECKED_IN: { status: 409, message: "This player isn't checked in, so there's nothing to undo." }, // Sprint 3 §0.4
   ALREADY_PUBLISHED: { status: 409, message: 'This event is already published.' }, // Sprint 2 contracts §0.5
   NOT_PUBLISHED: { status: 409, message: 'Only a published event can be cancelled.' }, // Sprint 2 contracts §0.5
+  IMAGE_UNREADABLE: { status: 400, message: "We couldn't read this image." }, // Sprint 3 §0.4 (S3-06)
   PAYLOAD_TOO_LARGE: { status: 413, message: 'That request is too large.' },
   UNSUPPORTED_MEDIA_TYPE: { status: 415, message: 'Requests must be sent as JSON.' },
   EVENT_TIME_INVALID: { status: 422, message: "Those event times don't work." },
+  IMAGE_TOO_SMALL: { status: 422, message: 'That image is too small.' }, // Sprint 3 §0.4 (S3-06); the field message gives the size
   TOO_MANY_ATTEMPTS: { status: 429, message: 'Too many sign-in attempts. Try again in 10 minutes.' }, // Sprint 3 contracts §5
   INTERNAL_ERROR: { status: 500, message: 'Something went wrong. Please try again.' },
 } as const satisfies Record<string, { status: number; message: string }>

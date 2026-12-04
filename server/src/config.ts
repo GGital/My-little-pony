@@ -32,10 +32,21 @@ const schema = z.object({
     .string()
     .regex(/^([0-9a-f]{40}|local)$/, 'must be a full 40-character lower-case commit SHA, or "local"')
     .default('local'),
+  // Sprint 3 (Feature-V, SDS §9.1): where uploaded logos and banners are kept and the address they are read from.
+  MEDIA_DRIVER: z.enum(['local', 'gcs']).default('local'),
+  MEDIA_BUCKET: z.string().min(3, 'must be a bucket name').optional(),
+  MEDIA_BASE_URL: z
+    .string()
+    .url('must be a web address such as http://localhost:3000/media')
+    .refine((value) => !value.endsWith('/'), 'must not end with a slash')
+    .default('http://localhost:3000/media'),
+}).superRefine((value, ctx) => {
+  if (value.MEDIA_DRIVER === 'gcs' && !value.MEDIA_BUCKET) {
+    ctx.addIssue({ code: 'custom', path: ['MEDIA_BUCKET'], message: 'is required when MEDIA_DRIVER is gcs' })
+  }
 })
 
-/** Stub for the red run (S3-06): the media variables are typed here but not read yet; the real schema entries arrive in the green commit. */
-export type Config = z.infer<typeof schema> & { MEDIA_DRIVER?: 'local' | 'gcs'; MEDIA_BUCKET?: string; MEDIA_BASE_URL?: string }
+export type Config = z.infer<typeof schema>
 
 export const CONFIG_KEYS = Object.keys(schema.shape)
 /** In .env.example too, but read by the tests and the seed script, not by the server. */

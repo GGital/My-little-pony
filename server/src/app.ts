@@ -8,6 +8,7 @@ import { authRouter } from './http/auth.routes.js'
 import { attendanceRouter } from './http/attendance.routes.js'
 import { checkInRouter } from './http/checkin.routes.js'
 import { jsonBody } from './http/body.js'
+import { isImageUpload, mediaRouter } from './http/media.routes.js'
 import { errorHandler, sendError } from './http/errors.js'
 import { eventsRouter } from './http/events.routes.js'
 import { healthRouter } from './http/health.js'
@@ -16,7 +17,8 @@ import { loadSession } from './http/session.js'
 import { organizerRouter } from './http/organizer.routes.js'
 import { storeRouter } from './http/store.routes.js'
 import { createLogger, type Logger } from './log.js'
-import type { MediaStore } from './media/store.js'
+import { LocalMediaStore, MEDIA_HEADERS, createMediaStore, type MediaStore } from './media/store.js'
+import { setMediaBaseUrl } from './media/url.js'
 
 export type AppDeps = {
   prisma: PrismaClient
@@ -39,13 +41,15 @@ export function createApp({
   log = createLogger(config.LOG_LEVEL),
   extraRoutes,
   staticDir = BUILT_CLIENT,
+  media = createMediaStore(config),
 }: AppDeps) {
   const app = express()
   app.disable('x-powered-by')
   app.set('trust proxy', config.TRUST_PROXY)
+  setMediaBaseUrl(config.MEDIA_BASE_URL)
 
   const api = express.Router()
-  api.use(jsonBody())
+  api.use(jsonBody(isImageUpload))
   api.use(healthRouter(prisma, log, config.GIT_SHA))
   api.use(loadSession(prisma)) // SDS §2.3 step 2: every route after health knows its caller
   api.use('/auth', authRouter(prisma, config))
@@ -53,12 +57,19 @@ export function createApp({
   api.use(checkInRouter(prisma, config)) // Sprint 3 Feature-P: E-18, E-19
   api.use(attendanceRouter(prisma)) // Sprint 3 Feature-Q: E-20
   api.use(storeRouter(prisma, config))
+  api.use(mediaRouter(prisma, config, media)) // Sprint 3 Feature-V: E-24, E-25
   api.use(eventsRouter(prisma, config))
   api.use(meRouter(prisma, config))
   extraRoutes?.(api)
   api.use((_req, res) => sendError(res, 'NOT_FOUND'))
   api.use(errorHandler(log))
   app.use('/api', api)
+
+  // The `local` driver serves its own files (a bucket serves them on Cloud Run). Every object is a WebP we made: it is
+  // answered as one, never sniffed, and cached for good, since a new upload gets a new key (AC-V-06).
+  if (media instanceof LocalMediaStore) {
+    app.use('/media', express.static(media.dir, { index: false, dotfiles: 'deny', fallthrough: false, setHeaders: (res) => res.set(MEDIA_HEADERS) }))
+  }
 
   // SD-01: the same container serves the built React app. /api never reaches here (its own 404 above).
   // Without a client build (local API-only runs) only /api is served.
