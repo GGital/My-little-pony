@@ -4,7 +4,7 @@ import { GAMES } from './store-contact.js'
 /**
  * Validates that a string is a real calendar date in YYYY-MM-DD format.
  */
-function isValidDateString(dateStr: string): boolean {
+export function isValidDateString(dateStr: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false
   const [year = 0, month = 0, day = 0] = dateStr.split('-').map(Number)
   if (month < 1 || month > 12 || day < 1 || day > 31) return false
