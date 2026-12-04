@@ -307,7 +307,7 @@ describe('TEST-W-01 (C) standings and Drop (FR-37)', () => {
     expect(body(fetchSpy, 1)).toEqual({})
 
     await act(async () => answer(json(200, dropped)))
-    const row = screen.getByText('Nok', { selector: 'td' }).closest('tr') as HTMLElement
+    const row = within(screen.getByRole('table', { name: 'Standings' })).getByText('Nok', { selector: 'td' }).closest('tr') as HTMLElement
     expect(within(row).getByText('Dropped')).toBeInTheDocument()
     expect(within(row).queryByRole('button')).not.toBeInTheDocument()
     expect(liveRegion()).toHaveTextContent('Nok dropped')
