@@ -50,6 +50,16 @@ Rates are returned as unrounded numbers from 0 to 1. The UI rounds half up to a 
 { "items": [ /* rows */ ], "event": { "...EventSummary": "…" },
   "+checkIn": { "open": true, "state": "NOT_YET | OPEN | CLOSED", "opensAt": "…", "closesAt": "…" },
   "+counts": { "active": 20, "checkedIn": 12 } }
+// S3-10: E-08's "event" also carries "+type" ("CASUAL | TOURNAMENT | RELEASE"), so Door check-in links a TOURNAMENT to its page
+
+// TournamentView (E-26, E-27, E-29, E-31: Feature-W; Feature-X adds results entry and the winner)
+{ "event": { "...EventSummary": "…" }, "status": "NOT_STARTED | RUNNING | FINISHED",
+  "rounds": 3, "maxRounds": 3, "defaultRounds": 3,          // maxRounds and defaultRounds are null before the start with fewer than 2 players
+  "currentRound": 1, "roundComplete": false,                // null before the start; every table of the round has a result
+  "candidates": [ { "registrationId": 31, "displayName": "Mint" } ],   // before the start only: the checked-in players
+  "matches": [ { "id": 7, "table": 1, "a": { "entryId": 2, "displayName": "Ploy" },
+                 "b": { "entryId": 5, "displayName": "Boss" } /* null = bye */, "result": { "aWins": 2, "bWins": 0, "draws": 0 } /* or null */ } ],
+  "standings": [ { "rank": 1, "entryId": 2, "displayName": "Ploy", "points": 3, "wins": 1, "losses": 0, "draws": 0, "dropped": false } ] }
 
 // AttendanceReport (E-20)
 { "event": { "...EventSummary": "…" }, "phase": "UPCOMING | IN_PROGRESS | ENDED | CANCELLED",
@@ -94,6 +104,8 @@ the live check-in demonstration. After the seed: 6 users, **11** events. AC-SR1-
 | 409 `EVENT_NOT_IN_PROGRESS` **new** | E-26 | "A tournament can start once the event has started." |
 | 409 `TOURNAMENT_STARTED`, `TOURNAMENT_NOT_RUNNING` **new** | E-26 … E-30 | "The tournament has already started." · "The tournament isn't running." |
 | 409 `NOT_ENOUGH_PLAYERS` **new** | E-26, E-27 | "At least 2 checked-in players are needed." |
+| 409 `PAIRING_IMPOSSIBLE` **new** *(S3-10)* | E-27, E-29 | "The next round cannot be paired without a rematch." |
+| 422 `ROUNDS_OUT_OF_RANGE` **new** *(S3-10)* | E-26 | "That number of rounds doesn't work." (the field message says "Choose between 1 and {max} rounds.") |
 | 409 `ROUND_NOT_COMPLETE`, `NO_ROUNDS_LEFT`, `ROUND_LOCKED`, `ALREADY_DROPPED` **new** | E-27 … E-30 | "Enter every result of round {n} first." · "All {n} rounds are paired. Finish the tournament." · "Round {n} is closed: the next round has been paired." · "{name} has already dropped." |
 
 ### 0.5 Decisions made with these contracts (recorded in SRS §10.1)
@@ -464,22 +476,32 @@ Decisions D-31, D-35, D-36 · Design SDS SD-14
    `ROUND_NOT_COMPLETE` and `NO_ROUNDS_LEFT`, and pairs the next round by the Swiss rules (BR-22) from the current
    standings (Feature-X).
 5. **Drop** on a player row calls `POST /api/organizer/tournament-entries/:id/drop` (E-29). The entry is not
-   paired again. Its results and place in the standings stay (FR-37). A drop is allowed only between rounds: the
-   entry's match in the current round must have a result.
+   paired again. Its results and place in the standings stay (FR-37). A drop is allowed at any time while the
+   tournament runs (S3-10, decided with Phattaratorn on 4 Dec). If the entry's match in the current round has no
+   result, the other player wins it 2–0, reported by the owner at the moment of the drop; so a round never waits for
+   a player who has left. A drop is refused with `409 PAIRING_IMPOSSIBLE`, and nothing changes, when a round is still
+   to come and the players who would be left (fewer than 2, or only pairs that have already met) could not be paired
+   without a rematch (BR-22).
 6. `pairRound(entries, history, seed)` is a pure function in `server/src/domain/tournament/pairing.ts` (SD-14):
    - **Round 1:** a seeded shuffle.
    - **Later rounds:** order by standings, then pair from the top, each entry with the highest-placed entry it has
      not met. When a score group can't be paired, its lowest entry floats down to the next group. A backtracking
-     search guarantees no rematch.
-   - **Bye:** with an odd count, the bye goes to the lowest entry without one.
+     search guarantees no rematch. No match joins entries further apart in points than the round needs: the largest
+     gap is the smallest one for which a pairing without a rematch exists (S3-10, clarifies AC-W-03).
+   - **Bye:** with an odd count, the bye goes to the lowest entry without one that still leaves a pairing.
+   - **Ranking before Feature-X:** match points (win 3, draw 1, loss 0, a bye is a win), then the earlier registration;
+     S3-11 adds OMW%, GW% and OGW% to the same ranking. When no pairing without a rematch exists, `pairRound` returns
+     none and E-27 answers `409 PAIRING_IMPOSSIBLE`.
 
 **Rules, validation, boundaries:** BR-21 (who can be paired, rounds 1 … the maximum) and BR-22 (Swiss pairing, no
 rematch, one bye) as in Behaviour 2, 4 and 6. The order of checks (E-26, E-27, E-29) is 401 → 403 → 403 (Origin) → 400 (path, body) → 404 (missing or not owner)
 → lock → 409 `ALREADY_CANCELLED` → 409 `NOT_A_TOURNAMENT` → E-26: 409 `TOURNAMENT_STARTED`, 409
-`EVENT_NOT_IN_PROGRESS`, 409 `NOT_ENOUGH_PLAYERS`, 422 `rounds` out of range · E-27: 409 `TOURNAMENT_NOT_RUNNING`,
-409 `ROUND_NOT_COMPLETE`, 409 `NO_ROUNDS_LEFT`, 409 `NOT_ENOUGH_PLAYERS` (fewer than 2 active entries) · E-29: 409
-`TOURNAMENT_NOT_RUNNING`, 409 `ALREADY_DROPPED`, 409 `ROUND_NOT_COMPLETE` (the entry's current match has no result)
-→ 200/201.
+`EVENT_NOT_IN_PROGRESS` (not started, or already ended: `startAt ≤ now < endAt`), 409 `NOT_ENOUGH_PLAYERS`, 422
+`ROUNDS_OUT_OF_RANGE` (`rounds` below 1 or above the maximum; a `rounds` that is not a whole number is a `400`) · E-27:
+409 `TOURNAMENT_NOT_RUNNING`, 409 `ROUND_NOT_COMPLETE`, 409 `NO_ROUNDS_LEFT`, 409 `NOT_ENOUGH_PLAYERS` (fewer than 2
+active entries), 409 `PAIRING_IMPOSSIBLE` · E-29: 409 `TOURNAMENT_NOT_RUNNING`, 409 `ALREADY_DROPPED`, 409
+`PAIRING_IMPOSSIBLE` (the entry's missing result is no longer a reason to refuse: Behaviour 5) → 200/201. A missing
+or foreign entry is `404 NOT_FOUND`.
 
 **Permissions:** owner only; other organizer 404, participant 403, visitor 401.
 
@@ -492,12 +514,13 @@ makes them safe anyway). After pairing, the live region announces "Round 2 paire
 | # | Request | Success | Failures |
 |---|---|---|---|
 | E-26 | `POST …/events/:id/tournament/start` `{ rounds? }` | `201 TournamentView` | 400 · 401 · 403 · 404 · 409 (five codes) · 415 · 422 |
-| E-27 | `POST …/events/:id/tournament/rounds` `{}` | `201 TournamentView` | 400 · 401 · 403 · 404 · 409 (five codes) |
+| E-27 | `POST …/events/:id/tournament/rounds` `{}` | `201 TournamentView` | 400 · 401 · 403 · 404 · 409 (five codes, with `PAIRING_IMPOSSIBLE`) |
 | E-29 | `POST /api/organizer/tournament-entries/:id/drop` `{}` | `200 TournamentView` | 400 · 401 · 403 · 404 · 409 (three codes) |
 | E-31 | `GET …/events/:id/tournament` | `200 TournamentView` (status, rounds, current round, matches, standings) | 400 · 401 · 403 · 404 · 409 `NOT_A_TOURNAMENT` |
 
-**Data:** the Event tournament fields, `TournamentEntry`, `TournamentRound` and `Match` (SDS §4.1, §4.3), in
-migration `0007_tournaments`.
+**Data:** the Event tournament fields, `TournamentEntry`, `TournamentRound` and `Match` (SDS §4.1, §4.3), in the
+migration `20261204090000_s3-10_tournaments` (AGENTS.md §4: a timestamp, not `0007_tournaments`). A trigger gives a
+`TOURNAMENT` event the status `NOT_STARTED` and every other type none, so E-06, E-13 and the seed need no code for it.
 
 | AC | Given | When | Then |
 |---|---|---|---|
@@ -728,3 +751,4 @@ here. Each one is linked to at least one AC above.
 | S3-05 | 28 Nov 2026 | §5 Feature-T: the `LoginAttempt` migration is `20261128010000_s3-05_login_attempt` (timestamped folder, AGENTS.md §4), not `0005_sprint3_attendance`, which S3-01 replaced with its own timestamped folder. No AC changes | Team (AI-assisted) |
 | S3-05 | 29 Nov 2026 | §5 Feature-T: F is the 5th-newest failure (review of PR #120); sign-ins for one email are serialised, TEST-T-06 added | Team (AI-assisted) |
 | S3-02 | 3 Dec 2026 | S3-02: §0.2 and §2 Rules: the E-20 `AttendanceReport` gains `cancelReason` (the owner's reason, `null` unless `phase` is `CANCELLED`), because AC-Q-03 and TEST-Q-03 require the report to show the reason and the shape had no field for it (decided with the team on 3 Dec: one request, the API test can assert it); on a cancelled event `fillRate` is `null` as well as `attendanceRate` ("both rates"). No AC changes | Team (AI-assisted) |
+| S3-10 | 4 Dec 2026 | S3-10: §0.2 E-08's `event` gains `type` and the `TournamentView` shape is written down; §0.4 adds `409 PAIRING_IMPOSSIBLE` and `422 ROUNDS_OUT_OF_RANGE` (the contract named a 422 for rounds out of range but no code); §7 Behaviour 5 (decided with Phattaratorn on 4 Dec): a drop is allowed at any time, an open match of the dropped entry is won 2–0 by the other player, and a drop that leaves no pairing without a rematch is refused; Behaviour 6: the largest point gap is the smallest that allows a pairing, the bye also needs a pairing, and ranking is points then registration until S3-11; E-26 refuses an event that has ended as not in progress; Data: the migration folder has a timestamp name. No AC changes | Team (AI-assisted) |
