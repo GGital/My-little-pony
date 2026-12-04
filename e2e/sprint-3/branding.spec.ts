@@ -1,7 +1,7 @@
-import { deflateSync } from 'node:zlib'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { EMAIL, bangkokLocal, resetSeed, signIn } from '../sprint-1/helpers'
+import { png } from './images'
 
 // TEST-V-07 (E2E) · AC-V-07, AC-V-01, AC-V-02, AC-V-05, NFR-09, NFR-10 (Sprint 3 contracts §6): store logo and event banner in
 // the real browser against the real API with the `local` MediaStore. Real picture bytes go through the file inputs; the
@@ -9,35 +9,6 @@ import { EMAIL, bangkokLocal, resetSeed, signIn } from '../sprint-1/helpers'
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(resetSeed)
 
-/** A solid-colour PNG of the given size, built here (no image library in the E2E project). */
-function png(width: number, height: number, rgb: [number, number, number]): Buffer {
-  const crcTable = Array.from({ length: 256 }, (_, n) => {
-    let c = n
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
-    return c >>> 0
-  })
-  const crc = (buf: Buffer) => {
-    let c = 0xffffffff
-    for (const b of buf) c = crcTable[(c ^ b) & 0xff]! ^ (c >>> 8)
-    const out = Buffer.alloc(4)
-    out.writeUInt32BE((c ^ 0xffffffff) >>> 0)
-    return out
-  }
-  const chunk = (type: string, data: Buffer) => {
-    const len = Buffer.alloc(4)
-    len.writeUInt32BE(data.length)
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data])
-    return Buffer.concat([len, body, crc(body)])
-  }
-  const ihdr = Buffer.alloc(13)
-  ihdr.writeUInt32BE(width, 0)
-  ihdr.writeUInt32BE(height, 4)
-  ihdr[8] = 8
-  ihdr[9] = 2
-  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: width }, () => rgb).flat())])
-  const raw = Buffer.concat(Array.from({ length: height }, () => row))
-  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
-}
 const LOGO = { name: 'logo.png', mimeType: 'image/png', buffer: png(600, 600, [14, 143, 128]) }
 const BANNER = { name: 'friday-night.png', mimeType: 'image/png', buffer: png(1600, 600, [46, 123, 214]) }
 const GIF = { name: 'flyer.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a\x01\x00\x01\x00\x00\x00\x00;', 'binary') }
