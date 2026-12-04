@@ -324,6 +324,26 @@ describe('TEST-W-01 (C) standings and Drop (FR-37)', () => {
   })
 })
 
+describe('TEST-W-01 (C) a table that scrolls can be reached from the keyboard (NFR-10, axe scrollable-region-focusable)', () => {
+  it('the box around each table is a focusable region named like its table, so a phone can scroll it without a mouse', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json(200, running()))
+    renderPage()
+    for (const name of ['Round 1 pairings', 'Standings']) {
+      const box = (await screen.findByRole('table', { name })).closest('.table-scroll')!
+      expect(box, name).toHaveAttribute('tabindex', '0')
+      expect(box, name).toHaveAttribute('role', 'region')
+      expect(box, name).toHaveAttribute('aria-label', name)
+    }
+  })
+
+  it('so does the list of checked-in players before the start', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json(200, notStarted()))
+    renderPage()
+    const box = (await screen.findByRole('table', { name: 'Checked-in players' })).closest('.table-scroll')!
+    expect([box.getAttribute('tabindex'), box.getAttribute('role'), box.getAttribute('aria-label')]).toEqual(['0', 'region', 'Checked-in players'])
+  })
+})
+
 describe('TEST-W-01 (C) Print pairings (§7 Behaviour 3)', () => {
   it('the page offers a Print pairings link to the same address with ?view=print', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json(200, running()))
