@@ -1,0 +1,35 @@
+PASS (641) FAIL (45)
+
+1. TEST-V-01 (I) · AC-V-01, FR-30, NFR-17: the store logo a 600 × 600 PNG with a GPS position: 200 { logoUrl }; the stored object is WebP 512 × 512 with no EXIF
+   AssertionError: expected 415 to be 200 // Object.is equality
+       at D:/University works/MylittlePony/My-little-pony/server/tests/sprint-3/media.api.test.ts:120:24
+       at processTicksAndRejections (node:internal/process/task_queues:104:5)
+       at file:///D:/University%20works/MylittlePony/My-little-pony/server/node_modules/@vitest/runner/dist/index.js:915:20
+2. TEST-V-01 (I) · AC-V-01, FR-30, NFR-17: the store logo E-05 of a Quantum Cards event, E-04 and the store profile carry the same logoUrl; another store has none
+   TypeError: .toMatch() expects to receive a string, but got object
+       at Proxy.<anonymous> (file:///D:/University%20works/MylittlePony/My-little-pony/server/node_modules/@vitest/expect/dist/index.js:1226:10)
+       at Proxy.<anonymous> (file:///D:/University%20works/MylittlePony/My-little-pony/server/node_modules/@vitest/expect/dist/index.js:1090:14)
+       at Proxy.methodWrapper (file:///D:/University%20works/MylittlePony/My-little-pony/server/node_modules/chai/index.js:1737:25)
+       at D:/University works/MylittlePony/My-little-pony/server/tests/sprint-3/media.api.test.ts:132:17
+       at processTicksAndRejections (node:internal/process/task_queues:104:5)
+       at file:///D:/University%20works/MylittlePony/My-little-pony/server/node_modules/@vitest/runner/dist/index.js:915:20
+3. TEST-V-01 (I) · AC-V-01, FR-30, NFR-17: the store logo the database keeps the key, not a URL, and no response shows a key (D-14 style: nothing internal leaks)
+   TypeError: .toMatch() expects to receive a string, but got object
+       at Proxy.<anonymous> (file:///D:/University%20works/MylittlePony/My-little-pony/server/node_modules/@vitest/expect/dist/index.js:1226:10)
+       at Proxy.<anonymous> (file:///D:/University%20works/MylittlePony/My-little-pony/server/node_modules/@vitest/expect/dist/index.js:1090:14)
+       at Proxy.methodWrapper (file:///D:/University%20works/MylittlePony/My-little-pony/server/node_modules/chai/index.js:1737:25)
+       at D:/University works/MylittlePony/My-little-pony/server/tests/sprint-3/media.api.test.ts:141:26
+       at file:///D:/University%20works/MylittlePony/My-little-pony/server/node_modules/@vitest/runner/dist/index.js:915:20
+4. TEST-V-01 (I) · AC-V-01, FR-30, NFR-17: the store logo a second upload gives a new URL and the first object is gone; one logo object remains
+   AssertionError: expected 415 to be 200 // Object.is equality
+       at D:/University works/MylittlePony/My-little-pony/server/tests/sprint-3/media.api.test.ts:149:24
+       at processTicksAndRejections (node:internal/process/task_queues:104:5)
+       at file:///D:/University%20works/MylittlePony/My-little-pony/server/node_modules/@vitest/runner/dist/index.js:915:20
+5. TEST-V-01 (I) · AC-V-01, FR-30, NFR-17: the store logo a JPEG and a WebP work too, and a non-square photo is cropped to the centre
+   AssertionError: expected 415 to be 200 // Object.is equality
+       at D:/University works/MylittlePony/My-little-pony/server/tests/sprint-3/media.api.test.ts:158:24
+       at processTicksAndRejections (node:internal/process/task_queues:104:5)
+       at file:///D:/University%20works/MylittlePony/My-little-pony/server/node_modules/@vitest/runner/dist/index.js:915:20
+
+... +40 more failures
+[full output: ~/AppData\Local\rtk\tee\1796406640_vitest_run.log]

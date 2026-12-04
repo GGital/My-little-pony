@@ -423,8 +423,8 @@ note, the confirmation before Remove, errors in an alert that names the fix, and
 | E-25 | `PUT /api/organizer/events/:id/banner` (raw image) · `DELETE` | `200 { "bannerUrl" }` · `204` | 400 · 401 · 403 · 404 · 409 `ALREADY_CANCELLED` · 413 · 415 · 422 |
 
 **Data:**
-- `User.logoKey` and `Event.bannerKey`, both `varchar(80) null` (SDS §4.1), in migration `0006_media`.
-- Environment variables: `MEDIA_DRIVER`, `MEDIA_BUCKET`, `MEDIA_BASE_URL` (SDS §9.4 until S3-06 adds them to the code, then §9.1).
+- `User.logoKey` and `Event.bannerKey`, both `varchar(80) null` (SDS §4.1), in migration `20261205090000_s3-06_media` (AGENTS.md §4: timestamped folder).
+- Environment variables: `MEDIA_DRIVER`, `MEDIA_BUCKET`, `MEDIA_BASE_URL` (SDS §9.1).
 - A GCS bucket with public-read objects. The service account gets `roles/storage.objectAdmin` on that bucket only.
 
 | AC | Given | When | Then |
@@ -728,3 +728,4 @@ here. Each one is linked to at least one AC above.
 | S3-05 | 28 Nov 2026 | §5 Feature-T: the `LoginAttempt` migration is `20261128010000_s3-05_login_attempt` (timestamped folder, AGENTS.md §4), not `0005_sprint3_attendance`, which S3-01 replaced with its own timestamped folder. No AC changes | Team (AI-assisted) |
 | S3-05 | 29 Nov 2026 | §5 Feature-T: F is the 5th-newest failure (review of PR #120); sign-ins for one email are serialised, TEST-T-06 added | Team (AI-assisted) |
 | S3-02 | 3 Dec 2026 | S3-02: §0.2 and §2 Rules: the E-20 `AttendanceReport` gains `cancelReason` (the owner's reason, `null` unless `phase` is `CANCELLED`), because AC-Q-03 and TEST-Q-03 require the report to show the reason and the shape had no field for it (decided with the team on 3 Dec: one request, the API test can assert it); on a cancelled event `fillRate` is `null` as well as `attendanceRate` ("both rates"). No AC changes | Team (AI-assisted) |
+| S3-06 | 5 Dec 2026 | S3-06: §6: the migration folder is `20261205090000_s3-06_media` (AGENTS.md §4) and the three variables are in SDS §9.1; the error order is 401, 403 role, 403 Origin, 400 path, 413, 404, 409, 415, 400 `IMAGE_UNREADABLE`, 422 `IMAGE_TOO_SMALL` (an oversized body is read before the owner check, so 413 comes before 404 for it); `E-23` (`GET /organizer/store`) gains `logoUrl`; the "N upcoming events" in the Remove question is counted in the browser from E-07 (not cancelled, not started); the browser resize note is "Resized from X MB to Y MB". No AC changes | Team (AI-assisted) |
