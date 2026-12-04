@@ -5,6 +5,7 @@ import express, { type Router } from 'express'
 import type { PrismaClient } from '@prisma/client'
 import type { Config } from './config.js'
 import { authRouter } from './http/auth.routes.js'
+import { attendanceRouter } from './http/attendance.routes.js'
 import { checkInRouter } from './http/checkin.routes.js'
 import { jsonBody } from './http/body.js'
 import { errorHandler, sendError } from './http/errors.js'
@@ -47,6 +48,7 @@ export function createApp({
   api.use('/auth', authRouter(prisma, config))
   api.use(organizerRouter(prisma, config))
   api.use(checkInRouter(prisma, config)) // Sprint 3 Feature-P: E-18, E-19
+  api.use(attendanceRouter(prisma)) // Sprint 3 Feature-Q: E-20
   api.use(storeRouter(prisma, config))
   api.use(eventsRouter(prisma, config))
   api.use(meRouter(prisma, config))

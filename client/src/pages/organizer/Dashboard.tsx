@@ -130,6 +130,11 @@ export const Dashboard: React.FC = () => {
                           Registrations
                         </Link>
                       )}
+                      {event.status !== 'DRAFT' && (
+                        <Link to={`/organizer/events/${event.id}/attendance`} className="btn-soft" aria-label={`Attendance for ${event.title}`}>
+                          Attendance
+                        </Link>
+                      )}
                       {event.status !== 'CANCELLED' && (
                         <Link to={`/organizer/events/${event.id}/edit`} className="btn-soft" aria-label={`Edit ${event.title}`}>
                           Edit

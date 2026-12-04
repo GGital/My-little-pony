@@ -1,0 +1,17 @@
+{
+  "id": "S3-02-Q1",
+  "side": "before",
+  "action": "Quantum Cards opens /organizer/events/EV-10/attendance (Last Week's League Night, capacity 8)",
+  "expected": "A table \"Attendance for Last Week's League Night\": Capacity 8, Registered 2, Cancelled by players 1, Checked in 1, No-shows 1, Attendance rate 50%, Seats filled 25%; E-20 answers 200 ENDED with the same numbers",
+  "actual": {
+    "table": null,
+    "e20": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "notFoundPage": 1
+  },
+  "time": "2026-12-02T17:05:50.300Z",
+  "commit": "4f61f77",
+  "screenshot": "S3-02-Q1-before.png"
+}

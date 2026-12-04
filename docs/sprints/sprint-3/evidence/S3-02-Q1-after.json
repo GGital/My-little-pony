@@ -1,0 +1,28 @@
+{
+  "id": "S3-02-Q1",
+  "side": "after",
+  "action": "Quantum Cards opens /organizer/events/EV-10/attendance (Last Week's League Night, capacity 8)",
+  "expected": "A table \"Attendance for Last Week's League Night\": Capacity 8, Registered 2, Cancelled by players 1, Checked in 1, No-shows 1, Attendance rate 50%, Seats filled 25%; E-20 answers 200 ENDED with the same numbers",
+  "actual": {
+    "table": {
+      "caption": "Attendance for Last Week's League Night",
+      "rows": [
+        "Capacity: 8",
+        "Registered: 2",
+        "Cancelled by players: 1",
+        "Checked in: 1",
+        "No-shows: 1",
+        "Attendance rate: 50%",
+        "Seats filled: 25%"
+      ]
+    },
+    "e20": {
+      "status": 200,
+      "body": "{\"event\":{\"id\":10,\"title\":\"Last Week's League Night\",\"type\":\"CASUAL\",\"format\":\"CONSTRUCTED\",\"venueName\":\"Quantum Cards\",\"city\":\"Bangkok\",\"startAt\":\"2026-11-25T17:06:25.801Z\",\"endAt\":\"2026-11-25T21:06:25.801Z\",\"feeLabel\":null,\"capacity\":8,\"registeredCount\":2,\"seatsRemaining\":6,\"status\":\"PUBLISHED\",\"game\":\"MAGIC\",\"store\":{\"displayName\":\"Quantum Cards\",\"logoUrl\":null},\"registrationDeadline\":\"2026-11-25T17:06:25.801Z\"},\"phase\":\"ENDED\",\"capacity\":8,\"active\":2,\"checkedIn\":1,\"noShow\":1,\"cancelled\":1,\"eventCancelled\":0,\"fillRate\":0.25,\"attendanceRate\":0.5,\"cancelReason\":null}"
+    },
+    "notFoundPage": 0
+  },
+  "time": "2026-12-02T17:06:28.102Z",
+  "commit": "5000cbc",
+  "screenshot": "S3-02-Q1-after.png"
+}
