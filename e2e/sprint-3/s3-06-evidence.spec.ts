@@ -118,7 +118,7 @@ for (const [name, width, height] of [['desktop', 1280, 900], ['phone', 390, 844]
     const file = await shot(page, `S3-06-U4-event-plain-${name}`)
     record(`S3-06-U4-event-plain-${name}`, `A visitor opens /events/3 (Dragon's Den, no banner, no logo) at ${width} px`,
       'After: the playmat pattern in the banner and "DD" in the logo circle',
-      { playmat: await present(page, '[data-testid=playmat]'), logo: (await page.locator('.store-logo').first().innerText().catch(() => '')).trim() }, file)
+      { playmat: await present(page, '[data-testid=playmat]'), logo: (await present(page, '.store-logo')) ? (await page.locator('.store-logo').first().innerText()).trim() : null }, file)
   })
 }
 
