@@ -55,7 +55,7 @@ function stubCanvas() {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: vi.fn() } as unknown as CanvasRenderingContext2D)
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (this: HTMLCanvasElement, cb, type) {
     sizes.push([this.width, this.height])
-    cb(new Blob([new Uint8Array(0.6 * MB)], { type: type ?? 'image/webp' }))
+    cb(new Blob([new Uint8Array(Math.round(0.6 * MB))], { type: type ?? 'image/webp' }))
   })
   return sizes
 }
