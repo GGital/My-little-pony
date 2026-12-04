@@ -1,0 +1,41 @@
+{
+  "id": "S3-03-R3",
+  "side": "after",
+  "action": "Quantum Cards asks E-21 for the five bad queries and an empty range, and opens the page on a range of more than a year",
+  "expected": "Five 400s that name from, to or organizerId (\"The end date must be on or after the start date.\", \"Choose at most one year.\", …); the empty range is 200 with zero counts and both rates null; the page shows \"Choose at most one year.\" under To and no table",
+  "actual": {
+    "queries": {
+      "fromAfterTo": {
+        "status": 400,
+        "body": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Some details need fixing.\",\"details\":[{\"field\":\"to\",\"message\":\"The end date must be on or after the start date.\"}]}}"
+      },
+      "over367Days": {
+        "status": 400,
+        "body": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Some details need fixing.\",\"details\":[{\"field\":\"to\",\"message\":\"Choose at most one year.\"}]}}"
+      },
+      "notARealDate": {
+        "status": 400,
+        "body": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Some details need fixing.\",\"details\":[{\"field\":\"from\",\"message\":\"Invalid calendar date.\"}]}}"
+      },
+      "noTo": {
+        "status": 400,
+        "body": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Some details need fixing.\",\"details\":[{\"field\":\"to\",\"message\":\"Choose an end date.\"}]}}"
+      },
+      "unknownKey": {
+        "status": 400,
+        "body": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Some details need fixing.\",\"details\":[{\"field\":\"organizerId\",\"message\":\"This value cannot be set.\"}]}}"
+      },
+      "emptyRange": {
+        "status": 200,
+        "body": "{\"from\":\"2020-01-01\",\"to\":\"2020-01-31\",\"events\":0,\"cancelledEvents\":0,\"registrations\":0,\"checkIns\":0,\"averageFillRate\":null,\"attendanceRate\":null,\"rows\":[]}"
+      }
+    },
+    "pageErrors": [
+      "Choose at most one year."
+    ],
+    "tableCount": 0
+  },
+  "time": "2026-12-04T12:13:58.265Z",
+  "commit": "13f5234",
+  "screenshot": "S3-03-R3-after.png"
+}

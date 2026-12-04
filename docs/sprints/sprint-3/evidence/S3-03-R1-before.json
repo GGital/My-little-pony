@@ -1,0 +1,19 @@
+{
+  "id": "S3-03-R1",
+  "side": "before",
+  "action": "Quantum Cards opens /organizer/summary: the default range is the last 30 days up to today (Bangkok), where only EV-10 (Last Week's League Night) has started",
+  "expected": "From and To are 30 days up to today; \"Summary from … to …\": Events 1, Cancelled 0, Registrations 2, Check-ins 1, Average seats filled 25%, Attendance rate 50%; one event row, linked to its report; E-21 answers 200 with the same numbers",
+  "actual": {
+    "from": null,
+    "to": null,
+    "tables": null,
+    "e21": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "eventLinks": 0
+  },
+  "time": "2026-12-04T12:12:44.519Z",
+  "commit": "690983a",
+  "screenshot": "S3-03-R1-before.png"
+}
