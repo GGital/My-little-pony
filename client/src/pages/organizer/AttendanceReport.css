@@ -1,0 +1,32 @@
+/* Event attendance report (Sprint 3 Feature-Q). Feature-local, as AGENTS.md §4 asks; tokens come from theme.css. */
+.att__table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0 0 0.75rem;
+  font: 600 1.125rem var(--font-body);
+  color: var(--text);
+}
+
+/* A row header is a label, not a column title: no uppercase band, so "No-shows" reads as written. */
+.att__table th[scope='row'] {
+  width: 55%;
+  background: var(--surface);
+  font: 600 15px var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+}
+
+/* Right-aligned figures that wrap on a phone, so "After the event ends" never widens the page. */
+.att__table td {
+  text-align: right;
+  white-space: normal;
+  font-family: var(--font-figures);
+  font-weight: 700;
+}
+
+.att__cancelled {
+  margin: 0 0 1rem;
+  font-weight: 600;
+  color: var(--text);
+}

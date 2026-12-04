@@ -94,6 +94,7 @@ UAT findings from Team 1 KitLoop are Issues #56–#64; the triage is Part 4 of t
 | S3-01 Feature-P check-in and undo: E-18, E-19, Door check-in, migration, seed EV-10, E-15 fix | [#96](https://github.com/GGital/My-little-pony/issues/96) | `feature/s3-01-check-in` · [#119](https://github.com/GGital/My-little-pony/pull/119) | Phattaratorn (directed; drafted with Claude Code, see `ai-use.md`) | Praewa (requested) | In review (PR #119) |
 | S3-05 Feature-T: sign-in throttling (E-01 `429 TOO_MANY_ATTEMPTS` with `Retry-After`, `LoginAttempt`, sign-in alert focus) | [#97](https://github.com/GGital/My-little-pony/issues/97) | `feature/s3-05-throttling` · [#120](https://github.com/GGital/My-little-pony/pull/120) | Praewa (with Claude Code, see `ai-use.md`) | Teammate review on the real database, to come | In review (PR #120) (red `cf56d8d`, green `b7e2447`) |
 | #123 Test fix: TEST-T-05 (C) waits for the sign-in alert to take focus (flaky once in CI run 46240426305) | [#97](https://github.com/GGital/My-little-pony/issues/97) | `fix/s3-05-throttle-focus-test` · [#123](https://github.com/GGital/My-little-pony/pull/123) | Phattaratorn (directed; drafted with Claude Code, see `ai-use.md`) | Praewa (requested) | In review (PR #123) (test-only commit `973d0b7`) |
+| S3-02 Feature-Q attendance report: E-20, the report page, Attendance links from the Dashboard and Door check-in | [#98](https://github.com/GGital/My-little-pony/issues/98) | `feature/s3-02-attendance-report` · [#124](https://github.com/GGital/My-little-pony/pull/124) | Phattaratorn (directed; drafted with Claude Code, see `ai-use.md`) | Teammate review on the real database, to come | In review (PR #124) (red `e44e45a`, green `5000cbc`) |
 
 ## 6. Lab 7: Sprint 1 maintenance (CH-13)
 
@@ -164,3 +165,4 @@ as the work. Pair work names both students. Reviewers are filled in from the PR'
 | S3-01 | 28 Nov 2026 | §5: S3-01 Feature-P row | Team (AI-assisted) |
 | S3-05 | 28 Nov 2026 | §5: S3-05 Feature-T row | Team (AI-assisted) |
 | #123 | 29 Nov 2026 | §5: #123 TEST-T-05 (C) focus-wait row | Team (AI-assisted) |
+| S3-02 | 3 Dec 2026 | §5: S3-02 Feature-Q row | Team (AI-assisted) |

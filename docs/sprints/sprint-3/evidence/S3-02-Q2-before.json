@@ -1,0 +1,17 @@
+{
+  "id": "S3-02-Q2",
+  "side": "before",
+  "action": "Dragon's Den opens the report of EV-4 (Live Now Casual), which started an hour before the seed and has not ended",
+  "expected": "No-shows and Attendance rate read \"After the event ends\"; E-20 answers 200 IN_PROGRESS with noShow null and attendanceRate null",
+  "actual": {
+    "table": null,
+    "e20": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "notFoundPage": 1
+  },
+  "time": "2026-12-02T17:05:54.586Z",
+  "commit": "4f61f77",
+  "screenshot": "S3-02-Q2-before.png"
+}
