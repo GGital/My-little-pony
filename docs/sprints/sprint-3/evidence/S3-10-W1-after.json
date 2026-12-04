@@ -22,8 +22,8 @@
         "caption": "Round 1 pairings",
         "rows": [
           "TABLE: PLAYER A: PLAYER B: RESULT",
-          "1: Boss: Nok: No result yet",
-          "2: Mint: Ploy: No result yet"
+          "1: Mint: Nok: No result yet",
+          "2: Boss: Ploy: No result yet"
         ]
       },
       {
@@ -39,11 +39,11 @@
     ],
     "e31": {
       "status": 200,
-      "body": "{\"event\":{\"id\":11,\"title\":\"Swiss Demo Cup\",\"type\":\"TOURNAMENT\",\"format\":\"CONSTRUCTED\",\"venueName\":\"Dragon's Den\",\"city\":\"Bangkok\",\"startAt\":\"2026-12-04T13:09:09.853Z\",\"endAt\":\"2026-12-04T18:09:09.853Z\",\"feeLabel\":\"THB 300\",\"capacity\":8,\"registeredCount\":4,\"seatsRemaining\":4,\"status\":\"PUBLISHED\",\"game\":\"YUGIOH\",\"store\":{\"displayName\":\"Dragon's Den\",\"logoUrl\":null},\"registrationDeadline\":\"2026-12-04T13:09:09.853Z\"},\"status\":\"RUNNING\",\"rounds\":2,\"maxRounds\":2,\"defaultRounds\":2,\"currentRound\":1,\"roundComplete\":false,\"candidates\":[],\"matches\":[{\"id\":1,\"table\":1,\"a\":{\"entryId\":3,\"displayName\":\"Boss\"},\"b\":{\"entryId\":4,\"displayName\":\"Nok\"},\"result\":null},{\"id\":2,\"table\":2,\"a\":{\"entryId\":1,\"displayName\":\"Mint\"},\"b\":{\"entryId\":2,\"displayName\":\"Ploy\"},\"result\":null}],\"standings\":[{\"rank\":1,\"entryId\":1,\"displayName\":\"Mint\",\"points\":0,\"wins\":0,\"losses\":0,\"draws\":0,\"dropped\":false},{\"rank\":2,\"entryId\":2,\"displayName\":\"Ploy\",\"points\":0,\"wins\":0,\"losses\":0,\"draws\":0,\"dropped\":false},{\"rank\":3,\"entryId\":3,\"displayName\":\"Boss\",\"points\":0,\"wins\":0,\"losses\":0,\"draws\":0,\"dropped\":false},{\"rank\":4,\"entryId\":4,\"displayName\":\"Nok\",\"points\":0,\"wins\":0,\"losses\":0,\"draws\":0,\"dropped\":false}]}"
+      "body": "{\"event\":{\"id\":11,\"title\":\"Swiss Demo Cup\",\"type\":\"TOURNAMENT\",\"format\":\"CONSTRUCTED\",\"venueName\":\"Dragon's Den\",\"city\":\"Bangkok\",\"startAt\":\"2026-12-04T13:19:28.110Z\",\"endAt\":\"2026-12-04T18:19:28.110Z\",\"feeLabel\":\"THB 300\",\"capacity\":8,\"registeredCount\":4,\"seatsRemaining\":4,\"status\":\"PUBLISHED\",\"game\":\"YUGIOH\",\"store\":{\"displayName\":\"Dragon's Den\",\"logoUrl\":null},\"registrationDeadline\":\"2026-12-04T13:19:28.110Z\"},\"status\":\"RUNNING\",\"rounds\":2,\"maxRounds\":2,\"defaultRounds\":2,\"currentRound\":1,\"roundComplete\":false,\"candidates\":[],\"matches\":[{\"id\":1,\"table\":1,\"a\":{\"entryId\":1,\"displayName\":\"Mint\"},\"b\":{\"entryId\":4,\"displayName\":\"Nok\"},\"result\":null},{\"id\":2,\"table\":2,\"a\":{\"entryId\":3,\"displayName\":\"Boss\"},\"b\":{\"entryId\":2,\"displayName\":\"Ploy\"},\"result\":null}],\"standings\":[{\"rank\":1,\"entryId\":1,\"displayName\":\"Mint\",\"points\":0,\"wins\":0,\"losses\":0,\"draws\":0,\"dropped\":false},{\"rank\":2,\"entryId\":2,\"displayName\":\"Ploy\",\"points\":0,\"wins\":0,\"losses\":0,\"draws\":0,\"dropped\":false},{\"rank\":3,\"entryId\":3,\"displayName\":\"Boss\",\"points\":0,\"wins\":0,\"losses\":0,\"draws\":0,\"dropped\":false},{\"rank\":4,\"entryId\":4,\"displayName\":\"Nok\",\"points\":0,\"wins\":0,\"losses\":0,\"draws\":0,\"dropped\":false}]}"
     },
     "notFoundPage": 0
   },
-  "time": "2026-12-04T13:39:12.488Z",
-  "commit": "cfcc225",
+  "time": "2026-12-04T13:49:30.666Z",
+  "commit": "b03cf4e",
   "screenshot": "S3-10-W1-after.png"
 }
