@@ -1,0 +1,15 @@
+{
+  "id": "S3-06-U3-event-phone",
+  "side": "after",
+  "action": "A visitor opens /events/1 at 390 px, after Quantum Cards added a logo and a banner",
+  "expected": "After: the banner across the top, the 80 px logo overlapping it, the registration card beside the title (below it on a phone)",
+  "actual": {
+    "banner": true,
+    "logo": true,
+    "h1": "Friday Night Constructed",
+    "sideScroll": false
+  },
+  "time": "2026-12-04T17:47:53.477Z",
+  "commit": "2117d90",
+  "screenshot": "S3-06-U3-event-phone-after.png"
+}
