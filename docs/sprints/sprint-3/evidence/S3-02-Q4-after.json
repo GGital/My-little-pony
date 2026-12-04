@@ -1,0 +1,29 @@
+{
+  "id": "S3-02-Q4",
+  "side": "after",
+  "action": "Dragon's Den (not the owner), Mint and a visitor call E-20 on EV-10; Dragon's Den also opens the page",
+  "expected": "Dragon's Den: 404 byte-identical to id 999999 and the not-found page; Mint: 403; the visitor: 401",
+  "actual": {
+    "anotherOrganizer": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"EVENT_NOT_FOUND\",\"message\":\"This event could not be found.\"}}"
+    },
+    "missingId": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"EVENT_NOT_FOUND\",\"message\":\"This event could not be found.\"}}"
+    },
+    "identicalTo999999": true,
+    "participant": {
+      "status": 403,
+      "body": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"You don't have access to that.\"}}"
+    },
+    "visitor": {
+      "status": 401,
+      "body": "{\"error\":{\"code\":\"UNAUTHENTICATED\",\"message\":\"Please sign in to continue.\"}}"
+    },
+    "notFoundPage": 1
+  },
+  "time": "2026-12-02T17:06:38.787Z",
+  "commit": "5000cbc",
+  "screenshot": "S3-02-Q4-after.png"
+}
