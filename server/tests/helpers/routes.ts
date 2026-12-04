@@ -34,6 +34,7 @@ export const SPRINT3_ROUTES: RouteRow[] = [
   { id: 'E-18', method: 'POST', path: '/api/organizer/registrations/1/check-in' },
   { id: 'E-19', method: 'DELETE', path: '/api/organizer/registrations/1/check-in' },
   { id: 'E-20', method: 'GET', path: '/api/organizer/events/1/attendance' },
+  { id: 'E-21', method: 'GET', path: '/api/organizer/summary?from=2026-11-01&to=2026-11-30' },
 ]
 
 export const ALL_ROUTES: RouteRow[] = [...SPRINT1_ROUTES, ...SPRINT2_ROUTES, ...SPRINT3_ROUTES]
