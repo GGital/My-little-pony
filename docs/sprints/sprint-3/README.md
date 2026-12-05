@@ -91,7 +91,7 @@ submitted candidate and never says more than the evidence shows.
 | Feature-P check-in and undo (AC-P-01 … 06) | [#96](https://github.com/GGital/My-little-pony/issues/96) | Accepted | AC-P-01 … 06 · tested on `4f61f77`, released in `v0.3.0` (`424eb6f`), live S3-D01 Pass | JRN-05 with Q and S (S3-09) | `v0.2.0` | Phattaratorn; merged 28 Nov (#119) |
 | Feature-T sign-in throttling (AC-T-01 … 05) | [#97](https://github.com/GGital/My-little-pony/issues/97) | Accepted | AC-T-01 … 05 (TEST-T-01 … 06) · tested on `4f61f77`, released in `v0.3.0` (`424eb6f`), live S3-T01 Pass | JRN-06 (S3-09) | `v0.2.0` | Praewa; merged 28 Nov (#120) |
 | Feature-Q attendance report (AC-Q-01 … 05) | [#98](https://github.com/GGital/My-little-pony/issues/98) | Implemented (PR open) | AC-Q-01 … 05 · tested `5000cbc` | Review on the real database; merge into `sprint-3-staging`; JRN-05 with P and S (S3-09) | S3-01 | Phattaratorn, 2 – 3 Dec |
-| Feature-V logo and banner (AC-V-01 … 07) | [#99](https://github.com/GGital/My-little-pony/issues/99) | Planned | — | Bucket and IAM, `MediaStore`, endpoints (30 Nov), UI states, deploy check V-06 | S2-09 | Praewa, 8 Dec |
+| Feature-V logo and banner (AC-V-01 … 07) | [#99](https://github.com/GGital/My-little-pony/issues/99) | Implemented (PR open) | AC-V-01 … 05, 07 · tested `4a98485` | Review on the real database; run `deploy/deploy.sh` once to create the media bucket, then the deploy check V-06; merge into `sprint-3-staging` | S2-09 | Praewa, 8 Dec |
 | Feature-R organizer summary (AC-R-01 … 05) | [#100](https://github.com/GGital/My-little-pony/issues/100) | Implemented (PR #126) | AC-R-01 … 05 · tested `5b123bc` | Review on the real database; merge into `sprint-3-staging`; SR-06 perf run (S3-07) | S3-02 | Phattaratorn, 3 – 4 Dec |
 | Feature-S participant history (AC-S-01 … 05) | [#101](https://github.com/GGital/My-little-pony/issues/101) | Planned | — | All ACs | S3-01 | Praewa, 4 Dec |
 | Feature-W Swiss pairings (AC-W-01 … 07) | [#102](https://github.com/GGital/My-little-pony/issues/102) | Implemented (PR #127) | AC-W-01 … 07 · tested `b03cf4e` | Review on the real database; merge into `sprint-3-staging`; JRN-08 with Feature-X (S3-11); Feature-X builds on this | S3-01 | Phattaratorn, 4 – 5 Dec (engine and screen), 8 Dec |
@@ -142,3 +142,4 @@ Issue. Sprint 3 adds:
 | S3-02 | 3 Dec 2026 | §3: Feature-Q row, status and tested commit | Team (AI-assisted) |
 | S3-03 | 4 Dec 2026 | §3: Feature-R row, status and tested commit | Team (AI-assisted) |
 | S3-10 | 4 Dec 2026 | §3: Feature-W row, status and tested commit | Team (AI-assisted) |
+| S3-06 | 5 Dec 2026 | §3: Feature-V row, status and tested commit | Team (AI-assisted) |

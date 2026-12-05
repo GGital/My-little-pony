@@ -1,0 +1,26 @@
+PASS (0) FAIL (1) skipped (8)
+
+1. the store profile: initials first, then an uploaded logo that loads, with a confirmation before it is removed
+   Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+   
+   Locator: getByText('QC', { exact: true })
+   Expected: visible
+   Timeout: 5000ms
+   Error: element(s) not found
+   
+   Call log:
+   [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+   [2m  - waiting for getByText('QC', { exact: true })[22m
+   
+   
+     55 |   await signIn(page, EMAIL.quantum)
+     56 |   await page.goto('/organizer/store')
+   > 57 |   await expect(page.getByText('QC', { exact: true })).toBeVisible()
+        |                                                       ^
+     58 |
+     59 |   await page.getByLabel('Upload logo').setInputFiles(LOGO)
+     60 |   await expect(page.getByText('Logo saved.')).toBeVisible()
+       at D:\University works\MylittlePony\My-little-pony\e2e\sprint-3\branding.spec.ts:57:55
+
+Time: 24683ms
+[full output: ~/AppData\Local\rtk\tee\1796407219_playwright.log]

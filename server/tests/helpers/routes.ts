@@ -2,7 +2,7 @@
  * The Sprint 1 route table (SDS §6.3), used by TEST-SR2-03 to call every route with GET.
  * Each Issue that adds an endpoint adds its row here in the same PR; I-12 checks that all twelve are listed.
  */
-export type RouteRow = { id: string; method: 'GET' | 'POST' | 'PATCH' | 'DELETE'; path: string }
+export type RouteRow = { id: string; method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; path: string }
 
 export const SPRINT1_ROUTES: RouteRow[] = [
   { id: 'E-01', method: 'POST', path: '/api/auth/login' },
@@ -35,6 +35,8 @@ export const SPRINT3_ROUTES: RouteRow[] = [
   { id: 'E-19', method: 'DELETE', path: '/api/organizer/registrations/1/check-in' },
   { id: 'E-20', method: 'GET', path: '/api/organizer/events/1/attendance' },
   { id: 'E-21', method: 'GET', path: '/api/organizer/summary?from=2026-11-01&to=2026-11-30' },
+  { id: 'E-24', method: 'PUT', path: '/api/organizer/store/logo' },
+  { id: 'E-25', method: 'PUT', path: '/api/organizer/events/1/banner' },
   { id: 'E-26', method: 'POST', path: '/api/organizer/events/1/tournament/start' },
   { id: 'E-27', method: 'POST', path: '/api/organizer/events/1/tournament/rounds' },
   { id: 'E-29', method: 'POST', path: '/api/organizer/tournament-entries/1/drop' },

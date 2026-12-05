@@ -11,6 +11,7 @@ test('TEST-M-03 (E2E) — EV-9 as Nok: "Registration closes …" and a disabled 
   await signIn(page, EMAIL.nok)
   await page.goto(`/events/${EV9}`)
   await expect(page.getByRole('heading', { name: 'Early Deadline Sealed' })).toBeVisible()
-  await expect(page.getByText(/^Registration closes \w{3} \d{1,2} \w{3} · \d{2}:\d{2}$/)).toBeVisible()
+  // S3-06: the line is a label and a value (a description-list row of the event page).
+  await expect(page.locator('dt', { hasText: 'Registration closes' }).locator('xpath=following-sibling::dd')).toHaveText(/^\w{3} \d{1,2} \w{3} · \d{2}:\d{2}$/)
   await expect(page.getByRole('button', { name: 'REGISTRATION CLOSED' })).toBeDisabled()
 })

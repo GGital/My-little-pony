@@ -1,0 +1,67 @@
+TEST-V-06 (manual, deployed candidate) — AC-V-06, NFR-13, NFR-17 — Issue S3-06 (#99), PR #130
+Date: 5 Dec 2026 (Bangkok, UTC+7), run by Claude Code with the owner's gcloud account; the logo was uploaded by Phattaratorn in the browser.
+Target: Cloud Run service tcg-event-hub, project cpe334-en007, asia-southeast1 (the only service: the Lab 6 UAT site).
+Code tested: branch feature/s3-06-store-media at 64a63a3 (code 7acf5ac, the /media route). First deploy built from 1ad81e5.
+Secrets: none printed. Passwords stay in Secret Manager; the demo sign-in was typed by Phattaratorn.
+
+RESULT: PARTIAL. The check found a defect (no nosniff on a bucket URL), the fix was deployed and passes for the LOGO.
+The BANNER step was NOT run: no banner was uploaded, so the banner URL, its headers and its survival were not checked.
+TEST-V-06 therefore stays Pending in sts.md until a banner is uploaded and the steps below are repeated for it.
+
+------------------------------------------------------------------------------------------------
+1. Deploy 1 — deploy/deploy.sh (1ad81e5). Revision tcg-event-hub-00022-hrk (100% traffic), created the media bucket.
+------------------------------------------------------------------------------------------------
+$ curl -s https://tcg-event-hub-932557875237.asia-southeast1.run.app/api/health  -> 200      /api/ready -> 200
+Env on the service: MEDIA_DRIVER=gcs  MEDIA_BUCKET=cpe334-en007-tcg-event-hub-media
+                    MEDIA_BASE_URL=https://storage.googleapis.com/cpe334-en007-tcg-event-hub-media
+Bucket IAM: roles/storage.objectAdmin -> serviceAccount:tcg-event-hub-runner@...  ;  roles/storage.objectViewer -> allUsers
+Signed out: PUT /api/organizer/store/logo -> 401 (E-24 exists on the deployed build)
+
+2. Upload (Quantum Cards, in the browser): PUT /api/organizer/store/logo -> 200 at 2026-12-05T14:28:18Z (Cloud Run log).
+$ gcloud storage ls -l -r gs://cpe334-en007-tcg-event-hub-media
+     10762  2026-12-05T14:28:19Z  gs://cpe334-en007-tcg-event-hub-media/logos/2ea26df8-c191-4e86-ba3d-51e293d0efd3.webp
+TOTAL: 1 objects, 10762 bytes
+
+3. curl -I on the bucket URL (revision 00022) — THE DEFECT
+$ curl -I https://storage.googleapis.com/cpe334-en007-tcg-event-hub-media/logos/2ea26df8-c191-4e86-ba3d-51e293d0efd3.webp
+HTTP/2 200
+content-type: image/webp
+cache-control: public, max-age=31536000, immutable
+content-length: 10762
+(no x-content-type-options header: Google Cloud Storage cannot add it to an object. AC-V-06 expects nosniff -> FAIL)
+
+4. Fix: the app answers /media/<key> from the (now private) bucket. Tests: red 3975cf1 (11 server + 1 client failing),
+   test changes 3b54e73, dab21a3, green 7acf5ac: server 880/880, client 324/324, E2E 153/153, build, sts:check, secret:scan, deploy stub.
+
+5. Deploy 2 — new image built from the working tree (Cloud Build 52097e61, 2026-12-05T14:51:46Z), migration job
+   tcg-event-hub-migrate-vrqqq completed (nothing to apply), then `gcloud run services update --image ...:latest
+   --update-env-vars MEDIA_BASE_URL=<service>/media` run by Phattaratorn in Cloud Shell (a gcloud 'sandboxes' field error
+   stopped the same call from the author's older local gcloud). New revision: tcg-event-hub-00023-2kk, health 200.
+
+6. curl -I on the new URL (revision 00023) — logo
+$ curl -s https://tcg-event-hub-932557875237.asia-southeast1.run.app/api/events | grep -o '"logoUrl":"[^"]*"'
+"logoUrl":"https://tcg-event-hub-932557875237.asia-southeast1.run.app/media/logos/2ea26df8-c191-4e86-ba3d-51e293d0efd3.webp"
+$ curl -I https://tcg-event-hub-932557875237.asia-southeast1.run.app/media/logos/2ea26df8-c191-4e86-ba3d-51e293d0efd3.webp
+HTTP/2 200
+content-type: image/webp
+x-content-type-options: nosniff
+cache-control: public, max-age=31536000, immutable
+content-length: 10762            (the same 10762 bytes as the object in the bucket)
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}' .../media/logos/00000000-0000-0000-0000-000000000000.webp
+404 application/json; charset=utf-8
+
+7. Bucket made private (the old public-read grant removed) and re-checked
+$ gcloud storage buckets remove-iam-policy-binding gs://cpe334-en007-tcg-event-hub-media --member=allUsers --role=roles/storage.objectViewer
+$ gcloud storage buckets get-iam-policy gs://cpe334-en007-tcg-event-hub-media     (without the legacy project roles)
+roles/storage.objectAdmin  serviceAccount:tcg-event-hub-runner@cpe334-en007.iam.gserviceaccount.com
+$ curl -s -o /dev/null -w '%{http_code}' https://storage.googleapis.com/cpe334-en007-tcg-event-hub-media/logos/2ea26df8-...webp   -> 403
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}' https://tcg-event-hub-932557875237.asia-southeast1.run.app/media/logos/2ea26df8-...webp -> 200 image/webp
+
+------------------------------------------------------------------------------------------------
+Expected by STS TEST-V-06                               Logo (this run)                       Banner
+200 and image/webp and nosniff, before the new revision  FAIL on 00022 (no nosniff, bucket URL)  not run
+200 and image/webp and nosniff, after the new revision   PASS on 00023 (through the app)        not run
+the object is listed in the bucket, still there           PASS (10762 bytes, unchanged)         not run
+------------------------------------------------------------------------------------------------
+Open: upload a banner on the live site (Edit on an event), then repeat steps 2, 6 and a further revision for it; only then
+mark TEST-V-06 Pass.
