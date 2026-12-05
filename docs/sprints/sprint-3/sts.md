@@ -1,6 +1,6 @@
 # Sprint 3 Software Test Specification (STS)
 
-Project: **TCG Event Hub** · Sprint 3 · Document version: v0.2 — **draft for team review** (changes in §8)
+Project: **TCG Event Hub** · Sprint 3 · Document version: v0.3 — approved in PR #76; Feature-P and Feature-T results recorded at `v0.3.0` (changes in §8)
 Contracts: [`feature-contracts.md`](feature-contracts.md) v0.2 · Issues and Definition of Done: [`README.md`](README.md) ·
 Earlier STS: [`../sprint-1/sts.md`](../sprint-1/sts.md), [`../sprint-2/sts.md`](../sprint-2/sts.md)
 
@@ -150,11 +150,12 @@ accepted) is kept in the README §3 table, so a test result is never used as a f
 
 | Test ID | Level | AC / Req | Precondition / input | Action | Expected result | File | Result |
 |---|---|---|---|---|---|---|---|
-| TEST-T-01 | I | AC-T-01, NFR-16, FR-02 | Mint; clock fixed | 5 wrong passwords, then the right one | 5 × `401`; `429 TOO_MANY_ATTEMPTS`, the message, `Retry-After: 600`; no Session row and no `Set-Cookie`; 5 failure rows | `server/tests/sprint-3/throttle.api.test.ts` | Pending |
-| TEST-T-02 | U, I | AC-T-02, D-29, NFR-11 | 5th failure at F | (U) `lockedUntil(failures)`; (I) right password at F + 9:59; 20 attempts during the lock; right password at F + 10:00 | `429`; 20 × `429`, row count unchanged; `200` with a cookie | `server/tests/sprint-3/unit/throttle.unit.test.ts`, `server/tests/sprint-3/throttle.api.test.ts` | Pending |
-| TEST-T-03 | I | AC-T-03, D-27, FR-02 | unknown `ghost@…`; Mint | 6 attempts for ghost; failures as `MINT@…` and ` mint@… `; compare bodies and mean timing over 20 tries | ghost `429` with a body identical to Mint's `429`; timing difference < 50 ms; variants share one counter | `server/tests/sprint-3/throttle.api.test.ts` | Pending |
-| TEST-T-04 | I | AC-T-04, NFR-16 | Mint locked | Ploy signs in; Mint at F + 10 min right, then wrong | Ploy `200`; Mint `200`, then `401` | `server/tests/sprint-3/throttle.api.test.ts` | Pending |
-| TEST-T-05 | I, C | AC-T-05, NFR-06, NFR-07 | 5 failures | new Prisma client and new app instance, E-01; scan all route-table bodies. (C) the sign-in page with a 429 stub | still `429`; no `LoginAttempt` or `attemptedAt` in any body. (C) the alert text, email kept, password cleared | `server/tests/sprint-3/throttle.api.test.ts`, `client/tests/sprint-3/SignIn.throttle.test.tsx` | Pending |
+| TEST-T-01 | I | AC-T-01, NFR-16, FR-02 | Mint; clock fixed | 5 wrong passwords, then the right one | 5 × `401`; `429 TOO_MANY_ATTEMPTS`, the message, `Retry-After: 600`; no Session row and no `Set-Cookie`; 5 failure rows | `server/tests/sprint-3/throttle.api.test.ts` | **Pass** (release candidate `4f61f77` = `v0.3.0`; S3-05 green `b7e2447`) |
+| TEST-T-02 | U, I | AC-T-02, D-29, NFR-11 | 5th failure at F | (U) `lockedUntil(failures)`; (I) right password at F + 9:59; 20 attempts during the lock; right password at F + 10:00 | `429`; 20 × `429`, row count unchanged; `200` with a cookie | `server/tests/sprint-3/unit/throttle.unit.test.ts`, `server/tests/sprint-3/throttle.api.test.ts` | **Pass** (release candidate `4f61f77` = `v0.3.0`; S3-05 green `b7e2447`) |
+| TEST-T-03 | I | AC-T-03, D-27, FR-02 | unknown `ghost@…`; Mint | 6 attempts for ghost; failures as `MINT@…` and ` mint@… `; compare bodies and mean timing over 20 tries | ghost `429` with a body identical to Mint's `429`; timing difference < 50 ms; variants share one counter | `server/tests/sprint-3/throttle.api.test.ts` | **Pass** (release candidate `4f61f77` = `v0.3.0`; S3-05 green `b7e2447`) |
+| TEST-T-04 | I | AC-T-04, NFR-16 | Mint locked | Ploy signs in; Mint at F + 10 min right, then wrong | Ploy `200`; Mint `200`, then `401` | `server/tests/sprint-3/throttle.api.test.ts` | **Pass** (release candidate `4f61f77` = `v0.3.0`; S3-05 green `b7e2447`) |
+| TEST-T-05 | I, C | AC-T-05, NFR-06, NFR-07 | 5 failures | new Prisma client and new app instance, E-01; scan all route-table bodies. (C) the sign-in page with a 429 stub | still `429`; no `LoginAttempt` or `attemptedAt` in any body. (C) the alert text, email kept, password cleared | `server/tests/sprint-3/throttle.api.test.ts`, `client/tests/sprint-3/SignIn.throttle.test.tsx` | **Pass** (release candidate `4f61f77` = `v0.3.0`; S3-05 green `b7e2447`) |
+| TEST-T-06 | I | AC-T-01, NFR-16, NFR-05 | Mint; no failures yet | 10 wrong-password sign-ins sent at the same time | 5 × `401` and 5 × `429`; exactly 5 failure rows (the per-email advisory lock serialises them) | `server/tests/sprint-3/throttle.api.test.ts` | **Pass** (release candidate `4f61f77` = `v0.3.0`; S3-05 green `b7e2447`) |
 
 ### 2.6 Feature-V — store logo and event banner
 
@@ -202,7 +203,7 @@ accepted) is kept in the README §3 table, so a test result is never used as a f
 | TEST-SR6-01 | M | AC-SR6-01, NFR-12 | the perf database, production build | `node scripts/perf.mjs events report` | p95 < 500 ms for E-04 ×2 and E-20 | `docs/sprints/sprint-3/evidence/perf-<commit>.txt` | Pending |
 | TEST-SR6-02 | M | AC-SR6-02, NFR-12 | the same | `node scripts/perf.mjs summary`; `EXPLAIN ANALYZE` | p95 < 500 ms; plans recorded | `docs/sprints/sprint-3/evidence/perf-<commit>.txt` | Pending |
 | TEST-SR7-02 | M | AC-SR7-02, NFR-14 | the `v1.0.0` candidate | `npm run sts:check -- sprint-1/2/3`; traceability review | all ACs with results; every BR with a rejection; every matrix row with a test and a result | this file §6 | Pending |
-| TEST-B-03 (rows added) | I | AC-B-03, NFR-02 | — | rows for E-18 … E-22, E-24 … E-32 | matrix statuses | `server/tests/sprint-1/authorization.api.test.ts` | Pending |
+| TEST-B-03 (rows added) | I | AC-B-03, NFR-02 | — | rows for E-18 … E-22, E-24 … E-32 | matrix statuses | `server/tests/sprint-1/authorization.api.test.ts` | Pending (E-18 and E-19 rows **Pass** on `4f61f77`; the other rows arrive with their features) |
 | TEST-SR1-02 (revised) | I | AC-SR1-02 | — | the seed twice | 11 events with EV-10 and EV-11 as in contracts §0.3; second run adds 0 | `server/tests/sprint-1/seed.api.test.ts` | **Pass** (`b03cf4e`, S3-10) |
 | TEST-SR2-03, 04 (rows added) | I, U | AC-SR2-03, NFR-07 | — | new routes and codes | GET on POST/PUT/DELETE paths → 404; codes map to their status | `server/tests/sprint-1/validation.api.test.ts`, `server/tests/sprint-1/unit/errors.unit.test.ts` | Pending |
 | JRN-05 | E2E | P, Q, S | contracts §13 | | | `e2e/sprint-3/journey.spec.ts` | Pending |
@@ -287,6 +288,7 @@ are the Sprint 3 TDD evidence in the 29 Nov PDF.
 
 | Item | Value |
 |---|---|
+| Interim release `v0.3.0` (Deliverable 2) | `424eb6f`, release candidate `4f61f77`: server **594 / 594**, client **233 / 233**, E2E **112 / 112**, 0 failed, 0 skipped; TEST-P-06 20 rounds; live S3-D01, S3-T01, S3-D02 and S2-F01 Pass on revision `tcg-event-hub-00020-qqz` (`evidence/V030-*`, `S3-D0*`, `S3-T01`, `S2-F01`) |
 | Release commit / tag | `v1.0.0` — Pending |
 | Server / client / E2E counts (passed / failed / skipped) | Pending |
 | Concurrency: TEST-P-06 and TEST-W-06, 20 rounds | Pending |
@@ -319,6 +321,9 @@ node scripts/perf.mjs events report summary
 | #118 | 25 Nov 2026 | With the contracts' #118 row. §1.3: fixtures under CH-13 (events starting within 60 minutes are written directly or reached by moving the clock); §2 points the work status to README §3. No test changes | Team (AI-assisted) |
 | #118 | 27 Nov 2026 | TEST-SR5-04 follows AC-SR5-04: four journeys, with focus on the cancel notice after Cancel registration | Team (AI-assisted) |
 | S3-01 | 28 Nov 2026 | TEST-P-01 … 06 Pass on `b908ca1` (red `89e0f29`, `71745a0`); §5 S3-01 row with the red and green runs and the `FOR UPDATE` mutation check | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | TEST-T-01 … 05 Pass from the v0.3.0 release-candidate run (`4f61f77`, server 594 / 594); TEST-T-06, added by S3-05 (#120) and in its §5 row, gets its §2 row | Team (AI-assisted) |
+| v0.3 | 29 Nov 2026 | `v0.3.0` release records (#122): covers the #118, S3-01, S3-05 and #122 rows above; out of draft (approved in PR #76); §6 gains the interim `v0.3.0` row | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | TEST-B-03: the E-18 and E-19 rows pass on the release candidate; the row stays Pending until every Sprint 3 endpoint has its cells | Team (AI-assisted) |
 | S3-02 | 3 Dec 2026 | TEST-Q-01 … 05 Pass on `5000cbc` (red `e44e45a`); §2.2 TEST-Q-02 gains the unit level (`eventPhase`); §5 S3-02 row with the red and green runs | Team (AI-assisted) |
 | S3-03 | 4 Dec 2026 | TEST-R-01 … 05 Pass on `5b123bc` (red `15b2d0b`); §5 S3-03 row with the red and green runs | Team (AI-assisted) |
 | S3-10 | 4 Dec 2026 | TEST-W-01 … 07 and TEST-SR1-02 (revised) Pass on `fc8146b` (red `a9eac53`); §5 S3-10 row with the red and green runs and the `FOR UPDATE` mutation check | Team (AI-assisted) |

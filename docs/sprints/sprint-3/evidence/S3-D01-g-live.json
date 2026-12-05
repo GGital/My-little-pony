@@ -1,0 +1,29 @@
+{
+  "id": "S3-D01-g",
+  "action": "Rule rejections: E-18 again for Nok; Nok calls E-16 to cancel the checked-in seat",
+  "expected": "409 ALREADY_CHECKED_IN for both; nothing changes",
+  "actual": {
+    "e18Again": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "ALREADY_CHECKED_IN",
+          "message": "This player is already checked in."
+        }
+      }
+    },
+    "e16ByNok": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "ALREADY_CHECKED_IN",
+          "message": "This player is already checked in."
+        }
+      }
+    }
+  },
+  "url": "https://tcg-event-hub-932557875237.asia-southeast1.run.app/events/65",
+  "time": "2026-11-29T06:13:11.775Z",
+  "deployedCommit": "424eb6f2ce6b10caa2277b3b18506da74a342329",
+  "screenshot": "S3-D01-g-live.png"
+}
