@@ -136,6 +136,15 @@ const EVENTS: SeedEvent[] = [
     registered: ['ploy@player.example', 'boss@player.example', 'mint@player.example'],
     checkedIn: ['ploy@player.example'], cancelledByPlayer: ['mint@player.example'],
   },
+  {
+    // Sprint 3 §0.3 (S3-10): a tournament in progress with four players checked in, so the Swiss demonstration starts live
+    // (tournamentStatus is NOT_STARTED: the database gives every TOURNAMENT that status).
+    seedKey: 'EV-11', owner: 'dragon@organizer.example', ...DRAGON, title: 'Swiss Demo Cup', game: 'YUGIOH',
+    type: 'TOURNAMENT', format: 'CONSTRUCTED', startOffset: -30 * 60_000, hours: 5, capacity: 8, feeLabel: 'THB 300',
+    structureNote: 'Swiss · 2 rounds', description: 'A demonstration cup: the owner starts it and pairs the rounds live.',
+    registered: ['mint@player.example', 'ploy@player.example', 'boss@player.example', 'nok@player.example'],
+    checkedIn: ['mint@player.example', 'ploy@player.example', 'boss@player.example', 'nok@player.example'],
+  },
 ]
 
 export async function seed(prisma: PrismaClient, password = process.env.SEED_PASSWORD): Promise<void> {
@@ -199,7 +208,7 @@ export async function seed(prisma: PrismaClient, password = process.env.SEED_PAS
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const prisma = new PrismaClient()
   seed(prisma)
-    .then(() => console.log('Seed complete: 2 organizers, 4 participants, 9 events (Sprint 1 §0.3, Sprint 2 §0.4).'))
+    .then(() => console.log('Seed complete: 2 organizers, 4 participants, 11 events (Sprint 1 §0.3, Sprint 2 §0.4, Sprint 3 §0.3).'))
     .catch((error: unknown) => {
       console.error(error instanceof Error ? error.message : error)
       process.exitCode = 1

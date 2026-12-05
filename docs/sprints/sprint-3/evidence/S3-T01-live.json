@@ -1,0 +1,44 @@
+{
+  "id": "S3-T01",
+  "action": "S3-05: six sign-in attempts with a wrong password for an unknown email, typed by the tester",
+  "expected": "five 401 INVALID_CREDENTIALS, then 429 TOO_MANY_ATTEMPTS with Retry-After and the message in the alert; the email is kept",
+  "actual": {
+    "responses": [
+      {
+        "status": 401,
+        "code": "INVALID_CREDENTIALS",
+        "retryAfter": null
+      },
+      {
+        "status": 401,
+        "code": "INVALID_CREDENTIALS",
+        "retryAfter": null
+      },
+      {
+        "status": 401,
+        "code": "INVALID_CREDENTIALS",
+        "retryAfter": null
+      },
+      {
+        "status": 401,
+        "code": "INVALID_CREDENTIALS",
+        "retryAfter": null
+      },
+      {
+        "status": 401,
+        "code": "INVALID_CREDENTIALS",
+        "retryAfter": null
+      },
+      {
+        "status": 429,
+        "code": "TOO_MANY_ATTEMPTS",
+        "retryAfter": "592"
+      }
+    ],
+    "alert": "Too many sign-in attempts. Try again in 10 minutes."
+  },
+  "url": "https://tcg-event-hub-932557875237.asia-southeast1.run.app/login",
+  "time": "2026-11-29T06:14:10.126Z",
+  "deployedCommit": "424eb6f2ce6b10caa2277b3b18506da74a342329",
+  "screenshot": "S3-T01-live.png"
+}

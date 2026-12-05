@@ -1,0 +1,76 @@
+{
+  "id": "S2-F01",
+  "action": "Sprint 2 owner-only endpoints on Quantum Cards' event 65: Dragon's Den (another organizer) and Nok (participant) call E-13, E-15 and E-17",
+  "expected": "Dragon's Den 404 EVENT_NOT_FOUND (the same body as id 999999) for E-13, E-15 and E-17, and the not-found page; Nok 403 FORBIDDEN; the event is unchanged",
+  "actual": {
+    "e13ByDragon": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "EVENT_NOT_FOUND",
+          "message": "This event could not be found."
+        }
+      }
+    },
+    "e13Missing999999": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "EVENT_NOT_FOUND",
+          "message": "This event could not be found."
+        }
+      }
+    },
+    "e15ByDragon": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "EVENT_NOT_FOUND",
+          "message": "This event could not be found."
+        }
+      }
+    },
+    "e17ByDragon": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "EVENT_NOT_FOUND",
+          "message": "This event could not be found."
+        }
+      }
+    },
+    "e13ByNok": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "You don't have access to that."
+        }
+      }
+    },
+    "e15ByNok": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "You don't have access to that."
+        }
+      }
+    },
+    "e13SameBodyAs999999": true,
+    "eventUnchanged": {
+      "status": [
+        "PUBLISHED",
+        "PUBLISHED"
+      ],
+      "capacity": [
+        8,
+        8
+      ]
+    }
+  },
+  "url": "https://tcg-event-hub-932557875237.asia-southeast1.run.app/organizer/events/65/edit",
+  "time": "2026-11-29T07:27:53.494Z",
+  "deployedCommit": "424eb6f2ce6b10caa2277b3b18506da74a342329",
+  "screenshot": "S2-F01-live.png"
+}

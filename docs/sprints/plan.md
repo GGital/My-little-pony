@@ -244,6 +244,17 @@ From 5 Dec the table above is unchanged.
 or rule built and tested in the candidate, so S3-01 Feature-P (Student 1) and S3-05 Feature-T (Student 2) are built on
 28 Nov and go into the `v0.3.0` candidate. The rest of the table above stands.
 
+**Changed (29 Nov 2026, #122).** Feature-W, Feature-X and SR-05 no longer share 10 December, because X needs W and SR-05 needs
+every screen:
+
+| Date | Student 1 | Student 2 |
+|---|---|---|
+| Sat 5 Dec | S3-10 Feature-W pairing engine and property test | — (S3-04 Feature-S due Fri 4 Dec) |
+| Tue 8 Dec | S3-10 Feature-W endpoints and pairing screen; fallback decision | S3-06 Feature-V UI |
+| Thu 10 Dec | review of S3-11 | S3-11 Feature-X (after W); S3-08 SR-06 load run |
+| Fri 11 Dec | S3-07 SR-05 scan, fixes (S2-FOCUS) and keyboard record | review of S3-07 |
+| 12–13 Dec | S3-09 regression, UAT re-tests, release `v1.0.0` | Demo video, final report |
+
 **Completion outcome (13 Dec, Final delivery):**
 - [ ] All features A … X and SR-01 … SR-08 done; all ACs passing; regression green in CI.
 - [ ] Accessibility scan has 0 serious or critical issues on the main screens (NFR-10); the load run meets NFR-12.
@@ -285,3 +296,4 @@ established in exactly one sprint and re-verified in later ones.
 | v0.3 | 21 Nov 2026 | CH-12: Feature-W and Feature-X in Sprint 3 (D-36); exam-week schedule rows; tournament risk note with a fallback decision date (8 Dec); coverage 79 requirements (Sprint 3: 24) | Team (AI-assisted) |
 | #118 | 27 Nov 2026 | Revised Sprint 3 schedule: Deliverable 2 asks for complete Sprint 3 specifications instead of Sprint 3 code, so features start 30 Nov (S3-01, S3-05 to 1 Dec; S3-02 2 Dec; S3-03 3 Dec); §3 outcome note | Team (AI-assisted) |
 | S3-01 | 28 Nov 2026 | S3-01 and S3-05 are built on 28 Nov for the Deliverable 2 candidate `v0.3.0` (team decision 27 Nov, evening); the earlier note is kept | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | Revised December dates: W endpoints 8 Dec, X 10 Dec, SR-05 11 Dec (team decision 29 Nov) | Team (AI-assisted) |
