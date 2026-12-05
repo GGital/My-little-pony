@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { EMAIL, resetSeed, signIn } from '../sprint-1/helpers'
+import { SCREENS } from './sr5-screens'
 
 // Sprint 3 accessibility and layout checks of the new screens (NFR-08, NFR-10). The full SR-05 sweep of the older
 // screens joins this file in S3-07; each Issue adds its own tests below.
@@ -80,4 +81,60 @@ test.describe('TEST-Q-05 (E2E) — the attendance report passes axe, reads well 
       expect(scrollWidth, `attendance report at ${width} px`).toBeLessThanOrEqual(innerWidth)
     })
   }
+})
+
+// TEST-SR5-02 (E2E) · AC-SR5-02, NFR-10: axe (WCAG 2.1 A and AA) on every SR-05 screen, as the role that sees it.
+// Moderate and minor findings do not fail the run; they are printed so each can be listed in STS §6 with a decision.
+test.describe('TEST-SR5-02 (E2E) — axe finds 0 serious and 0 critical violations on the main screens', () => {
+  test.beforeAll(resetSeed)
+
+  for (const screen of SCREENS) {
+    test(`${screen.name} (${screen.path})`, async ({ page }) => {
+      if (screen.as) await signIn(page, screen.as)
+      await page.goto(screen.path)
+      await screen.ready(page)
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+      const describeAll = (impacts: string[]) =>
+        results.violations
+          .filter((v) => impacts.includes(v.impact ?? ''))
+          .map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+      const rest = describeAll(['moderate', 'minor'])
+      if (rest.length) console.log(`[STS §6] ${screen.name}: ${rest.join(' | ')}`)
+      expect(describeAll(['serious', 'critical'])).toEqual([])
+    })
+  }
+})
+
+// AC-SR5-04 and contracts §9 Behaviour 2: after a confirmed Cancel registration in My Events, focus moves to the
+// "Your registration is cancelled." notice (tabindex="-1"), so the result is read out and focus is not lost when
+// the dialog closes. The keyboard does the whole journey.
+test.describe('TEST-SR5-04 (E2E part) — focus after Cancel registration', () => {
+  test.beforeAll(resetSeed)
+
+  test('the cancel notice takes focus when the dialog closes', async ({ page }) => {
+    await signIn(page, EMAIL.fern)
+    await page.goto('/events/1')
+    await page.getByRole('button', { name: 'REGISTER', exact: true }).click()
+    await expect(page.getByRole('button', { name: /REGISTERED/ })).toBeVisible()
+
+    await page.goto('/me/registrations')
+    const card = page.locator('.registration-row', { hasText: 'Friday Night Constructed' })
+    const open = card.getByRole('button', { name: 'Cancel registration' })
+    await open.focus()
+    await page.keyboard.press('Enter')
+
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cancel registration' }).focus()
+    await page.keyboard.press('Enter')
+
+    const notice = page.getByText('Your registration is cancelled.')
+    await expect(notice).toBeVisible()
+    const focused = await page.evaluate(() => {
+      const a = document.activeElement
+      return { text: a?.textContent ?? '', tabindex: a?.getAttribute('tabindex') ?? null }
+    })
+    expect(focused.text).toContain('Your registration is cancelled.')
+    expect(focused.tabindex).toBe('-1')
+  })
 })
