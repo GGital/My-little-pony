@@ -8,6 +8,7 @@ import { SignInPage } from './pages/SignInPage';
 import { EventList } from '../pages/EventList';
 import { EventDetail } from '../pages/EventDetail';
 import { MyEvents } from '../pages/MyEvents';
+import { History } from '../pages/History';
 import { CreateEvent } from '../pages/organizer/CreateEvent';
 import { EditEvent } from '../pages/organizer/EditEvent';
 import { Dashboard as OrganizerDashboard } from '../pages/organizer/Dashboard';
@@ -32,6 +33,14 @@ export const AppRoutes: React.FC = () => {
           element={
             <RequireRole role="PARTICIPANT">
               <MyEvents />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/me/history"
+          element={
+            <RequireRole role="PARTICIPANT">
+              <History />
             </RequireRole>
           }
         />

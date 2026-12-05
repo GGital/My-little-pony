@@ -1,0 +1,4 @@
+     × cancelled, then registered again and checked in on an ended event: one item, ATTENDED 15ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/sprint-3/history.api.test.ts > TEST-S-02 (I) · AC-S-02, D-28: a re-registered player counts once per event > cancelled, then registered again and checked in on an ended event: one item, ATTENDED
+      Tests  1 failed | 12 passed (13)
