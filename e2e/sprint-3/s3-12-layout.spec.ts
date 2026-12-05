@@ -72,17 +72,17 @@ test.describe('TEST-Y-05 (E2E) — the Dashboard filters and the Summary pass ax
     await signIn(page, EMAIL.quantum)
     await page.goto('/organizer')
     await page.getByRole('search', { name: 'Filter your events' }).getByLabel('Search').focus()
+    // A date input takes several Tab stops (month, day, year), so the same control repeats: keep each run once.
     const names: string[] = []
-    for (let i = 0; i < 11; i++) {
-      names.push(await page.evaluate(() => {
+    for (let i = 0; i < 20 && names.at(-1) !== 'Sort by'; i++) {
+      const name = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement
-        return el.getAttribute('aria-label') ?? (el.id ? (document.querySelector(`label[for="${el.id}"]`) as HTMLElement | null)?.innerText : null) ?? el.innerText ?? ''
-      }))
+        return el.getAttribute('aria-label') ?? (el.id ? (document.querySelector(`label[for="${el.id}"]`) as HTMLElement | null)?.textContent : null) ?? el.textContent ?? ''
+      })
+      if (name.trim() !== names.at(-1)) names.push(name.trim())
       await page.keyboard.press('Tab')
     }
-    expect(names.slice(0, 11).map((s) => s.trim())).toEqual([
-      'Search', 'Status', 'Game', 'Event type', 'From', 'To', 'This week', 'This month', 'Next 30 days', 'Past', 'Sort by',
-    ])
+    expect(names).toEqual(['Search', 'Status', 'Game', 'Event type', 'From', 'To', 'This week', 'This month', 'Next 30 days', 'Past', 'Sort by'])
   })
 
   test('the Summary passes axe', async ({ page }) => {
