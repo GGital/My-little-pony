@@ -234,6 +234,7 @@ describe('Feature-I — Event Registration List (E-08, contracts §12)', () => {
       expect(res.body.event).toEqual({
         id: ev1.id,
         title: ev1.title,
+        type: 'CASUAL', // Sprint 3 (S3-10): Door check-in shows Tournament on a TOURNAMENT
         capacity: 24,
         registeredCount: 3,
         seatsRemaining: 21,
@@ -271,6 +272,7 @@ describe('Feature-I — Event Registration List (E-08, contracts §12)', () => {
       expect(res.body.event).toEqual({
         id: ev6.id,
         title: ev6.title,
+        type: 'CASUAL',
         capacity: 32,
         registeredCount: 0,
         seatsRemaining: 32,

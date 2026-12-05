@@ -383,7 +383,8 @@ wrong role. They exist only for convenience. The server repeats every check.
 | 409 | `CAPACITY_BELOW_REGISTERED`, `EVENT_STARTED`, `ALREADY_CANCELLED`, `NOT_IN_CHECK_IN_WINDOW`, `ALREADY_CHECKED_IN` | Sprint 2–3 rule conflicts (BR-09, BR-15, BR-12, BR-18, BR-19) |
 | 409 | `ALREADY_PUBLISHED`, `NOT_PUBLISHED` | Publish an already published event; cancel a draft (Sprint 2, D-16) |
 | 409 | `REGISTRATION_NOT_ACTIVE`, `NOT_CHECKED_IN` | Check in a cancelled registration; undo a check-in that does not exist (Sprint 3) |
-| 409 | `NOT_A_TOURNAMENT`, `TOURNAMENT_STARTED`, `TOURNAMENT_NOT_RUNNING`, `NOT_ENOUGH_PLAYERS`, `ROUND_NOT_COMPLETE`, `ROUND_LOCKED`, `NO_ROUNDS_LEFT`, `ALREADY_DROPPED`, `EVENT_NOT_IN_PROGRESS` | Tournament rules BR-21 … BR-23 (Sprint 3, CH-12) |
+| 409 | `NOT_A_TOURNAMENT`, `TOURNAMENT_STARTED`, `TOURNAMENT_NOT_RUNNING`, `NOT_ENOUGH_PLAYERS`, `ROUND_NOT_COMPLETE`, `ROUND_LOCKED`, `NO_ROUNDS_LEFT`, `ALREADY_DROPPED`, `EVENT_NOT_IN_PROGRESS`, `PAIRING_IMPOSSIBLE` | Tournament rules BR-21 … BR-23 (Sprint 3, CH-12); `PAIRING_IMPOSSIBLE`: no pairing without a rematch is left (S3-10, BR-22) |
+| 422 | `ROUNDS_OUT_OF_RANGE` | Tournament rounds below 1 or above the BR-21 maximum (Sprint 3, S3-10) |
 | 400 | `IMAGE_UNREADABLE` | The upload cannot be decoded, or is over the pixel limit (Sprint 3, NFR-17) |
 | 422 | `IMAGE_TOO_SMALL` | Logo under 256 × 256 or banner under 1200 × 400 (Sprint 3) |
 | 413 | `PAYLOAD_TOO_LARGE` | Request body over 100 kB, or an image over its limit |
@@ -666,3 +667,4 @@ Design points:
 | v0.14 | 21 Nov 2026 | `MEDIA_*` rows move from §9.1 to a new §9.4 (planned, S3-06), because TEST-SR4-01 requires §9.1 to match `.env.example` and `config.ts` | Team (AI-assisted) |
 | v0.9.1 | 23 Nov 2026 | Lab 7 change CH-13 (Issue #77): §2.4 BR-02 row uses start ≥ `clock.now()` + 60 min; §6.2 `EVENT_TIME_INVALID` wording. Same status and code, no schema change. A maintenance version on the Sprint 1 line | Team (AI-assisted) |
 | v0.15 | 25 Nov 2026 | Lab 7 CH-13 (v0.9.1, Sprint 1 line, PR #88) merged into the Sprint 2 line: §2.4 BR-02 row and the §6.2 `EVENT_TIME_INVALID` wording; the Sprint 2 and 3 §6.2 rows are kept | Team (AI-assisted) |
+| S3-10 | 4 Dec 2026 | §6.2: `PAIRING_IMPOSSIBLE` (409) and `ROUNDS_OUT_OF_RANGE` (422) added for Feature-W | Team (AI-assisted) |

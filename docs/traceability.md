@@ -78,12 +78,12 @@ test (component test or Playwright) · **M** manual check with recorded evidence
 | FR-29 | Game of each event; filter by game (CH-11) | Feature-U | Sprint 2 | AC-U-01, AC-U-02 · U, I, C, E → **Pass**: TEST-U-01, TEST-U-02, TEST-U-06 (red `9f3b967`, green `19bd097`; review 2 green `7af6773`) | 3 |
 | FR-30 | Store profile: games and contact (Sprint 2), logo (Sprint 3) (CH-11) | Feature-U, Feature-V | Sprint 2 | AC-U-03, AC-U-04, AC-U-05 · U, I, C → **Pass**: TEST-U-03, TEST-U-04, TEST-U-05, TEST-U-07, TEST-U-08 (red `9f3b967`, green `19bd097`; review 2 green `7af6773`); logo AC-V-01 → TEST-V-01 (Sprint 3 STS) | 3 |
 | FR-31 | Event banner, playmat fallback (CH-11) | Feature-V | Sprint 3 | AC-V-02 … 07 · U, I, C, E, M → **Planned**: TEST-V-02 … 07 (Sprint 3 STS) | — |
-| FR-32 | Start a tournament from checked-in players (CH-12) | Feature-W | Sprint 3 | AC-W-01, AC-W-02 · I, C → **Planned**: TEST-W-01, TEST-W-02 (Sprint 3 STS) | — |
-| FR-33 | Swiss pairing each round, no rematch, byes (CH-12) | Feature-W | Sprint 3 | AC-W-03, AC-W-04, AC-W-06 · U (property), I → **Planned**: TEST-W-03, TEST-W-04, TEST-W-06 (Sprint 3 STS) | — |
+| FR-32 | Start a tournament from checked-in players (CH-12) | Feature-W | Sprint 3 | AC-W-01, AC-W-02 · I, C → **Pass** (`b03cf4e`): TEST-W-01, TEST-W-02 (Sprint 3 STS; red `a9eac53`, green `fc8146b`) | — |
+| FR-33 | Swiss pairing each round, no rematch, byes (CH-12) | Feature-W | Sprint 3 | AC-W-03, AC-W-04, AC-W-06 · U (property), I → **Pass** (`b03cf4e`): TEST-W-03, TEST-W-04, TEST-W-06 (Sprint 3 STS; red `a9eac53`, green `fc8146b`) | — |
 | FR-34 | Record and correct match results (CH-12) | Feature-X | Sprint 3 | AC-X-01, AC-X-02 · U, I → **Planned**: TEST-X-01, TEST-X-02 (Sprint 3 STS) | — |
 | FR-35 | Standings with tiebreakers; finish; winner (CH-12) | Feature-X | Sprint 3 | AC-X-03, AC-X-04, AC-X-06 · U, I, C → **Planned**: TEST-X-03, TEST-X-04, TEST-X-06 (Sprint 3 STS) | — |
 | FR-36 | Player sees own table, opponent, record, placing (CH-12) | Feature-X, Feature-S | Sprint 3 | AC-X-05, AC-X-04 · I, C → **Planned**: TEST-X-05, TEST-X-04 (Sprint 3 STS) | — |
-| FR-37 | Drop a player between rounds (CH-12) | Feature-W | Sprint 3 | AC-W-04 · I → **Planned**: TEST-W-04 (Sprint 3 STS) | — |
+| FR-37 | Drop a player between rounds (CH-12) | Feature-W | Sprint 3 | AC-W-04 · I → **Pass** (`b03cf4e`): TEST-W-04 (Sprint 3 STS; red `a9eac53`, green `fc8146b`) | — |
 
 ### 2.2 Business rules
 
@@ -109,8 +109,8 @@ test (component test or Playwright) · **M** manual check with recorded evidence
 | BR-18 | Check-in: registered, owner, window | Feature-P, SR-03 | Sprint 3 | AC-P-02, AC-P-04, AC-P-05 · U, I → **Pass** (`b908ca1`): TEST-P-02, TEST-P-04, TEST-P-05 (Sprint 3 STS; red `89e0f29`, green `b908ca1`) | — |
 | BR-19 | Check in once; undo in window | Feature-P | Sprint 3 | AC-P-03, AC-P-04, AC-P-06 · I → **Pass** (`b908ca1`): TEST-P-03, TEST-P-04, TEST-P-06 (Sprint 3 STS; red `89e0f29`, green `b908ca1`) | — |
 | BR-20 | No-show and attendance-rate rule | Feature-Q, R, S | Sprint 3 | AC-Q-01 … 03, AC-R-01, AC-S-01 … 03 · U, I → Features Q and R **Pass** (`5000cbc`, `5b123bc`): TEST-Q-01 … 03 (red `e44e45a`, green `5000cbc`), TEST-R-01 (red `15b2d0b`, green `5b123bc`); **Planned** for S: TEST-S-01 … 03 (Sprint 3 STS) | — |
-| BR-21 | Tournament start: TOURNAMENT, in progress, ≥ 2 checked in, once; rounds cap | Feature-W | Sprint 3 | AC-W-01, AC-W-02 · U, I → **Planned**: TEST-W-01, TEST-W-02 (Sprint 3 STS) | — |
-| BR-22 | Swiss pairing: no rematch, one bye at most, round must be complete | Feature-W | Sprint 3 | AC-W-03, AC-W-04, AC-W-06, AC-W-07 · U, I → **Planned**: TEST-W-03, TEST-W-04, TEST-W-06, TEST-W-07 (Sprint 3 STS) | — |
+| BR-21 | Tournament start: TOURNAMENT, in progress, ≥ 2 checked in, once; rounds cap | Feature-W | Sprint 3 | AC-W-01, AC-W-02 · U, I → **Pass** (`b03cf4e`): TEST-W-01, TEST-W-02 (Sprint 3 STS; red `a9eac53`, green `fc8146b`) | — |
+| BR-22 | Swiss pairing: no rematch, one bye at most, round must be complete | Feature-W | Sprint 3 | AC-W-03, AC-W-04, AC-W-06, AC-W-07 · U, I → **Pass** (`b03cf4e`): TEST-W-03, TEST-W-04, TEST-W-06, TEST-W-07 (Sprint 3 STS; red `a9eac53`, green `fc8146b`) | — |
 | BR-23 | Results 0–3 each, total 1–5; 3/1/0 points; lock after next round or finish | Feature-X | Sprint 3 | AC-X-01, AC-X-02, AC-X-04 · U, I → **Planned**: TEST-X-01, TEST-X-02, TEST-X-04 (Sprint 3 STS) | — |
 | BR-24 | Standings order: points, OMW%, GW%, OGW% (1/3 floor), registration | Feature-X | Sprint 3 | AC-X-03 · U, I → **Planned**: TEST-X-03 (Sprint 3 STS) | — |
 
@@ -135,7 +135,7 @@ test (component test or Playwright) · **M** manual check with recorded evidence
 | NFR-15 | Schema validation, no state change by GET, text shown as text | SR-02, Feature-C | Sprint 1 | AC-SR2-02, AC-SR2-03, AC-C-06 · I, E → **Pass**: TEST-SR2-02, TEST-SR2-03, TEST-SR2-05, TEST-C-06 | 2, 3 |
 | NFR-16 | 5 failed sign-ins in 10 min → 429 | Feature-T | Sprint 3 | AC-T-01 … 05 · U, I, C → **Planned**: TEST-T-01 … 05 (Sprint 3 STS) | — |
 | NFR-17 | Safe image uploads (CH-11) | Feature-V, SR-04 | Sprint 3 | AC-V-01, AC-V-03, AC-V-06 · U, I, M → **Planned**: TEST-V-01, TEST-V-03, TEST-V-06 (Sprint 3 STS) | — |
-| NFR-18 | Pairing 256 entries < 1 s; no rematch in 1,000 tournaments (CH-12) | Feature-W | Sprint 3 | AC-W-03, AC-W-07 · U (property, benchmark) → **Planned**: TEST-W-03, TEST-W-07 (Sprint 3 STS) | — |
+| NFR-18 | Pairing 256 entries < 1 s; no rematch in 1,000 tournaments (CH-12) | Feature-W | Sprint 3 | AC-W-03, AC-W-07 · U (property, benchmark) → **Pass** (`b03cf4e`): TEST-W-03, TEST-W-07 (Sprint 3 STS; red `a9eac53`, green `fc8146b`) | — |
 
 ### 2.4 Allocation summary
 
@@ -309,3 +309,4 @@ in the Sprint 2 contracts PR (S2-00), and the course's approved-scope rule for D
 | S3-01 | 28 Nov 2026 | FR-21, FR-22, BR-18 and BR-19 Pass from S3-01 (red `89e0f29`, green `b908ca1`); NFR-05 Sprint 3 re-verification TEST-P-06 | Team (AI-assisted) |
 | S3-02 | 3 Dec 2026 | FR-23 Pass from S3-02 (red `e44e45a`, green `5000cbc`); BR-20 Pass for Feature-Q (TEST-Q-01 … 03), still Planned for R and S | Team (AI-assisted) |
 | S3-03 | 4 Dec 2026 | FR-24 Pass from S3-03 (red `15b2d0b`, green `5b123bc`); BR-20 Pass for Feature-R (TEST-R-01), still Planned for S | Team (AI-assisted) |
+| S3-10 | 4 Dec 2026 | FR-32, FR-33, FR-37, BR-21, BR-22 and NFR-18 Pass from S3-10 (red `a9eac53`, green `fc8146b`) | Team (AI-assisted) |

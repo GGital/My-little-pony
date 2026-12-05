@@ -5,7 +5,7 @@ import { prisma, resetDb } from '../helpers/db.js'
 
 // TEST-SR1-02 · AC-SR1-02 · NFR-06 (STS §2.1). Expected data: Sprint 1 contracts §0.3, plus Sprint 2 contracts §0.4
 // (revised in S2-01: EV-7 … EV-9, games and store contact; Sprint 2 STS §2.10), plus Sprint 3 contracts §0.3 (revised in
-// S3-01: EV-10; EV-11 comes with S3-10).
+// S3-01: EV-10; revised again in S3-10: EV-11, the Swiss demo cup).
 const PASSWORD = 'local-test-only-seed-password'
 
 const USERS = [
@@ -37,7 +37,7 @@ describe('TEST-SR1-02 the seed creates the contract data once and only once', ()
   beforeAll(resetDb)
   afterAll(() => prisma.$disconnect())
 
-  it('creates 2 organizers, 4 participants, the 6 events of contracts §0.3, the 3 of Sprint 2 §0.4 and EV-10', async () => {
+  it('creates 2 organizers, 4 participants, the 6 events of contracts §0.3, the 3 of Sprint 2 §0.4, EV-10 and EV-11', async () => {
     await seed(prisma, PASSWORD)
 
     const users = await prisma.user.findMany({ orderBy: { id: 'asc' } })
@@ -54,9 +54,9 @@ describe('TEST-SR1-02 the seed creates the contract data once and only once', ()
       expect(event.registrations.map((r) => r.participant.displayName).sort(), key).toEqual([...names].sort())
       expect(event.registrations.every((r) => r.status === 'REGISTERED'), key).toBe(true)
     }
-    // Sprint 2 adds EV-7 (no registrations), EV-8 (Boss) and EV-9 (Mint); Sprint 3 adds EV-10 (Ploy, Boss, Mint):
-    // 10 events, 14 registrations.
-    expect(await counts()).toEqual({ users: 6, events: 10, registrations: 14 })
+    // Sprint 2 adds EV-7 (no registrations), EV-8 (Boss) and EV-9 (Mint); Sprint 3 adds EV-10 (Ploy, Boss, Mint) and EV-11
+    // (Mint, Ploy, Boss, Nok): 11 events, 18 registrations.
+    expect(await counts()).toEqual({ users: 6, events: 11, registrations: 18 })
   })
 
   it('gives EV-3 no free seat, EV-2 exactly one, and EV-4 a start in the past and an end in the future', async () => {
@@ -106,7 +106,7 @@ describe('TEST-SR1-02 the seed creates the contract data once and only once', ()
     const events = await prisma.event.findMany({ select: { seedKey: true, game: true }, orderBy: { seedKey: 'asc' } })
     expect(Object.fromEntries(events.map((e) => [e.seedKey, e.game]))).toEqual({
       'EV-1': 'MAGIC', 'EV-2': 'MAGIC', 'EV-3': 'YUGIOH', 'EV-4': 'LORCANA', 'EV-5': 'MAGIC',
-      'EV-6': 'POKEMON', 'EV-7': 'ONE_PIECE', 'EV-8': 'YUGIOH', 'EV-9': 'POKEMON', 'EV-10': 'MAGIC',
+      'EV-6': 'POKEMON', 'EV-7': 'ONE_PIECE', 'EV-8': 'YUGIOH', 'EV-9': 'POKEMON', 'EV-10': 'MAGIC', 'EV-11': 'YUGIOH',
     })
     const store = (email: string) => prisma.user.findUniqueOrThrow({ where: { email } })
     const [quantum, dragon, mint] = await Promise.all([
@@ -146,6 +146,43 @@ describe('TEST-SR1-02 the seed creates the contract data once and only once', ()
     const ploy = ev10.registrations[0]!
     expect(ploy.checkedInAt!.getTime()).toBeGreaterThanOrEqual(ev10.startAt.getTime() - 3_600_000) // inside its window
     expect(ploy.checkedInAt!.getTime()).toBeLessThan(ev10.endAt.getTime())
+  })
+
+  it('adds EV-11, the Swiss demo cup, in progress with four players checked in and the tournament not started (Sprint 3 §0.3)', async () => {
+    const now = Date.now()
+    const ev11 = await prisma.event.findUniqueOrThrow({
+      where: { seedKey: 'EV-11' },
+      include: {
+        organizer: true,
+        registrations: { include: { participant: true, checkedInBy: true }, orderBy: { id: 'asc' } },
+        tournamentEntries: true,
+        tournamentRoundList: true,
+      },
+    })
+    expect([ev11.title, ev11.organizer.displayName, ev11.status, ev11.capacity, ev11.type, ev11.game]).toEqual([
+      'Swiss Demo Cup', "Dragon's Den", 'PUBLISHED', 8, 'TOURNAMENT', 'YUGIOH',
+    ])
+    expect(ev11.endAt.getTime() - ev11.startAt.getTime()).toBe(5 * 3_600_000)
+    expect(now - ev11.startAt.getTime()).toBeGreaterThan(25 * 60_000) // started S − 30 minutes
+    expect(now - ev11.startAt.getTime()).toBeLessThan(35 * 60_000)
+    expect(ev11.endAt.getTime()).toBeGreaterThan(now)
+    expect(
+      ev11.registrations.map((r) => [r.participant.displayName, r.status, r.checkedInBy?.displayName ?? null]),
+    ).toEqual([
+      ['Mint', 'CHECKED_IN', "Dragon's Den"],
+      ['Ploy', 'CHECKED_IN', "Dragon's Den"],
+      ['Boss', 'CHECKED_IN', "Dragon's Den"],
+      ['Nok', 'CHECKED_IN', "Dragon's Den"],
+    ])
+    // The demo starts it live: nothing is paired yet.
+    expect([ev11.tournamentStatus, ev11.tournamentRounds, ev11.tournamentFinishedAt]).toEqual(['NOT_STARTED', null, null])
+    expect([ev11.tournamentEntries, ev11.tournamentRoundList]).toEqual([[], []])
+  })
+
+  it('gives a tournament status to every TOURNAMENT event and to no other (CH-12, event_tournament_status)', async () => {
+    const events = await prisma.event.findMany({ select: { seedKey: true, type: true, tournamentStatus: true } })
+    expect(events.filter((e) => e.type === 'TOURNAMENT').map((e) => e.seedKey).sort()).toEqual(['EV-11', 'EV-3'])
+    for (const e of events) expect(e.tournamentStatus, e.seedKey ?? '').toBe(e.type === 'TOURNAMENT' ? 'NOT_STARTED' : null)
   })
 
   it('stores scrypt hashes that verify with the seed password', async () => {
