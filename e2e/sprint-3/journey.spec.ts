@@ -38,15 +38,9 @@ test('TEST-P-01 (E2E) — Dragon\'s Den checks Mint in at the door on EV-4, undo
   await signOut(page)
 })
 
-/** Test-only: moves EV-4's end to a minute ago, which is what "the clock moves past the end" means on the real clock. */
+/** Test-only: ends EV-4 a minute ago, which is what "the clock moves past the end" means on the real clock. */
 function endEvent4Now() {
-  const script =
-    "import { PrismaClient } from '@prisma/client';" +
-    "const db = new PrismaClient();" +
-    "const now = Date.now();" +
-    "await db.event.update({ where: { id: 4 }, data: { startAt: new Date(now - 5 * 3600e3), endAt: new Date(now - 60e3) } });" +
-    "await db.$disconnect();"
-  const result = spawnSync('npx', ['tsx', '--eval', script], {
+  const result = spawnSync('npx', ['tsx', 'scripts/e2e-end-event.ts', '4'], {
     cwd: 'server',
     shell: process.platform === 'win32',
     env: { ...process.env, DATABASE_URL: process.env.DATABASE_URL_TEST },
