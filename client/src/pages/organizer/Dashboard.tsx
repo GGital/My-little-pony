@@ -135,6 +135,11 @@ export const Dashboard: React.FC = () => {
                           Attendance
                         </Link>
                       )}
+                      {event.status !== 'DRAFT' && event.type === 'TOURNAMENT' && (
+                        <Link to={`/organizer/events/${event.id}/tournament`} className="btn-soft" aria-label={`Tournament for ${event.title}`}>
+                          Tournament
+                        </Link>
+                      )}
                       {event.status !== 'CANCELLED' && (
                         <Link to={`/organizer/events/${event.id}/edit`} className="btn-soft" aria-label={`Edit ${event.title}`}>
                           Edit

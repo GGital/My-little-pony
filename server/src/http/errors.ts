@@ -24,11 +24,21 @@ export const ERRORS = {
   ALREADY_CHECKED_IN: { status: 409, message: 'This player is already checked in.' },
   REGISTRATION_NOT_ACTIVE: { status: 409, message: "This registration was cancelled, so it can't be checked in." }, // Sprint 3 §0.4
   NOT_CHECKED_IN: { status: 409, message: "This player isn't checked in, so there's nothing to undo." }, // Sprint 3 §0.4
+  NOT_A_TOURNAMENT: { status: 409, message: "This event isn't a tournament." }, // Sprint 3 §0.4
+  EVENT_NOT_IN_PROGRESS: { status: 409, message: 'A tournament can start once the event has started.' }, // Sprint 3 §0.4
+  TOURNAMENT_STARTED: { status: 409, message: 'The tournament has already started.' }, // Sprint 3 §0.4
+  TOURNAMENT_NOT_RUNNING: { status: 409, message: "The tournament isn't running." }, // Sprint 3 §0.4
+  NOT_ENOUGH_PLAYERS: { status: 409, message: 'At least 2 checked-in players are needed.' }, // Sprint 3 §0.4
+  ROUND_NOT_COMPLETE: { status: 409, message: 'Enter every result of the current round first.' }, // Sprint 3 §0.4
+  NO_ROUNDS_LEFT: { status: 409, message: 'All rounds are paired. Finish the tournament.' }, // Sprint 3 §0.4
+  ALREADY_DROPPED: { status: 409, message: 'This player has already dropped.' }, // Sprint 3 §0.4
+  PAIRING_IMPOSSIBLE: { status: 409, message: 'The next round cannot be paired without a rematch.' }, // Sprint 3 §0.4 (S3-10)
   ALREADY_PUBLISHED: { status: 409, message: 'This event is already published.' }, // Sprint 2 contracts §0.5
   NOT_PUBLISHED: { status: 409, message: 'Only a published event can be cancelled.' }, // Sprint 2 contracts §0.5
   PAYLOAD_TOO_LARGE: { status: 413, message: 'That request is too large.' },
   UNSUPPORTED_MEDIA_TYPE: { status: 415, message: 'Requests must be sent as JSON.' },
   EVENT_TIME_INVALID: { status: 422, message: "Those event times don't work." },
+  ROUNDS_OUT_OF_RANGE: { status: 422, message: "That number of rounds doesn't work." }, // Sprint 3 §0.4 (S3-10)
   TOO_MANY_ATTEMPTS: { status: 429, message: 'Too many sign-in attempts. Try again in 10 minutes.' }, // Sprint 3 contracts §5
   INTERNAL_ERROR: { status: 500, message: 'Something went wrong. Please try again.' },
 } as const satisfies Record<string, { status: number; message: string }>
