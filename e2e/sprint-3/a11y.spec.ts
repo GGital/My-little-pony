@@ -138,3 +138,29 @@ test.describe('TEST-SR5-04 (E2E part) — focus after Cancel registration', () =
     expect(focused.tabindex).toBe('-1')
   })
 })
+
+// AC-SR5-04 (found in the S3-07 keyboard walk-through): after the owner confirms Cancel event, the dialog closes and
+// the Cancel event button goes away, so focus must move to the "Cancelled by the organizer" notice, not to <body>.
+test.describe('TEST-SR5-04 (E2E part) — focus after Cancel event', () => {
+  test.beforeAll(resetSeed)
+
+  test('the cancelled notice takes focus when the dialog closes', async ({ page }) => {
+    await signIn(page, EMAIL.quantum)
+    await page.goto('/events/2')
+    await page.getByRole('button', { name: 'Cancel event' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.type('Store closed for the keyboard test.')
+    await page.getByRole('dialog').getByRole('button', { name: 'CANCEL EVENT' }).focus()
+    await page.keyboard.press('Enter')
+
+    const notice = page.getByText(/Cancelled by the organizer: Store closed for the keyboard test\./)
+    await expect(notice).toBeVisible()
+    const focused = await page.evaluate(() => {
+      const a = document.activeElement
+      return { text: a?.textContent ?? '', tabindex: a?.getAttribute('tabindex') ?? null }
+    })
+    expect(focused.text).toContain('Cancelled by the organizer')
+    expect(focused.tabindex).toBe('-1')
+  })
+})
