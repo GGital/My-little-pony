@@ -1,0 +1,101 @@
+/* Swiss tournament page (Sprint 3 Feature-W). Feature-local, as AGENTS.md §4 asks; tokens come from theme.css. */
+.trn__start,
+.trn__round,
+.trn__standings {
+  margin: 0 0 2rem;
+}
+
+.trn__start caption,
+.trn__round caption,
+.trn__standings caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0 0 0.75rem;
+  font: 600 1.125rem var(--font-body);
+  color: var(--text);
+}
+
+.trn__round h2 {
+  margin: 0 0 1rem;
+  font: 700 1.5rem var(--font-heading);
+}
+
+/* The table number is what a player looks for first: large figures, the first column of every row. */
+.trn__pairings th[scope='row'] {
+  width: 5rem;
+  background: var(--surface);
+  font: 700 1.75rem var(--font-figures);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+}
+.trn__bye {
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.trn__startform {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 2rem;
+  margin-top: 1.5rem;
+}
+.trn__startform input {
+  font: inherit;
+  min-height: 44px;
+  width: 8rem;
+  padding: 6px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-box);
+  background: var(--surface);
+  color: inherit;
+}
+.trn__help {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+}
+
+/* Buttons are 44 px (§7 UI); START and PAIR keep the big button's look at that height. */
+.trn__button {
+  min-height: 44px;
+}
+.btn-big.trn__button {
+  min-height: 56px;
+}
+.trn__pair {
+  margin-top: 1.5rem;
+}
+.trn__dropped {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Print pairings: the same list in large type for the store wall. */
+.trn__printbar {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.trn__print h1 {
+  margin: 0 0 1rem;
+  font-size: 2.5rem;
+}
+.trn__pairings--wall caption {
+  font-size: 1.75rem;
+}
+.trn__pairings--wall th,
+.trn__pairings--wall td {
+  font-size: 2rem;
+  padding: 1rem 1.5rem;
+}
+.trn__pairings--wall th[scope='row'] {
+  font-size: 3rem;
+}
+
+@media print {
+  .app-header,
+  .trn__noprint {
+    display: none !important;
+  }
+}

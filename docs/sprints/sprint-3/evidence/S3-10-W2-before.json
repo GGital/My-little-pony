@@ -1,0 +1,32 @@
+{
+  "id": "S3-10-W2",
+  "side": "before",
+  "action": "Dragon's Den calls E-26 on EV-4 (CASUAL), on EV-3 (starts in 4 days), on EV-11 with rounds 3, 0 and \"2\"",
+  "expected": "409 NOT_A_TOURNAMENT; 409 EVENT_NOT_IN_PROGRESS; 422 ROUNDS_OUT_OF_RANGE naming rounds (twice); 400 VALIDATION_FAILED; EV-11 is still NOT_STARTED afterwards (the start screen shows)",
+  "actual": {
+    "casual": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "notStarted": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "threeRounds": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "zeroRounds": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "textRounds": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "startScreenAfter": null
+  },
+  "time": "2026-12-04T13:38:38.710Z",
+  "commit": "54bd510",
+  "screenshot": "S3-10-W2-before.png"
+}

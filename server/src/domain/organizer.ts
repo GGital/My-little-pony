@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient, RegistrationStatus } from '@prisma/client'
+import type { EventType, Prisma, PrismaClient, RegistrationStatus } from '@prisma/client'
 import { now } from '../clock.js'
 import type { Actor } from './actor.js'
 import { ownedEventWhere } from './actor.js'
@@ -23,6 +23,8 @@ export type EventRegistrationsResult = {
   event: {
     id: number
     title: string
+    /** Sprint 3 (S3-10): Door check-in links to the tournament page for a TOURNAMENT. */
+    type: EventType
     capacity: number
     registeredCount: number
     seatsRemaining: number
@@ -87,6 +89,7 @@ export async function getOrganizerEventRegistrations(
     select: {
       id: true,
       title: true,
+      type: true,
       capacity: true,
       startAt: true,
       endAt: true,
@@ -108,6 +111,7 @@ export async function getOrganizerEventRegistrations(
     event: {
       id: event.id,
       title: event.title,
+      type: event.type,
       capacity: event.capacity,
       registeredCount,
       seatsRemaining,
