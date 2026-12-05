@@ -1,0 +1,14 @@
+/* Feature-S History tab (Sprint 3 UX-24): the Attended chip is teal like the seats chip, with a check icon. */
+.chip--attended {
+  background: var(--accent-tint);
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+}
+.history__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.history__reason {
+  max-width: 22ch;
+}

@@ -33,8 +33,9 @@ export const PageTop: React.FC<PageTopProps> = ({ title, subtitle, action, tabs 
   </div>
 )
 
-/** Tabs for the two participant event pages. */
+/** Tabs for the participant event pages. */
 export const EVENT_TABS = [
   { to: '/events', label: 'Find an Event' },
   { to: '/me/registrations', label: 'My Events' },
+  { to: '/me/history', label: 'History' },
 ]
