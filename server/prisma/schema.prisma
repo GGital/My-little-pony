@@ -62,25 +62,34 @@ enum ChangeField {
   attendance
 }
 
+/// Where a TOURNAMENT event is (Sprint 3, CH-12). Null on every other type (CHECK event_tournament_status).
+enum TournamentStatus {
+  NOT_STARTED
+  RUNNING
+  FINISHED
+}
+
 model User {
-  id              Int            @id @default(autoincrement())
-  email           String         @unique @db.VarChar(254)
-  displayName     String         @db.VarChar(40)
+  id              Int               @id @default(autoincrement())
+  email           String            @unique @db.VarChar(254)
+  displayName     String            @db.VarChar(40)
   passwordHash    String
   role            Role
-  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
   // Sprint 2, organizers only: the store's games and public contact (FR-30, D-37). Never the sign-in email.
-  games           Game[]         @default([])
-  contactPhone    String?        @db.VarChar(20)
-  contactEmail    String?        @db.VarChar(254)
-  contactWebsite  String?        @db.VarChar(200)
-  contactLine     String?        @db.VarChar(40)
+  games           Game[]            @default([])
+  contactPhone    String?           @db.VarChar(20)
+  contactEmail    String?           @db.VarChar(254)
+  contactWebsite  String?           @db.VarChar(200)
+  contactLine     String?           @db.VarChar(40)
   sessions        Session[]
-  events          Event[]        @relation("OrganizerEvents")
-  cancelledEvents Event[]        @relation("CancelledEvents")
-  registrations   Registration[] @relation("Participant")
+  events          Event[]           @relation("OrganizerEvents")
+  cancelledEvents Event[]           @relation("CancelledEvents")
+  registrations   Registration[]    @relation("Participant")
   eventChanges    EventChange[]
-  checkIns        Registration[] @relation("CheckedInBy")
+  checkIns        Registration[]    @relation("CheckedInBy")
+  pairedRounds    TournamentRound[] @relation("PairedBy")
+  reportedMatches Match[]           @relation("ReportedBy")
 }
 
 model Session {
@@ -95,55 +104,62 @@ model Session {
 }
 
 model Event {
-  id                   Int            @id @default(autoincrement())
+  id                   Int               @id @default(autoincrement())
   organizerId          Int
-  title                String         @db.VarChar(100)
+  title                String            @db.VarChar(100)
   type                 EventType
   format               EventFormat
-  venueName            String         @db.VarChar(80)
-  venueAddress         String         @db.VarChar(200)
-  city                 String         @db.VarChar(60)
-  startAt              DateTime       @db.Timestamptz(3)
-  endAt                DateTime       @db.Timestamptz(3)
+  venueName            String            @db.VarChar(80)
+  venueAddress         String            @db.VarChar(200)
+  city                 String            @db.VarChar(60)
+  startAt              DateTime          @db.Timestamptz(3)
+  endAt                DateTime          @db.Timestamptz(3)
   capacity             Int
-  feeLabel             String?        @db.VarChar(40)
-  structureNote        String?        @db.VarChar(80)
-  contact              String?        @db.VarChar(120)
-  description          String?        @db.VarChar(2000)
-  status               EventStatus    @default(PUBLISHED)
-  publishedAt          DateTime?      @db.Timestamptz(3)
+  feeLabel             String?           @db.VarChar(40)
+  structureNote        String?           @db.VarChar(80)
+  contact              String?           @db.VarChar(120)
+  description          String?           @db.VarChar(2000)
+  status               EventStatus       @default(PUBLISHED)
+  publishedAt          DateTime?         @db.Timestamptz(3)
   // Sprint 2 (SR-08): null deadline = the start time (BR-08); the cancel fields are all set or all null (BR-12).
-  registrationDeadline DateTime?      @db.Timestamptz(3)
-  cancelledAt          DateTime?      @db.Timestamptz(3)
+  registrationDeadline DateTime?         @db.Timestamptz(3)
+  cancelledAt          DateTime?         @db.Timestamptz(3)
   cancelledById        Int?
-  cancelReason         String?        @db.VarChar(200)
-  game                 Game           @default(OTHER)
-  seedKey              String?        @unique @db.VarChar(40) // set only by the seed, so re-runs find their rows
-  createdAt            DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt            DateTime       @updatedAt @db.Timestamptz(3)
-  organizer            User           @relation("OrganizerEvents", fields: [organizerId], references: [id])
-  cancelledBy          User?          @relation("CancelledEvents", fields: [cancelledById], references: [id])
+  cancelReason         String?           @db.VarChar(200)
+  game                 Game              @default(OTHER)
+  // Sprint 3 (CH-12): set by the database trigger from the type; rounds at the start, finishedAt at the finish.
+  tournamentStatus     TournamentStatus?
+  tournamentRounds     Int?
+  tournamentFinishedAt DateTime?         @db.Timestamptz(3)
+  seedKey              String?           @unique @db.VarChar(40) // set only by the seed, so re-runs find their rows
+  createdAt            DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime          @updatedAt @db.Timestamptz(3)
+  organizer            User              @relation("OrganizerEvents", fields: [organizerId], references: [id])
+  cancelledBy          User?             @relation("CancelledEvents", fields: [cancelledById], references: [id])
   registrations        Registration[]
   changes              EventChange[]
+  tournamentEntries    TournamentEntry[]
+  tournamentRoundList  TournamentRound[]
 
   @@index([status, startAt])
   @@index([organizerId])
 }
 
 model Registration {
-  id            Int                @id @default(autoincrement())
-  eventId       Int
-  participantId Int
-  status        RegistrationStatus @default(REGISTERED)
-  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
-  cancelledAt   DateTime?          @db.Timestamptz(3) // set with CANCELLED / EVENT_CANCELLED (Sprint 2, FR-28)
+  id              Int                @id @default(autoincrement())
+  eventId         Int
+  participantId   Int
+  status          RegistrationStatus @default(REGISTERED)
+  createdAt       DateTime           @default(now()) @db.Timestamptz(3)
+  cancelledAt     DateTime?          @db.Timestamptz(3) // set with CANCELLED / EVENT_CANCELLED (Sprint 2, FR-28)
   // Sprint 3 (Feature-P, BR-19): both set if and only if CHECKED_IN (CHECK registration_checkin_fields).
-  checkedInAt   DateTime?          @db.Timestamptz(3)
-  checkedInById Int?
-  event         Event              @relation(fields: [eventId], references: [id])
-  participant   User               @relation("Participant", fields: [participantId], references: [id])
-  checkedInBy   User?              @relation("CheckedInBy", fields: [checkedInById], references: [id])
-  changes       EventChange[]
+  checkedInAt     DateTime?          @db.Timestamptz(3)
+  checkedInById   Int?
+  event           Event              @relation(fields: [eventId], references: [id])
+  participant     User               @relation("Participant", fields: [participantId], references: [id])
+  checkedInBy     User?              @relation("CheckedInBy", fields: [checkedInById], references: [id])
+  changes         EventChange[]
+  tournamentEntry TournamentEntry?
 
   @@index([eventId])
   @@index([participantId])
@@ -176,4 +192,60 @@ model LoginAttempt {
   attemptedAt DateTime @db.Timestamptz(3)
 
   @@index([email, attemptedAt])
+}
+
+/// One player in a tournament, made for every CHECKED_IN registration when round 1 is paired (Sprint 3, BR-21, D-31).
+model TournamentEntry {
+  id                Int          @id @default(autoincrement())
+  eventId           Int
+  registrationId    Int          @unique
+  droppedAt         DateTime?    @db.Timestamptz(3)
+  /// The round that was current when the player dropped (null unless dropped; CHECK entry_drop_fields).
+  droppedAfterRound Int?
+  event             Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registration      Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  matchesAsA        Match[]      @relation("EntryA")
+  matchesAsB        Match[]      @relation("EntryB")
+
+  @@index([eventId])
+}
+
+/// One round of pairings. The seed makes the pairing reproducible from the same entries and history (D-35).
+model TournamentRound {
+  id         Int      @id @default(autoincrement())
+  eventId    Int
+  number     Int
+  seed       Int
+  pairedAt   DateTime @db.Timestamptz(3)
+  pairedById Int
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  pairedBy   User     @relation("PairedBy", fields: [pairedById], references: [id], onDelete: NoAction)
+  matches    Match[]
+
+  @@unique([eventId, number])
+}
+
+/// A table of a round. `entryBId` null is a bye, stored as a 2–0–0 win for A (Sprint 3, BR-22). The result checks
+/// (match_result_range, match_bye_result) are raw SQL.
+model Match {
+  id           Int              @id @default(autoincrement())
+  roundId      Int
+  table        Int
+  entryAId     Int
+  entryBId     Int?
+  aWins        Int?             @db.SmallInt
+  bWins        Int?             @db.SmallInt
+  draws        Int?             @db.SmallInt
+  reportedAt   DateTime?        @db.Timestamptz(3)
+  reportedById Int?
+  round        TournamentRound  @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  entryA       TournamentEntry  @relation("EntryA", fields: [entryAId], references: [id], onDelete: NoAction)
+  entryB       TournamentEntry? @relation("EntryB", fields: [entryBId], references: [id], onDelete: NoAction)
+  reportedBy   User?            @relation("ReportedBy", fields: [reportedById], references: [id], onDelete: NoAction)
+
+  @@unique([roundId, table])
+  @@unique([roundId, entryAId])
+  @@unique([roundId, entryBId])
+  @@index([entryAId])
+  @@index([entryBId])
 }

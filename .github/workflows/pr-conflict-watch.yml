@@ -1,0 +1,36 @@
+name: PR conflict watch
+
+# A PR that conflicts with its base gets no CI run at all, so nobody sees it fail. After every push to a base branch,
+# comment on each open PR into it that GitHub now reports as conflicting (AGENTS.md section 7).
+on:
+  push:
+    branches: [main, "sprint-*-staging"]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Comment on conflicting PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASE: ${{ github.ref_name }}
+        run: |
+          sleep 20 # GitHub works out "mergeable" lazily after a push
+          for n in $(gh pr list --base "$BASE" --state open --json number --jq '.[].number'); do
+            state=UNKNOWN
+            for _ in 1 2 3 4 5 6; do
+              state=$(gh pr view "$n" --json mergeable --jq .mergeable)
+              [ "$state" != UNKNOWN ] && break
+              sleep 10
+            done
+            [ "$state" = CONFLICTING ] || continue
+            last=$(gh pr view "$n" --json comments --jq '.comments[-1].body // ""')
+            case "$last" in *"<!-- pr-conflict-watch -->"*) continue ;; esac
+            gh pr comment "$n" --body "<!-- pr-conflict-watch -->
+          A push to \`$BASE\` left this PR conflicting, and a conflicting PR gets no CI run. Merge \`origin/$BASE\` into this branch locally, keep both sides' rows, rerun the suites and push (AGENTS.md section 7). Do not use the web conflict editor."
+          done

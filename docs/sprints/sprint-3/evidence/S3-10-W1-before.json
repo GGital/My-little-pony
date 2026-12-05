@@ -1,0 +1,19 @@
+{
+  "id": "S3-10-W1",
+  "side": "before",
+  "action": "Dragon's Den opens /organizer/events/EV-11/tournament (Swiss Demo Cup, 4 checked in) and presses START TOURNAMENT",
+  "expected": "The start screen lists Mint, Ploy, Boss, Nok and 2 rounds; after START a table \"Round 1 pairings\" has 2 tables, Table first, no bye; a \"Standings\" table lists the four players with 0 points; E-31 answers RUNNING with the same tables",
+  "actual": {
+    "startScreen": null,
+    "startButtonShown": false,
+    "afterStart": null,
+    "e31": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "notFoundPage": 1
+  },
+  "time": "2026-12-04T13:38:33.772Z",
+  "commit": "54bd510",
+  "screenshot": "S3-10-W1-before.png"
+}

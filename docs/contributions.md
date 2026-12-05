@@ -95,7 +95,8 @@ UAT findings from Team 1 KitLoop are Issues #56–#64; the triage is Part 4 of t
 | S3-05 Feature-T: sign-in throttling (E-01 `429 TOO_MANY_ATTEMPTS` with `Retry-After`, `LoginAttempt`, sign-in alert focus) | [#97](https://github.com/GGital/My-little-pony/issues/97) | `feature/s3-05-throttling` · [#120](https://github.com/GGital/My-little-pony/pull/120) | Praewa (with Claude Code, see `ai-use.md`) | Teammate review on the real database, to come | In review (PR #120) (red `cf56d8d`, green `b7e2447`) |
 | #123 Test fix: TEST-T-05 (C) waits for the sign-in alert to take focus (flaky once in CI run 46240426305) | [#97](https://github.com/GGital/My-little-pony/issues/97) | `fix/s3-05-throttle-focus-test` · [#123](https://github.com/GGital/My-little-pony/pull/123) | Phattaratorn (directed; drafted with Claude Code, see `ai-use.md`) | Praewa (requested) | In review (PR #123) (test-only commit `973d0b7`) |
 | S3-02 Feature-Q attendance report: E-20, the report page, Attendance links from the Dashboard and Door check-in | [#98](https://github.com/GGital/My-little-pony/issues/98) | `feature/s3-02-attendance-report` · [#124](https://github.com/GGital/My-little-pony/pull/124) | Phattaratorn (directed; drafted with Claude Code, see `ai-use.md`) | Teammate review on the real database, to come | In review (PR #124) (red `e44e45a`, green `5000cbc`) |
-| S3-04 Feature-S participant history: E-22, the History tab and page | [#101](https://github.com/GGital/My-little-pony/issues/101) | `feature/s3-04-participant-history` | Praewa (directed; drafted with Claude Code, see `ai-use.md`) | Teammate review on the real database, to come | In progress (PR to come) (red `dd2d772`, green `b2c14a1`) |
+| S3-04 Feature-S participant history: E-22, the History tab and page | [#101](https://github.com/GGital/My-little-pony/issues/101) | `feature/s3-04-participant-history` | Praewa (directed; drafted with Claude Code, see `ai-use.md`) | [#128](https://github.com/GGital/My-little-pony/pull/128) | In review (PR #128) (red `dd2d772`, green `b2c14a1`) |
+| S3-10 Feature-W Swiss pairings: the pairing engine, E-26, E-27, E-29, E-31, the tournament page, migration, seed EV-11, Tournament links | [#102](https://github.com/GGital/My-little-pony/issues/102) | `feature/s3-10-swiss-pairings` · [#127](https://github.com/GGital/My-little-pony/pull/127) | Phattaratorn (directed; drafted with Claude Code, see `ai-use.md`) | Teammate review on the real database, to come | In review (PR #127) (red `a9eac53`, green `fc8146b`) |
 
 ## 6. Lab 7: Sprint 1 maintenance (CH-13)
 
@@ -168,3 +169,4 @@ as the work. Pair work names both students. Reviewers are filled in from the PR'
 | #123 | 29 Nov 2026 | §5: #123 TEST-T-05 (C) focus-wait row | Team (AI-assisted) |
 | S3-02 | 3 Dec 2026 | §5: S3-02 Feature-Q row | Team (AI-assisted) |
 | S3-04 | 5 Dec 2026 | §5: S3-04 Feature-S row | Team (AI-assisted) |
+| S3-10 | 4 Dec 2026 | §5: S3-10 Feature-W row | Team (AI-assisted) |

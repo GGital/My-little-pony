@@ -6,22 +6,12 @@ import { summarySelect, toSummary } from './events.read.js'
 /** Page size is fixed at 20 (Sprint 3 contracts §4, E-22). */
 export const HISTORY_PAGE_SIZE = 20
 
-export type RegistrationStatus = 'REGISTERED' | 'CHECKED_IN' | 'CANCELLED' | 'EVENT_CANCELLED'
 export type FinalStatus = 'ATTENDED' | 'NO_SHOW' | 'CANCELLED' | 'EVENT_CANCELLED'
 
 /**
- * The final status of a registration (Sprint 3 contracts §0.1, BR-20), or null while it has none yet. "Ended" is
- * `now ≥ endAt`: at exactly `endAt` the event has ended. A cancelled registration is final at once.
- */
-export function finalStatus(status: RegistrationStatus, endAt: Date, at: Date): FinalStatus | null {
-  if (status === 'CANCELLED' || status === 'EVENT_CANCELLED') return status
-  if (at.getTime() < endAt.getTime()) return null
-  return status === 'CHECKED_IN' ? 'ATTENDED' : 'NO_SHOW'
-}
-
-/**
  * E-22: the caller's history, newest event first, 20 a page (contracts §4). One row per event: the participant's
- * latest registration decides (D-28). The owner is in the where clause, so nothing of another participant can appear
+ * latest registration decides (D-28). The final status (contracts §0.1, BR-20) is decided once, in the SQL CASE below: a cancelled registration is final at
+ * once; ATTENDED and NO_SHOW need `endAt <= now` (at exactly `endAt` the event has ended). The owner is in the where clause, so nothing of another participant can appear
  * (BR-16). The latest-per-event choice, the final-status filter, the count and the page are one SQL statement, so
  * totalItems counts only what the page can show.
  */

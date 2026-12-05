@@ -7,6 +7,7 @@ import { validate } from './validate.js'
 
 const query = z
   .object({
+    // At most 9 digits (unlike search-query.ts): keeps (page - 1) * 20 inside the int range of OFFSET.
     page: z
       .string()
       .regex(/^[1-9]\d{0,8}$/, 'Page must be a positive integer.')
