@@ -95,7 +95,7 @@ submitted candidate and never says more than the evidence shows.
 | Feature-S participant history (AC-S-01 … 05) | [#101](https://github.com/GGital/My-little-pony/issues/101) | Planned | — | All ACs | S3-01 | Praewa, 4 Dec |
 | Feature-W Swiss pairings (AC-W-01 … 07) | [#102](https://github.com/GGital/My-little-pony/issues/102) | Planned | — | Pairing engine and property test first (NFR-18), then endpoints and the pairings screen; seed EV-11; decide on the fallback on 8 Dec if late | S3-01 | Phattaratorn, 5 Dec (engine), 10 Dec |
 | Feature-X results and standings (AC-X-01 … 07) | [#103](https://github.com/GGital/My-little-pony/issues/103) | Planned | — | Results, standings with the worked fixture, finish, player view, History placing | S3-10, S3-04 | Praewa, 10 Dec |
-| SR-05 accessibility (AC-SR5-02 … 04) | [#104](https://github.com/GGital/My-little-pony/issues/104) | Planned | — | Scan, fixes, keyboard record (M evidence) | all screens | Phattaratorn, 10 Dec |
+| SR-05 accessibility (AC-SR5-02 … 04) | [#104](https://github.com/GGital/My-little-pony/issues/104) | Implemented (PR to come) | AC-SR5-02 … 04 · tested `9357c33` | Review on the real database; add History and Summary to the sweep after S3-04 and S3-03 merge | all screens | Praewa, 10 Dec |
 | SR-06 performance (AC-SR6-01, 02) | [#105](https://github.com/GGital/My-little-pony/issues/105) | Planned | — | Perf seed, load run, indexes if needed (M evidence) | S3-03 | Praewa, 10 Dec |
 | SR-07, journeys, release (AC-SR7-02, JRN-05 … 08) | [#106](https://github.com/GGital/My-little-pony/issues/106) | Planned | — | Regression, UAT re-tests of the Lab 6 cases, `v1.0.0`, demo video of at most 10 minutes | all | Both, 12–13 Dec |
 
@@ -136,3 +136,4 @@ Issue. Sprint 3 adds:
 | S3-01 | 28 Nov 2026 | §3 (28 Nov): Feature-P is Implemented, AC-P-01 … 06 tested on `b908ca1`. Team decision 27 Nov (evening): the Deliverable 2 brief still asks for one Sprint 3 rule built and tested, so S3-01 (Phattaratorn) and S3-05 (Praewa) are built before 29 Nov after all; the 30 Nov dates of the #118 rows above are kept as history | Team (AI-assisted) |
 | S3-05 | 28 Nov 2026 | §3: Feature-T row, status and tested commit | Team (AI-assisted) |
 | S3-02 | 3 Dec 2026 | §3: Feature-Q row, status and tested commit | Team (AI-assisted) |
+| S3-07 | 5 Dec 2026 | §3: SR-05 row, status and tested commit | Team (AI-assisted) |

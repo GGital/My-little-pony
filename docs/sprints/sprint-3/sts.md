@@ -196,9 +196,9 @@ accepted) is kept in the README §3 table, so a test result is never used as a f
 
 | Test ID | Level | AC / Req | Precondition / input | Action | Expected result | File | Result |
 |---|---|---|---|---|---|---|---|
-| TEST-SR5-02 | E2E | AC-SR5-02, NFR-10 | the seed; three sessions | axe on the 14 screens | 0 serious and 0 critical; moderate ones listed in §6 | `e2e/sprint-3/a11y.spec.ts` | Pending |
-| TEST-SR5-03 | E2E | AC-SR5-03, NFR-08 | the seed | the 14 screens × 390 / 768 / 1440 | 42 / 42 without page scroll; screenshots | `e2e/sprint-3/responsive.spec.ts` | Pending |
-| TEST-SR5-04 | M | AC-SR5-04, NFR-10 | keyboard only | the four journeys of AC-SR5-04 | each finishes; focus visible; focus on the cancel notice after Cancel registration; recorded | `docs/sprints/sprint-3/evidence/SR5-04-keyboard-<commit>.md` | Pending |
+| TEST-SR5-02 | E2E | AC-SR5-02, NFR-10 | the seed; three sessions | axe on the 14 screens | 0 serious and 0 critical; moderate ones listed in §6 | `e2e/sprint-3/a11y.spec.ts` | Pass `9357c33` (12 screens; History and Summary join with S3-04 and S3-03) |
+| TEST-SR5-03 | E2E | AC-SR5-03, NFR-08 | the seed | the 14 screens × 390 / 768 / 1440 | 42 / 42 without page scroll; screenshots | `e2e/sprint-3/responsive.spec.ts` | Pass `9357c33` (36 / 36 on the 12 screens) |
+| TEST-SR5-04 | M | AC-SR5-04, NFR-10 | keyboard only | the four journeys of AC-SR5-04 | each finishes; focus visible; focus on the cancel notice after Cancel registration; recorded | `docs/sprints/sprint-3/evidence/SR5-04-keyboard-<commit>.md` | Pass `9357c33`; E2E part for the two focus moves, M record in `evidence/SR5-04-keyboard-9357c33.md` |
 | TEST-SR6-01 | M | AC-SR6-01, NFR-12 | the perf database, production build | `node scripts/perf.mjs events report` | p95 < 500 ms for E-04 ×2 and E-20 | `docs/sprints/sprint-3/evidence/perf-<commit>.txt` | Pending |
 | TEST-SR6-02 | M | AC-SR6-02, NFR-12 | the same | `node scripts/perf.mjs summary`; `EXPLAIN ANALYZE` | p95 < 500 ms; plans recorded | `docs/sprints/sprint-3/evidence/perf-<commit>.txt` | Pending |
 | TEST-SR7-02 | M | AC-SR7-02, NFR-14 | the `v1.0.0` candidate | `npm run sts:check -- sprint-1/2/3`; traceability review | all ACs with results; every BR with a rejection; every matrix row with a test and a result | this file §6 | Pending |
@@ -295,6 +295,7 @@ are the Sprint 3 TDD evidence in the 29 Nov PDF.
 | Load run p95 per endpoint | Pending |
 | Coverage (`npm run sts:check` for all three sprints) | Pending |
 | Failed / skipped tests and known limitations | Pending |
+| SR-05 moderate and minor axe findings (S3-07) | None: the axe sweep of the 12 screens on `9357c33` reported no moderate or minor violation, so no decision is needed. The History and Summary screens are scanned when S3-04 and S3-03 merge |
 
 ## 7. Test commands
 
@@ -320,3 +321,4 @@ node scripts/perf.mjs events report summary
 | #118 | 27 Nov 2026 | TEST-SR5-04 follows AC-SR5-04: four journeys, with focus on the cancel notice after Cancel registration | Team (AI-assisted) |
 | S3-01 | 28 Nov 2026 | TEST-P-01 … 06 Pass on `b908ca1` (red `89e0f29`, `71745a0`); §5 S3-01 row with the red and green runs and the `FOR UPDATE` mutation check | Team (AI-assisted) |
 | S3-02 | 3 Dec 2026 | TEST-Q-01 … 05 Pass on `5000cbc` (red `e44e45a`); §2.2 TEST-Q-02 gains the unit level (`eventPhase`); §5 S3-02 row with the red and green runs | Team (AI-assisted) |
+| S3-07 | 5 Dec 2026 | TEST-SR5-02 … 04 Pass on `9357c33` (red `eb5fed6`, `027b399`); §5 S3-07 row; §6 SR-05 moderate findings row | Team (AI-assisted) |
