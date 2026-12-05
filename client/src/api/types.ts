@@ -113,6 +113,8 @@ export interface EventRegistrationsResponse {
   event: {
     id: number;
     title: string;
+    /** Sprint 3 (S3-10): Door check-in links to the tournament page when this is TOURNAMENT. Optional so older fixtures still compile. */
+    type?: string;
     capacity: number;
     registeredCount: number;
     seatsRemaining: number;
