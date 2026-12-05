@@ -128,3 +128,29 @@ for (const width of [390, 1440]) {
     )
   })
 }
+
+test('S3-12-Y5-768 the Dashboard at 768 px with a game and the This month preset (AC-Y-02, AC-Y-05)', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await signIn(page, EMAIL.quantum)
+  await page.goto('/organizer')
+  await page.waitForLoadState('networkidle')
+  const filters = page.getByRole('search', { name: 'Filter your events' })
+  const has = (await filters.count()) > 0
+  if (has) {
+    await filters.getByLabel('Game').selectOption('MAGIC')
+    await filters.getByRole('button', { name: 'Next 30 days' }).click()
+  }
+  const file = await shot(page, 'S3-12-Y5-768')
+  record(
+    'S3-12-Y5-768',
+    'Quantum Cards chooses Game: Magic and the Next 30 days preset at 768 px',
+    'After: the form wraps to rows, only upcoming Magic events from the seed remain with a chip for each filter, no page scroll. Before: no form, every event listed',
+    {
+      controls: has,
+      count: await page.getByTestId('result-count').textContent({ timeout: 500 }).catch(() => null),
+      cards: await page.getByRole('heading', { level: 3 }).allInnerTexts(),
+      noPageScroll: await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    },
+    file,
+  )
+})

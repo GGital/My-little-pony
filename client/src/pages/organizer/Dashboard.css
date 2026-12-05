@@ -1,7 +1,12 @@
 /* Organizer Dashboard filters (Sprint 3 Feature-Y). Feature-local, as AGENTS.md §4 asks; tokens come from theme.css. The
    fields use the shared .searchform grid. */
 .dash__filters {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   margin-bottom: 16px;
+}
+/* Search is one column like the rest, so the six fields fit one row on a desktop. */
+.dash__filters .searchform__field--wide {
+  grid-column: auto;
 }
 
 /* Presets on the left, Sort by on the right; on a phone they stack. */
@@ -64,6 +69,20 @@
 }
 
 @media (max-width: 720px) {
+  /* Two columns on a phone (Search across both), so the form is not a tall stack of six fields. */
+  .dash__filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+  }
+  .dash__filters .searchform__field--wide,
+  .dash__row {
+    grid-column: 1 / -1;
+  }
+  .dash__filters input[type='date'] {
+    padding-inline: 8px;
+    font-size: 15px;
+  }
   .dash__row {
     flex-direction: column;
     align-items: stretch;

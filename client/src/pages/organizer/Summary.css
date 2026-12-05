@@ -41,6 +41,7 @@
 .sum__tile {
   display: flex;
   flex-direction: column;
+  justify-content: space-between; /* a label that wraps does not lift its value above the next tile's */
   gap: 4px;
   padding: 14px 16px;
   background: var(--surface);
