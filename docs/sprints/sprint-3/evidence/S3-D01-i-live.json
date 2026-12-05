@@ -1,0 +1,37 @@
+{
+  "id": "S3-D01-i",
+  "action": "Quantum Cards reads the History panel and E-17",
+  "expected": "attendance rows for the check-in, the undo and the second check-in; display name only",
+  "actual": {
+    "items": [
+      {
+        "field": "attendance",
+        "oldValue": "REGISTERED",
+        "newValue": "CHECKED_IN",
+        "by": "Quantum Cards"
+      },
+      {
+        "field": "attendance",
+        "oldValue": "CHECKED_IN",
+        "newValue": "REGISTERED",
+        "by": "Quantum Cards"
+      },
+      {
+        "field": "attendance",
+        "oldValue": "REGISTERED",
+        "newValue": "CHECKED_IN",
+        "by": "Quantum Cards"
+      },
+      {
+        "field": "status",
+        "oldValue": null,
+        "newValue": "PUBLISHED",
+        "by": "Quantum Cards"
+      }
+    ]
+  },
+  "url": "https://tcg-event-hub-932557875237.asia-southeast1.run.app/organizer/events/65/edit",
+  "time": "2026-11-29T06:13:13.408Z",
+  "deployedCommit": "424eb6f2ce6b10caa2277b3b18506da74a342329",
+  "screenshot": "S3-D01-i-live.png"
+}

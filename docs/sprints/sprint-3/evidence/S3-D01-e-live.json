@@ -1,0 +1,13 @@
+{
+  "id": "S3-D01-e",
+  "action": "S3-01: Quantum Cards presses CHECK IN on Nok",
+  "expected": "\"Checked in HH:MM\", Undo, \"Checked in 1 / 1\"",
+  "actual": {
+    "status": "Checked in 13:13",
+    "live": "Nok checked in."
+  },
+  "url": "https://tcg-event-hub-932557875237.asia-southeast1.run.app/organizer/events/65/registrations",
+  "time": "2026-11-29T06:13:10.313Z",
+  "deployedCommit": "424eb6f2ce6b10caa2277b3b18506da74a342329",
+  "screenshot": "S3-D01-e-live.png"
+}
