@@ -28,10 +28,10 @@ set -euo pipefail
 #   - the service gets NODE_ENV, TZ, TRUST_PROXY=1, LOG_LEVEL, the three MEDIA_* variables and APP_ORIGIN; APP_ORIGIN
 #     lists both Cloud Run URLs (deterministic and status.url), so it is set with gcloud's ^;^ delimiter because the
 #     value has a comma;
-#   - S3-06 adds one Cloud Storage bucket, <project>-tcg-event-hub-media: uniform bucket-level access, objects readable
-#     by everyone (they are public pictures), and the runtime account may write to THIS bucket only (objectAdmin). No
-#     key file: the service account is the credential (SDS §9.3). An organisation policy that forbids public buckets
-#     makes the allUsers step fail: ask for an exception for this one bucket, or serve the pictures another way.
+#   - S3-06 adds one Cloud Storage bucket, <project>-tcg-event-hub-media: uniform bucket-level access, NOT public, and the
+#     runtime account may read and write THIS bucket only (objectAdmin). The app answers /media/<key> from it (nosniff,
+#     AC-V-06), so an organisation policy against public buckets is no problem. No key file: the service account is the
+#     credential (SDS §9.3).
 # Passwords are generated with openssl, stored only in Secret Manager and never printed (--password= is redacted).
 # Offline test: deploy/tests/test_deploy_stub.sh (CI runs it).
 # ==============================================================================
@@ -162,8 +162,11 @@ run_cmd gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --quiet
 
 # 5b. Media bucket for store logos and event banners (Sprint 3, Feature-V, NFR-17) --------------
-#     Bucket names are global, so it is named after the project. The objects are WebP pictures the server made, readable by
-#     everyone; only the runtime service account can write or delete, and only in this bucket (never project-wide).
+#     Bucket names are global, so it is named after the project. The bucket is PRIVATE: the app reads each WebP the server made
+#     and answers /media/<key> itself, because a bucket URL cannot send X-Content-Type-Options: nosniff (AC-V-06). Only the
+#     runtime service account can read, write or delete, and only in this bucket (never project-wide).
+#     A bucket an earlier run made public stays public until: gcloud storage buckets remove-iam-policy-binding gs://<bucket>
+#     --member=allUsers --role=roles/storage.objectViewer
 if [ "$DRY_RUN" = "1" ]; then
   run_cmd gcloud storage buckets describe "gs://${MEDIA_BUCKET}" --project "$PROJECT_ID"
   run_cmd gcloud storage buckets create "gs://${MEDIA_BUCKET}" --location="$REGION" --uniform-bucket-level-access --project "$PROJECT_ID"
@@ -174,10 +177,6 @@ elif ! gcloud storage buckets describe "gs://${MEDIA_BUCKET}" --project "$PROJEC
     --project "$PROJECT_ID"
 fi
 
-run_cmd gcloud storage buckets add-iam-policy-binding "gs://${MEDIA_BUCKET}" \
-  --member=allUsers \
-  --role=roles/storage.objectViewer \
-  --project "$PROJECT_ID"
 run_cmd gcloud storage buckets add-iam-policy-binding "gs://${MEDIA_BUCKET}" \
   --member="serviceAccount:${SA_EMAIL}" \
   --role=roles/storage.objectAdmin \
@@ -263,7 +262,7 @@ else
   PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
 fi
 DETERMINISTIC_URL="https://${SERVICE_NAME}-${PROJECT_NUMBER}.${REGION}.run.app"
-MEDIA_ENV="MEDIA_DRIVER=gcs;MEDIA_BUCKET=${MEDIA_BUCKET};MEDIA_BASE_URL=https://storage.googleapis.com/${MEDIA_BUCKET}"
+MEDIA_ENV="MEDIA_DRIVER=gcs;MEDIA_BUCKET=${MEDIA_BUCKET};MEDIA_BASE_URL=${DETERMINISTIC_URL}/media"
 SERVICE_ENV="NODE_ENV=production;TZ=Asia/Bangkok;TRUST_PROXY=1;LOG_LEVEL=info;${MEDIA_ENV}"
 
 run_cmd gcloud run deploy "$SERVICE_NAME" \
@@ -300,7 +299,7 @@ printf '%s\n' "=================================================================
 printf '%s\n' "Deployment Completed!"
 printf '%s\n' "Service URL    : ${SERVICE_URL}"
 printf '%s\n' "Also serves    : ${DETERMINISTIC_URL}"
-printf '%s\n' "Media bucket   : gs://${MEDIA_BUCKET} (public read; the runtime account writes)"
+printf '%s\n' "Media bucket   : gs://${MEDIA_BUCKET} (private; the app answers /media, the runtime account reads and writes)"
 printf '%s\n' "Health Check   : ${SERVICE_URL}/api/health"
 printf '%s\n' "Readiness Check: ${SERVICE_URL}/api/ready"
 printf '%s\n' "Demo accounts  : quantum@organizer.example, dragon@organizer.example (organizers);"

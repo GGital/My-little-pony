@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { Config } from '../config.js'
 import { IMAGE_LIMIT_BYTES } from '../domain/image.js'
 import { removeBanner, removeLogo, setBanner, setLogo } from '../domain/media.js'
-import type { MediaStore } from '../media/store.js'
+import { MEDIA_HEADERS, isMediaKey, type MediaStore } from '../media/store.js'
 import { sendError } from './errors.js'
 import { requireAuth, requireRole } from './guards.js'
 import { requireOrigin } from './origin.js'
@@ -45,5 +45,27 @@ export function mediaRouter(db: PrismaClient, config: Config, media: MediaStore)
     res.status(204).end()
   })
 
+  return router
+}
+
+/**
+ * GET (and HEAD) /media/<logos|banners>/<uuid>.webp: the picture, read from the store and answered with image/webp, nosniff and a
+ * one-year immutable cache (a new upload gets a new key). Mounted at /media, outside /api and the session. A key of any other
+ * shape, or one the store does not hold, is a plain 404 and never reaches the store (AC-V-06, NFR-17).
+ */
+export function mediaFilesRouter(media: MediaStore): Router {
+  const router = Router()
+  router.get('/:folder/:name', async (req, res, next) => {
+    const key = `${req.params.folder}/${req.params.name}`
+    if (!isMediaKey(key)) return sendError(res, 'NOT_FOUND')
+    try {
+      const bytes = await media.read(key)
+      if (!bytes) return sendError(res, 'NOT_FOUND')
+      res.set(MEDIA_HEADERS).send(bytes)
+    } catch (err) {
+      next(err)
+    }
+  })
+  router.use((_req, res) => sendError(res, 'NOT_FOUND')) // anything else under /media is not the app shell
   return router
 }
