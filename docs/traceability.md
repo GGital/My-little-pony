@@ -70,7 +70,7 @@ test (component test or Playwright) · **M** manual check with recorded evidence
 | FR-21 | Check in during window | Feature-P | Sprint 3 | AC-P-01, AC-P-02, AC-P-05 · U, I, C, E → **Pass** (`b908ca1`): TEST-P-01, TEST-P-02, TEST-P-05 (Sprint 3 STS; red `89e0f29`, green `b908ca1`) | — |
 | FR-22 | Undo check-in | Feature-P | Sprint 3 | AC-P-03 · I, C → **Pass** (`b908ca1`): TEST-P-03 (Sprint 3 STS; red `89e0f29`, green `b908ca1`) | — |
 | FR-23 | Per-event attendance report | Feature-Q | Sprint 3 | AC-Q-01 … 05 · U, I, C, E → **Pass** (`5000cbc`): TEST-Q-01 … 05 (Sprint 3 STS; red `e44e45a`, green `5000cbc`) | — |
-| FR-24 | Organizer summary over a date range | Feature-R | Sprint 3 | AC-R-01 … 05 · U, I, C, E → **Planned**: TEST-R-01 … 05 (Sprint 3 STS) | — |
+| FR-24 | Organizer summary over a date range | Feature-R | Sprint 3 | AC-R-01 … 05 · U, I, C, E → **Pass** (`5b123bc`): TEST-R-01 … 05 (Sprint 3 STS; red `15b2d0b`, green `5b123bc`) | — |
 | FR-25 | Participant event history | Feature-S | Sprint 3 | AC-S-01 … 05 · I, C, E → **Planned**: TEST-S-01 … 05 (Sprint 3 STS) | — |
 | FR-26 | Sign in, then return to the same event | Feature-C | Sprint 1 | AC-C-03 · E → **Pass**: TEST-C-03 | 2, 3 |
 | FR-27 | Header shows name, role, sign-out | Feature-C | Sprint 1 | AC-C-04 · E → **Pass**: TEST-C-04 | 2, 3 |
@@ -108,7 +108,7 @@ test (component test or Playwright) · **M** manual check with recorded evidence
 | BR-17 | Identity only from the session | Feature-B | Sprint 1 | AC-B-01 · I → **Pass**: TEST-B-01 | 2, 3 |
 | BR-18 | Check-in: registered, owner, window | Feature-P, SR-03 | Sprint 3 | AC-P-02, AC-P-04, AC-P-05 · U, I → **Pass** (`b908ca1`): TEST-P-02, TEST-P-04, TEST-P-05 (Sprint 3 STS; red `89e0f29`, green `b908ca1`) | — |
 | BR-19 | Check in once; undo in window | Feature-P | Sprint 3 | AC-P-03, AC-P-04, AC-P-06 · I → **Pass** (`b908ca1`): TEST-P-03, TEST-P-04, TEST-P-06 (Sprint 3 STS; red `89e0f29`, green `b908ca1`) | — |
-| BR-20 | No-show and attendance-rate rule | Feature-Q, R, S | Sprint 3 | AC-Q-01 … 03, AC-R-01, AC-S-01 … 03 · U, I → Feature-Q **Pass** (`5000cbc`): TEST-Q-01 … 03 (red `e44e45a`, green `5000cbc`); **Planned** for R and S: TEST-R-01, TEST-S-01 … 03 (Sprint 3 STS) | — |
+| BR-20 | No-show and attendance-rate rule | Feature-Q, R, S | Sprint 3 | AC-Q-01 … 03, AC-R-01, AC-S-01 … 03 · U, I → Features Q and R **Pass** (`5000cbc`, `5b123bc`): TEST-Q-01 … 03 (red `e44e45a`, green `5000cbc`), TEST-R-01 (red `15b2d0b`, green `5b123bc`); **Planned** for S: TEST-S-01 … 03 (Sprint 3 STS) | — |
 | BR-21 | Tournament start: TOURNAMENT, in progress, ≥ 2 checked in, once; rounds cap | Feature-W | Sprint 3 | AC-W-01, AC-W-02 · U, I → **Pass** (`b03cf4e`): TEST-W-01, TEST-W-02 (Sprint 3 STS; red `a9eac53`, green `fc8146b`) | — |
 | BR-22 | Swiss pairing: no rematch, one bye at most, round must be complete | Feature-W | Sprint 3 | AC-W-03, AC-W-04, AC-W-06, AC-W-07 · U, I → **Pass** (`b03cf4e`): TEST-W-03, TEST-W-04, TEST-W-06, TEST-W-07 (Sprint 3 STS; red `a9eac53`, green `fc8146b`) | — |
 | BR-23 | Results 0–3 each, total 1–5; 3/1/0 points; lock after next round or finish | Feature-X | Sprint 3 | AC-X-01, AC-X-02, AC-X-04 · U, I → **Planned**: TEST-X-01, TEST-X-02, TEST-X-04 (Sprint 3 STS) | — |
@@ -308,4 +308,5 @@ in the Sprint 2 contracts PR (S2-00), and the course's approved-scope rule for D
 | #118 | 27 Nov 2026 | Deliverable 2 check of the Sprint 3 rows: AC-X-07 added to NFR-10 and AC-SR7-02 to NFR-14, so all 53 Sprint 3 ACs are traced; §2.5 BR-14 adds Feature-W and X (AC-W-05, AC-X-06), NFR-10 adds R and X; the duplicated NFR-05 row and two pasted matrix cells removed. No status changes | Team (AI-assisted) |
 | S3-01 | 28 Nov 2026 | FR-21, FR-22, BR-18 and BR-19 Pass from S3-01 (red `89e0f29`, green `b908ca1`); NFR-05 Sprint 3 re-verification TEST-P-06 | Team (AI-assisted) |
 | S3-02 | 3 Dec 2026 | FR-23 Pass from S3-02 (red `e44e45a`, green `5000cbc`); BR-20 Pass for Feature-Q (TEST-Q-01 … 03), still Planned for R and S | Team (AI-assisted) |
+| S3-03 | 4 Dec 2026 | FR-24 Pass from S3-03 (red `15b2d0b`, green `5b123bc`); BR-20 Pass for Feature-R (TEST-R-01), still Planned for S | Team (AI-assisted) |
 | S3-10 | 4 Dec 2026 | FR-32, FR-33, FR-37, BR-21, BR-22 and NFR-18 Pass from S3-10 (red `a9eac53`, green `fc8146b`) | Team (AI-assisted) |

@@ -72,6 +72,7 @@ export const AppShell: React.FC<{ children?: React.ReactNode }> = ({ children })
               <NavLink to="/organizer" end>
                 Dashboard
               </NavLink>
+              <NavLink to="/organizer/summary">Summary</NavLink>
               <NavLink to="/organizer/events/new">+ Create event</NavLink>
             </>
           )}

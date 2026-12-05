@@ -1,0 +1,45 @@
+{
+  "id": "S3-03-R4",
+  "side": "after",
+  "action": "Mint (a player) and a visitor call E-21; Dragon's Den calls it and opens the page over the 30 days before and after today, which holds every seed event",
+  "expected": "Mint: 403; the visitor: 401; Dragon's Den's 200 lists only its own events (EV-3, EV-4, EV-5, EV-8 cancelled) and none of Quantum Cards' (no EV-1, EV-2, EV-6, EV-9, EV-10)",
+  "actual": {
+    "participant": {
+      "status": 403,
+      "body": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"You don't have access to that.\"}}"
+    },
+    "visitor": {
+      "status": 401,
+      "body": "{\"error\":{\"code\":\"UNAUTHENTICATED\",\"message\":\"Please sign in to continue.\"}}"
+    },
+    "dragonDen": {
+      "status": 200,
+      "body": "{\"from\":\"2026-11-04\",\"to\":\"2027-01-03\",\"events\":3,\"cancelledEvents\":1,\"registrations\":3,\"checkIns\":0,\"averageFillRate\":0.375,\"attendanceRate\":null,\"rows\":[{\"id\":4,\"title\":\"Live Now Casual\",\"startAt\":\"2026-12-04T11:14:01.103Z\",\"phase\":\"IN_PROGRESS\",\"fillRate\":0.125,\"attendanceRate\":null},{\"id\":3,\"title\":\"Store Championship Qualifier\",\"startAt\":\"2026-12-08T12:14:01.103Z\",\"phase\":\"UPCOMING\",\"fillRate\":1,\"attendanceRate\":null},{\"id\":5,\"title\":\"Dragon Draft Night\",\"startAt\":\"2026-12-09T12:14:01.103Z\",\"phase\":\"UPCOMING\",\"fillRate\":0,\"attendanceRate\":null}]}"
+    },
+    "dragonTables": [
+      {
+        "caption": "Summary from 2026-11-04 to 2027-01-03",
+        "rows": [
+          "Events: 3",
+          "Cancelled: 1",
+          "Registrations: 3",
+          "Check-ins: 0",
+          "Average seats filled: 38%",
+          "Attendance rate: —"
+        ]
+      },
+      {
+        "caption": "Events in this range",
+        "rows": [
+          "EVENT: STARTS: SEATS FILLED: ATTENDANCE RATE",
+          "Live Now Casual: Fri 4 Dec 2026 · 18:14: 13%: —",
+          "Store Championship Qualifier: Tue 8 Dec 2026 · 19:14: 100%: —",
+          "Dragon Draft Night: Wed 9 Dec 2026 · 19:14: 0%: —"
+        ]
+      }
+    ]
+  },
+  "time": "2026-12-04T12:14:04.189Z",
+  "commit": "13f5234",
+  "screenshot": "S3-03-R4-after.png"
+}

@@ -265,6 +265,8 @@ back to Door check-in.
   over counted events. `checkIns` = `CHECKED_IN`.
 - `averageFillRate` = the mean of each counted event's fill rate. `attendanceRate` = Σ checked in ÷ Σ (checked in +
   no-show) over **ended** counted events.
+- The range is counted in days from `from` to `to`, both included: 366 days is the longest (D-30), 367 is `400`. The
+  page's default is the 30 days that end today (today − 29 … today, Bangkok).
 - NFR-12: with 500 events and 5,000 registrations, p95 < 500 ms (measured by SR-06).
 
 **Permissions:** organizers; always only the caller's events (BR-14). Participant 403, visitor 401.
@@ -282,7 +284,7 @@ captions; on phones the per-event table scrolls inside its own box, never the pa
 
 | AC | Given | When | Then |
 |---|---|---|---|
-| **AC-R-01** | Quantum Cards in November: 3 ended events (fill 75%, 50%, 100%; attendance 8/10, 3/5, 0/0), 1 upcoming event (fill 25%), 1 cancelled event, 1 draft | E-21 `from=2026-11-01&to=2026-11-30` | `events 4`, `cancelledEvents 1`, the draft absent; `registrations` and `checkIns` equal independent counts; `averageFillRate` = mean(0.75, 0.5, 1, 0.25) = 0.625; `attendanceRate` = 11/15; `rows` has 4 entries in `startAt` order |
+| **AC-R-01** | Quantum Cards in November: 3 ended events (fill 75%, 50%, 100%; attendance 5/6, 3/5, 3/4), 1 upcoming event (fill 25%), 1 cancelled event, 1 draft | E-21 `from=2026-11-01&to=2026-11-30` | `events 4`, `cancelledEvents 1`, the draft absent; `registrations` and `checkIns` equal independent counts; `averageFillRate` = mean(0.75, 0.5, 1, 0.25) = 0.625; `attendanceRate` = 11/15; `rows` has 4 entries in `startAt` order |
 | **AC-R-02** | events at 23:30 Bangkok on 30 Nov and at 00:30 Bangkok on 1 Dec; Dragon's Den events in the same range | E-21 `to=2026-11-30` as Quantum Cards | the 23:30 event is included, the 00:30 one is not; no Dragon's Den event appears |
 | **AC-R-03** | Quantum Cards | `from` after `to`; a 367-day range; `from=2026-02-30`; no `to`; `organizerId=2`; a range with no events | `400` ×5 naming the key; the empty range gives `200` with 0 counts and both rates `null` (shown "—") |
 | **AC-R-04** | — | E-21 by Mint and by a visitor | `403`, `401` |
@@ -751,4 +753,5 @@ here. Each one is linked to at least one AC above.
 | S3-05 | 28 Nov 2026 | §5 Feature-T: the `LoginAttempt` migration is `20261128010000_s3-05_login_attempt` (timestamped folder, AGENTS.md §4), not `0005_sprint3_attendance`, which S3-01 replaced with its own timestamped folder. No AC changes | Team (AI-assisted) |
 | S3-05 | 29 Nov 2026 | §5 Feature-T: F is the 5th-newest failure (review of PR #120); sign-ins for one email are serialised, TEST-T-06 added | Team (AI-assisted) |
 | S3-02 | 3 Dec 2026 | S3-02: §0.2 and §2 Rules: the E-20 `AttendanceReport` gains `cancelReason` (the owner's reason, `null` unless `phase` is `CANCELLED`), because AC-Q-03 and TEST-Q-03 require the report to show the reason and the shape had no field for it (decided with the team on 3 Dec: one request, the API test can assert it); on a cancelled event `fillRate` is `null` as well as `attendanceRate` ("both rates"). No AC changes | Team (AI-assisted) |
+| S3-03 | 4 Dec 2026 | S3-03: §3 Rules: the range length counts both end days (366 is the longest, 367 is `400`) and the default range is today − 29 … today; AC-R-01: the Given's per-event attendance was 8/10, 3/5, 0/0, which cannot go with fills of 75%, 50% and 100% (an ended event's active seats are its checked-in plus its no-shows, so a 100% fill cannot have 0/0), so it reads 5/6, 3/5, 3/4: the same 11 of 15 in total, the same fills and the same expected numbers. No expected result changes | Team (AI-assisted) |
 | S3-10 | 4 Dec 2026 | S3-10: §0.2 E-08's `event` gains `type` and the `TournamentView` shape is written down; §0.4 adds `409 PAIRING_IMPOSSIBLE` and `422 ROUNDS_OUT_OF_RANGE` (the contract named a 422 for rounds out of range but no code); §7 Behaviour 5 (decided with Phattaratorn on 4 Dec): a drop is allowed at any time, an open match of the dropped entry is won 2–0 by the other player, and a drop that leaves no pairing without a rematch is refused; Behaviour 6: the largest point gap is the smallest that allows a pairing, the bye also needs a pairing, and ranking is points then registration until S3-11; E-26 refuses an event that has ended as not in progress; Data: the migration folder has a timestamp name. No AC changes | Team (AI-assisted) |

@@ -1,0 +1,54 @@
+/* Organizer summary (Sprint 3 Feature-R). Feature-local, as AGENTS.md §4 asks; tokens come from theme.css. */
+.sum__form {
+  margin-bottom: 1.5rem;
+}
+
+/* The date inputs sit in the shared .searchform grid; the button matches their height instead of the 56 px big button. */
+.sum__form .btn-big {
+  min-height: 40px;
+  letter-spacing: normal;
+  font-size: 14px;
+}
+
+.sum__table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0 0 0.75rem;
+  font: 600 1.125rem var(--font-body);
+  color: var(--text);
+}
+
+.sum__section {
+  margin: 0 0 2rem;
+}
+
+/* A row header is a label, not a column title: no uppercase band, so "Average seats filled" reads as written. */
+.sum__figures th[scope='row'] {
+  width: 55%;
+  background: var(--surface);
+  font: 600 15px var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+}
+
+.sum__figures td {
+  text-align: right;
+  font-family: var(--font-figures);
+  font-weight: 700;
+}
+
+/* Columns of the per-event table: figures align right, the title may wrap so a long one never widens the page. */
+.sum__events td:first-child {
+  white-space: normal;
+  min-width: 12rem;
+}
+.sum__events td:nth-child(n + 3),
+.sum__events th:nth-child(n + 3) {
+  text-align: right;
+}
+
+.sum__empty {
+  margin: 0;
+  color: var(--text-muted);
+}

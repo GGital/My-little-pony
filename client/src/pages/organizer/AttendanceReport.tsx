@@ -7,6 +7,7 @@ import { ErrorState } from '../../components/ErrorState'
 import { Loading } from '../../components/Loading'
 import { PageTop } from '../../components/PageTop'
 import { NotFoundPage } from '../../routes/pages/NotFoundPage'
+import { formatRate } from '../../utils/formatRate'
 import './AttendanceReport.css'
 
 /** E-20 (Sprint 3 contracts §0.2). Only this page reads it, so the type lives here (AGENTS.md §4). */
@@ -23,9 +24,6 @@ type AttendanceReportData = {
   attendanceRate: number | null
   cancelReason: string | null
 }
-
-/** "76%": the server sends unrounded rates; the page rounds half up to a whole percent, "—" for none (§0.1). */
-const formatRate = (rate: number | null) => (rate === null ? '—' : `${Math.round(rate * 100 + 1e-9)}%`)
 
 const AFTER_END = 'After the event ends'
 
