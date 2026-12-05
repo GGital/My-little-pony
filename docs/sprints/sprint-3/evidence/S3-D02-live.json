@@ -1,0 +1,17 @@
+{
+  "id": "S3-D02",
+  "action": "A visitor with no session opens /events/65 later",
+  "expected": "The S3-D01 event is still there with 1 / 8 seats (Nok, checked in)",
+  "actual": {
+    "apiStatus": 200,
+    "title": "S3-D01 live check 11-29 13:11",
+    "expectedTitle": "S3-D01 live check 11-29 13:11",
+    "status": "PUBLISHED",
+    "registeredCount": 1,
+    "capacity": 8
+  },
+  "url": "https://tcg-event-hub-932557875237.asia-southeast1.run.app/events/65",
+  "time": "2026-11-29T06:43:11.298Z",
+  "deployedCommit": "424eb6f2ce6b10caa2277b3b18506da74a342329",
+  "screenshot": "S3-D02-live.png"
+}

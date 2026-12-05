@@ -1,0 +1,34 @@
+{
+  "id": "S3-D01-f",
+  "action": "S3-01: Undo, then CHECK IN again, then reload the page",
+  "expected": "Still \"Checked in 1 / 1\" after the reload; E-08 row CHECKED_IN by Quantum Cards",
+  "actual": {
+    "e08Row": {
+      "id": 42,
+      "participant": {
+        "displayName": "Nok"
+      },
+      "status": "CHECKED_IN",
+      "createdAt": "2026-11-29T06:11:37.479Z",
+      "cancelledAt": null,
+      "checkedInAt": "2026-11-29T06:13:10.517Z",
+      "checkedInBy": {
+        "displayName": "Quantum Cards"
+      }
+    },
+    "counts": {
+      "active": 1,
+      "checkedIn": 1
+    },
+    "checkIn": {
+      "open": true,
+      "state": "OPEN",
+      "opensAt": "2026-11-29T06:13:00.000Z",
+      "closesAt": "2026-11-29T10:13:00.000Z"
+    }
+  },
+  "url": "https://tcg-event-hub-932557875237.asia-southeast1.run.app/organizer/events/65/registrations",
+  "time": "2026-11-29T06:13:11.159Z",
+  "deployedCommit": "424eb6f2ce6b10caa2277b3b18506da74a342329",
+  "screenshot": "S3-D01-f-live.png"
+}

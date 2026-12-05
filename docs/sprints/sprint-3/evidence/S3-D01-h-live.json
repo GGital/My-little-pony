@@ -1,0 +1,50 @@
+{
+  "id": "S3-D01-h",
+  "action": "Forbidden: Dragon's Den calls E-18, E-19 and E-08 on Quantum Cards' event; Nok calls E-18",
+  "expected": "Dragon's Den 404 (same body as id 999999) for E-18 and E-19, 404 for E-08 and the not-found page; Nok 403; Nok stays CHECKED_IN",
+  "actual": {
+    "e18ByDragon": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "REGISTRATION_NOT_FOUND",
+          "message": "This registration could not be found."
+        }
+      }
+    },
+    "e18Missing999999": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "REGISTRATION_NOT_FOUND",
+          "message": "This registration could not be found."
+        }
+      }
+    },
+    "sameBody": true,
+    "e19ByDragon": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "REGISTRATION_NOT_FOUND",
+          "message": "This registration could not be found."
+        }
+      }
+    },
+    "e08ByDragon": 404,
+    "e18ByNok": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "You don't have access to that."
+        }
+      }
+    },
+    "nokStatusAfter": "CHECKED_IN"
+  },
+  "url": "https://tcg-event-hub-932557875237.asia-southeast1.run.app/organizer/events/65/registrations",
+  "time": "2026-11-29T06:13:12.688Z",
+  "deployedCommit": "424eb6f2ce6b10caa2277b3b18506da74a342329",
+  "screenshot": "S3-D01-h-live.png"
+}

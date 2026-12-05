@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { Registrations } from '../../src/pages/organizer/Registrations'
 
@@ -77,7 +77,7 @@ describe('TEST-P-01 (C) CHECK IN on Door check-in (AC-P-01, FR-21, UX-21)', () =
     expect(within(mintRow).getByText('Checked in 17:02')).toBeInTheDocument()
     const undo = within(mintRow).getByRole('button', { name: 'Undo check-in for Mint' })
     expect(undo).toHaveTextContent('Undo')
-    expect(undo).toHaveFocus()
+    await waitFor(() => expect(undo).toHaveFocus()) // focus is moved by an effect after the row changes; CI can be a tick late
     expect(screen.getByText('Checked in 1 / 2')).toBeInTheDocument()
     expect(screen.getByRole('status', { name: 'Check-in updates' })).toHaveTextContent('Mint checked in.')
     // Ploy is untouched.
@@ -115,7 +115,7 @@ describe('TEST-P-03 (C) Undo (AC-P-03, FR-22)', () => {
     expect(await screen.findByText('Checked in 1 / 2')).toBeInTheDocument()
     fireEvent.click(within(rowOf('Mint')).getByRole('button', { name: 'Undo check-in for Mint' }))
     const again = await within(rowOf('Mint')).findByRole('button', { name: 'Check in Mint' })
-    expect(again).toHaveFocus()
+    await waitFor(() => expect(again).toHaveFocus())
     expect(screen.getByText('Checked in 0 / 2')).toBeInTheDocument()
     expect(screen.getByRole('status', { name: 'Check-in updates' })).toHaveTextContent("Mint's check-in was undone.")
     expect(fetchSpy).toHaveBeenLastCalledWith('/api/organizer/registrations/31/check-in', expect.objectContaining({ method: 'DELETE' }))

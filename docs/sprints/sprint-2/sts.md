@@ -65,6 +65,9 @@ The suite passes when:
 
 ## 2. Planned tests
 
+A **Pass** without a commit in the Result column passed on the S2-08 release candidate `2075544` (§6), which is the
+code of `v0.2.0`; the Issue rows of §5 give each feature's own red and green commits.
+
 Legend for **Result**: `Pending` = planned and not yet run. It changes to `Pass` or `Fail` **only from real
 output**, with the commit id in §6.
 
@@ -288,3 +291,4 @@ argument: `npm run sts:check` checks Sprint 1, and `npm run sts:check -- sprint-
 | S2-09 | 26 Nov 2026 | Review 2 of [#113](https://github.com/GGital/My-little-pony/pull/113) (D-41): TEST-U-06 … 08 added (store games first, Store profile in the account menu, toggle styling); TEST-U-02 now checks the heading and no card chips (own commit `48e3ab1`); red `0ed888b`, `48e3ab1`, green `7af6773` | Team (AI-assisted) |
 | v0.11 | 27 Nov 2026 | S2-08 (#87): covers the S2-06, S2-07 and S2-09 rows above. JRN-03, JRN-04 and TEST-SR5-05 (renumbered from TEST-SR5-02, which is Sprint 3's axe scan, team decision 27 Nov) Pass; TEST-C-08 scans edit event, store profile and past and cancelled cards; TEST-U-08 checks that feature CSS comes after theme.css. §2 results from the release candidate `2075544` (the S2-07 rows were still Pending); §5 S2-03 row from the #94 record and the S2-08 row; §6 results; §7 `sts:check -- sprint-2` | Team (AI-assisted) |
 | v0.12 | 27 Nov 2026 | S2-08 (#87), after the release: §6 release commit `v0.2.0` = `a32b3ba` (PR #115), the deploy (run 45986583748, revision `tcg-event-hub-00019-vgc`) and the post-deploy checks S2-D01 and S2-D02, both Pass | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | §2: a Pass without a commit is from the release candidate `2075544` (`v0.2.0`) | Team (AI-assisted) |
