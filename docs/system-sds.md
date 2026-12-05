@@ -436,8 +436,8 @@ path, method, guard and owner feature.
 | E-32 | `GET /api/me/registrations/:id/tournament` | participant + own | X | 3 |
 
 E-04 gains query parameters in Sprint 2 (`q`, `type`, `format`, `game`, `from`, `to`, `seatsAvailable`, `include`,
-`page`; Sprint 2 contracts §7 and §11.1). Media files are served by the bucket (`MEDIA_BASE_URL`), or by the
-server at `/media/*` with the local driver; they are not API endpoints.
+`page`; Sprint 2 contracts §7 and §11.1). Media files are answered by the server at `GET`/`HEAD /media/<key>` from the
+store of either driver (`MEDIA_BASE_URL`), with `nosniff`; they are not API endpoints.
 
 ---
 
@@ -526,7 +526,7 @@ The full flow is in diagram D2 ([`diagrams/seq-auth.png`](diagrams/seq-auth.png)
 | `TRUST_PROXY` | `1` on Cloud Run | Express `trust proxy` for correct protocol | no |
 | `MEDIA_DRIVER` | `local`; `gcs` on Cloud Run (Sprint 3) | `MediaStore` | no |
 | `MEDIA_BUCKET` | empty locally; the bucket name on Cloud Run (`<project>-tcg-event-hub-media`, created by `deploy/deploy.sh`) | `MediaStore` (gcs) | no |
-| `MEDIA_BASE_URL` | `http://localhost:3000/media`; `https://storage.googleapis.com/<bucket>`, no trailing slash | `logoUrl`, `bannerUrl` | no |
+| `MEDIA_BASE_URL` | `http://localhost:3000/media`; the service's own `/media` on Cloud Run (`https://<service>-<project number>.<region>.run.app/media`), no trailing slash | `logoUrl`, `bannerUrl` | no |
 
 Rules:
 - `config.ts` reads and validates every server variable at start-up with zod, and **refuses to start** with a
@@ -669,4 +669,4 @@ Design points:
 | #122 | 29 Nov 2026 | §4 seed contents list the Sprint 2 and 3 seed events (10 at `v0.3.0`); §9.3 is the deployment in use, not a plan; the image is `node:24-alpine` (as §3 since v0.8); OI-01 resolved; leftover "Sprint 1" and "Part F" wording removed | Team (AI-assisted) |
 | #122 | 29 Nov 2026 | Inputs line names the current SRS v0.9, features v0.7 and traceability v0.12 | Team (AI-assisted) |
 | S3-10 | 4 Dec 2026 | §6.2: `PAIRING_IMPOSSIBLE` (409) and `ROUNDS_OUT_OF_RANGE` (422) added for Feature-W | Team (AI-assisted) |
-| S3-06 | 5 Dec 2026 | §9.1 and §9.4: `MEDIA_DRIVER`, `MEDIA_BUCKET` and `MEDIA_BASE_URL` move into §9.1 now that `config.ts` and `.env.example` have them; the bucket is `<project>-tcg-event-hub-media`, created by `deploy/deploy.sh` | Team (AI-assisted) |
+| S3-06 | 5 Dec 2026 | §9.1 and §9.4: `MEDIA_DRIVER`, `MEDIA_BUCKET` and `MEDIA_BASE_URL` move into §9.1 now that `config.ts` and `.env.example` have them; the bucket is `<project>-tcg-event-hub-media`, created by `deploy/deploy.sh`, private; the app answers `/media/<key>` so the `nosniff` header holds (found by the first deployed check, TEST-V-06) | Team (AI-assisted) |
