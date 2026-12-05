@@ -1,0 +1,18 @@
+{
+  "id": "S3-12-Y2",
+  "side": "after",
+  "action": "Quantum Cards chooses Status: Ended and the Past preset",
+  "expected": "After: only \"Last Week's League Night\" remains, \"Showing 1 of N events\", chips \"Status: Ended\" and \"To: <yesterday>\", URL ?status=ENDED&to=…. Before: the controls do not exist, so every event stays listed",
+  "actual": {
+    "controls": true,
+    "count": "Showing 1 of 6 events",
+    "cards": [
+      "Last Week's League Night"
+    ],
+    "chips": "Status: Ended\n×\nTo: 2026-12-04\n×\nClear all",
+    "url": "http://localhost:5184/organizer?status=ENDED&to=2026-12-04"
+  },
+  "time": "2026-12-05T15:18:01.847Z",
+  "commit": "4adea8d",
+  "screenshot": "S3-12-Y2-after.png"
+}

@@ -215,11 +215,11 @@ accepted) is kept in the README §3 table, so a test result is never used as a f
 
 | Test ID | Level | AC / Req | Precondition / input | Action | Expected result | File | Result |
 |---|---|---|---|---|---|---|---|
-| TEST-Y-01 | I | AC-Y-01, FR-07, NFR-11 | O1: draft, upcoming, in progress, ended, cancelled; O2 event; clock at `startAt` and `endAt` | E-07 as O1 | `phase` per item; `IN_PROGRESS` at `startAt`, `ENDED` at `endAt`; order and other fields as before; no O2 id | `server/tests/sprint-3/organizer-phase.api.test.ts` | Pending |
-| TEST-Y-02 | U | AC-Y-02, D-22 | a list of 9 events covering every status, phase, game, type and a 23:30 / 00:30 pair | `filterEvents`, `sortEvents`, `presetRange`, `readFilters` | only the matching events, in the order asked; Bangkok-day boundaries; unknown URL values ignored | `client/tests/sprint-3/dashboardFilters.unit.test.ts` | Pending |
-| TEST-Y-03 | C | AC-Y-03, FR-07, NFR-09, NFR-10 | E-07 stubbed | choose, type, remove a chip, Clear all, match nothing, From after To, open with URL, Publish under Draft | count, chips, list, empty states, URL and focus as AC-Y-03 | `client/tests/sprint-3/Dashboard.filters.test.tsx` | Pending |
-| TEST-Y-04 | C, E2E | AC-Y-04, FR-24, NFR-08 | seed (EV-10 in the default range); three widths | (C) the figures are in tiles, each with its label; (E2E) the value is under its label at three widths | label and value in one tile; 2 tiles per row at 390 px; per-event table not stretched | `client/tests/sprint-3/Summary.tiles.test.tsx`, `e2e/sprint-3/s3-12-layout.spec.ts` | Pending |
-| TEST-Y-05 | E2E | AC-Y-05, NFR-08, NFR-10 | seed, Quantum Cards | axe on the dashboard with filters on and on the Summary; Tab through the filters; three widths | 0 serious or critical; no page scroll | `e2e/sprint-3/s3-12-layout.spec.ts` | Pending |
+| TEST-Y-01 | I | AC-Y-01, FR-07, NFR-11 | O1: draft, upcoming, in progress, ended, cancelled; O2 event; clock at `startAt` and `endAt` | E-07 as O1 | `phase` per item; `IN_PROGRESS` at `startAt`, `ENDED` at `endAt`; order and other fields as before; no O2 id | `server/tests/sprint-3/organizer-phase.api.test.ts` | **Pass** (`4adea8d`) |
+| TEST-Y-02 | U | AC-Y-02, D-22 | a list of 9 events covering every status, phase, game, type and a 23:30 / 00:30 pair | `filterEvents`, `sortEvents`, `presetRange`, `readFilters` | only the matching events, in the order asked; Bangkok-day boundaries; unknown URL values ignored | `client/tests/sprint-3/dashboardFilters.unit.test.ts` | **Pass** (`4adea8d`) |
+| TEST-Y-03 | C | AC-Y-03, FR-07, NFR-09, NFR-10 | E-07 stubbed | choose, type, remove a chip, Clear all, match nothing, From after To, open with URL, Publish under Draft | count, chips, list, empty states, URL and focus as AC-Y-03 | `client/tests/sprint-3/Dashboard.filters.test.tsx` | **Pass** (`4adea8d`) |
+| TEST-Y-04 | C, E2E | AC-Y-04, FR-24, NFR-08 | seed (EV-10 in the default range); three widths | (C) the figures are in tiles, each with its label; (E2E) the value is under its label at three widths | label and value in one tile; 2 tiles per row at 390 px; per-event table not stretched | `client/tests/sprint-3/Summary.tiles.test.tsx`, `e2e/sprint-3/s3-12-layout.spec.ts` | **Pass** (`4adea8d`) |
+| TEST-Y-05 | E2E | AC-Y-05, NFR-08, NFR-10 | seed, Quantum Cards | axe on the dashboard with filters on and on the Summary; Tab through the filters; three widths | 0 serious or critical; no page scroll | `e2e/sprint-3/s3-12-layout.spec.ts` | **Pass** (`4adea8d`) |
 
 **Totals:** 53 planned test rows that carry an AC number, 3 regression rows and 4 new journeys. The Sprint 1 and
 Sprint 2 suites run unchanged.
@@ -252,6 +252,8 @@ Sprint 2 suites run unchanged.
 | AC-W-05 | TEST-W-05, TEST-B-03 | AC-X-05 | TEST-X-05, TEST-B-03 | | |
 | AC-W-06 | TEST-W-06 | AC-X-06 | TEST-X-06, TEST-B-03 | | |
 | AC-W-07 | TEST-W-07 | AC-X-07 | TEST-X-07 | | |
+| AC-Y-01 | TEST-Y-01 | AC-Y-02 | TEST-Y-02 | AC-Y-03 | TEST-Y-03 |
+| AC-Y-04 | TEST-Y-04 | AC-Y-05 | TEST-Y-05 | | |
 
 S3-12 adds AC-Y-01 … 05, each with a test (§2.10).
 
@@ -295,7 +297,7 @@ are the Sprint 3 TDD evidence in the 29 Nov PDF.
 | S3-10 Feature-W pairings | TEST-W-01 … 07 (engine tests W-03, W-07 first; + TEST-B-03 rows E-26, E-27, E-29, E-31, TEST-SR2-03 routes E-26 … E-31, TEST-SR1-02 revised) | `a9eac53` (fixes in their own commits: `9e1ad4a` the pinned error catalogue; `16955ea` E-08's event carries its type, 2 TEST-I-01 checks red; `df82016` a client query that matched two cells; `a6e3322` the Sprint 1 My Events E2E follows the seed with EV-11) | 118 tests in the new and revised server files: 103 failed, 15 passed (stub coincidences: `pairRound` returns none, empty standings, the default ≤ the maximum, the `decideStart` OK cases; and the seed checks EV-11 does not change); client 22 / 22 failed | `fc8146b` | server 753 / 753; client 264 / 264; E2E 124 / 124 (the two My Events specs follow the seed; 3 evidence tests write nothing without `S3_SIDE`); client build OK, both packages typecheck clean. A throwaway axe run of the page at 390 px then found `scrollable-region-focusable` (serious) on the table scroll boxes: test `4415c8b` (2 failed), fix `b03cf4e`; client 266 / 266, and axe 0 violations with no sideways scroll at 390, 768 and 1440 px on the start screen, a running round and the print view; `npm run sts:check` and `npm run secret:scan` clean. **`FOR UPDATE` mutation check:** with the lock removed from the shared event lock (E-26, E-27, E-29), TEST-W-06 fails in round 1 of 20 (one of the two E-27 calls does not answer `201` / `409 ROUND_NOT_COMPLETE`); with the lock restored it passes 20 / 20. The property test (1,000 tournaments, seed 20261121) asserts it exercised more than 2,000 rounds, 50 tournaments with drops, 300 odd fields and 300 exhaustive gap checks (rounds of up to 10 entries). TEST-W-07 measured on the author's machine: round 9 with 256 entries, median 8.1 ms and maximum 9.1 ms over 20 runs (255 entries: 8.1 and 8.9 ms), against the 1 s limit. Contract changes in contracts §15, S3-10 |
 | S3-11 Feature-X results and standings | TEST-X-01 … 07 | | | | |
 | S3-09 Release `v1.0.0` | JRN-05 … 08, TEST-SR7-02, regression rows | | | | |
-| S3-12 Feature-Y filters and tiles | TEST-Y-01 … 05 | | | | |
+| S3-12 Feature-Y filters and tiles | TEST-Y-01 … 05 | `04f7c46` (a test fix in its own commit `e036740`: the Tab expectation could not match a date input's three Tab stops and CSS-uppercased labels; no assertion weakened) | server organizer-phase 4 / 4 failed (E-07 sent no phase); client 20 of 24 failed (4 passed: the empty-list and unknown-value cases and the two Summary cases that already held); E2E layout spec 8 of 9 failed (the Summary axe check already passed) | `5cc284e` (CSS in `4adea8d`) | server 814 / 814, client 323 / 323, E2E 150 / 151 (the one failure, TEST-C-07 in `e2e/sprint-2/theme.spec.ts`, the Thai font on EV-6, fails the same way on staging `8e7f330`; the new layout spec passes 9 / 9) |
 
 ## 6. Results (filled at release)
 
@@ -340,4 +342,4 @@ node scripts/perf.mjs events report summary
 | S3-02 | 3 Dec 2026 | TEST-Q-01 … 05 Pass on `5000cbc` (red `e44e45a`); §2.2 TEST-Q-02 gains the unit level (`eventPhase`); §5 S3-02 row with the red and green runs | Team (AI-assisted) |
 | S3-03 | 4 Dec 2026 | TEST-R-01 … 05 Pass on `5b123bc` (red `15b2d0b`); §5 S3-03 row with the red and green runs | Team (AI-assisted) |
 | S3-10 | 4 Dec 2026 | TEST-W-01 … 07 and TEST-SR1-02 (revised) Pass on `fc8146b` (red `a9eac53`); §5 S3-10 row with the red and green runs and the `FOR UPDATE` mutation check | Team (AI-assisted) |
-| S3-12 | 5 Dec 2026 | §2.10 Feature-Y: TEST-Y-01 … 05 planned (Pending); AC map rows; §5 S3-12 row | Team (AI-assisted) |
+| S3-12 | 5 Dec 2026 | §2.10 Feature-Y: TEST-Y-01 … 05 Pass on `4adea8d` (red `04f7c46`); AC map rows; §5 S3-12 row with the red and green runs | Team (AI-assisted) |

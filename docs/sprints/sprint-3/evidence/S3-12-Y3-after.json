@@ -1,0 +1,14 @@
+{
+  "id": "S3-12-Y3",
+  "side": "after",
+  "action": "Quantum Cards (no event in progress) opens /organizer?status=IN_PROGRESS at 390 px",
+  "expected": "After: \"No events match these filters\" with Clear filters, form and count still shown. Before: the parameter is ignored and every event is listed",
+  "actual": {
+    "emptyHeading": 1,
+    "clearFilters": 1,
+    "cards": []
+  },
+  "time": "2026-12-05T15:18:06.080Z",
+  "commit": "4adea8d",
+  "screenshot": "S3-12-Y3-after.png"
+}
