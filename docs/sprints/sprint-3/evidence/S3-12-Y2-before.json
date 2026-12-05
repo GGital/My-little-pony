@@ -1,0 +1,23 @@
+{
+  "id": "S3-12-Y2",
+  "side": "before",
+  "action": "Quantum Cards chooses Status: Ended and the Past preset",
+  "expected": "After: only \"Last Week's League Night\" remains, \"Showing 1 of N events\", chips \"Status: Ended\" and \"To: <yesterday>\", URL ?status=ENDED&to=…. Before: the controls do not exist, so every event stays listed",
+  "actual": {
+    "controls": false,
+    "count": null,
+    "cards": [
+      "Last Week's League Night",
+      "Friday Night Constructed",
+      "Early Deadline Sealed",
+      "Last Seat Sealed",
+      "Release Weekend Sealed · เปิดกล่องสุดสัปดาห์",
+      "Prerelease Planning Night"
+    ],
+    "chips": null,
+    "url": "http://localhost:5184/organizer"
+  },
+  "time": "2026-12-05T14:52:23.265Z",
+  "commit": "04f7c46",
+  "screenshot": "S3-12-Y2-before.png"
+}

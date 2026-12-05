@@ -7,6 +7,7 @@ import { ErrorState } from '../../components/ErrorState'
 import { FormFieldError, fieldErrorProps } from '../../components/FormFieldError'
 import { Loading } from '../../components/Loading'
 import { PageTop } from '../../components/PageTop'
+import { addDays, bangkokToday } from '../../utils/bangkokDay'
 import { formatEventTime } from '../../utils/formatEventTime'
 import { formatRate } from '../../utils/formatRate'
 import './Summary.css'
@@ -32,17 +33,7 @@ type SummaryData = {
   rows: SummaryRow[]
 }
 
-const DAY_MS = 24 * 3_600_000
 const DEFAULT_DAYS = 30
-
-/** Today's date in Bangkok as YYYY-MM-DD (D-22): the day the store is open, not the day on the browser's clock. */
-function bangkokToday(): string {
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
-  const at = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
-  return `${at('year')}-${at('month')}-${at('day')}`
-}
-/** The date `days` before a YYYY-MM-DD date, as YYYY-MM-DD (calendar arithmetic, no time zone involved). */
-const daysBefore = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) - days * DAY_MS).toISOString().slice(0, 10)
 
 /**
  * `/organizer/summary` (Sprint 3 contracts §3, Feature-R): the organizer's own events over a range of Bangkok days, as a
@@ -53,7 +44,7 @@ const daysBefore = (date: string, days: number) => new Date(Date.parse(`${date}T
 export const Summary: React.FC = () => {
   const [params, setParams] = useSearchParams()
   const today = bangkokToday()
-  const from = params.get('from') ?? daysBefore(today, DEFAULT_DAYS - 1)
+  const from = params.get('from') ?? addDays(today, 1 - DEFAULT_DAYS)
   const to = params.get('to') ?? today
 
   const [draft, setDraft] = useState({ from, to })
@@ -143,21 +134,25 @@ const SummaryTables: React.FC<{ data: SummaryData }> = ({ data }) => {
   return (
     <>
       <section className="sum__section">
-        <div className="table-scroll">
-          <table className="data-table sum__table sum__figures">
-            <caption>
-              Summary from {data.from} to {data.to}
-            </caption>
-            <tbody>
-              {figures.map(([label, value]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  <td className="tabular-nums">{value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {/* Feature-Y: still one table with row headers, drawn as tiles (label above its value) by Summary.css. The roles
+            are written out so a screen reader keeps the table whatever display the stylesheet gives its parts. */}
+        <table className="sum__table sum__tiles" role="table">
+          <caption>
+            Summary from {data.from} to {data.to}
+          </caption>
+          <tbody role="rowgroup">
+            {figures.map(([label, value]) => (
+              <tr key={label} className="sum__tile" role="row">
+                <th scope="row" role="rowheader">
+                  {label}
+                </th>
+                <td className="sum__value tabular-nums" role="cell">
+                  {value}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       <section className="sum__section">
@@ -182,7 +177,16 @@ const SummaryTables: React.FC<{ data: SummaryData }> = ({ data }) => {
                       <Link to={`/organizer/events/${row.id}/attendance`}>{row.title}</Link>
                     </td>
                     <td>{formatEventTime(row.startAt)}</td>
-                    <td className="tabular-nums">{formatRate(row.fillRate)}</td>
+                    <td className="tabular-nums">
+                      <span className="sum__fill">
+                        {formatRate(row.fillRate)}
+                        {row.fillRate !== null && (
+                          <span className="sum__bar" aria-hidden="true">
+                            <span style={{ width: `${Math.min(100, Math.round(row.fillRate * 100))}%` }} />
+                          </span>
+                        )}
+                      </span>
+                    </td>
                     <td className="tabular-nums">{formatRate(row.attendanceRate)}</td>
                   </tr>
                 ))}

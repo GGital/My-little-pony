@@ -1,0 +1,93 @@
+/* Organizer Dashboard filters (Sprint 3 Feature-Y). Feature-local, as AGENTS.md §4 asks; tokens come from theme.css. The
+   fields use the shared .searchform grid. */
+.dash__filters {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-bottom: 16px;
+}
+/* Search is one column like the rest, so the six fields fit one row on a desktop. */
+.dash__filters .searchform__field--wide {
+  grid-column: auto;
+}
+
+/* Presets on the left, Sort by on the right; on a phone they stack. */
+.dash__row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.dash__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dash__preset {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+}
+.dash__preset:hover {
+  background: var(--primary-tint);
+}
+/* Pressed is shown by fill and a heavier border, so it never rests on colour alone against the others' outline. */
+.dash__preset[aria-pressed='true'] {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #fff;
+}
+.dash__sort {
+  min-width: min(14rem, 100%);
+}
+
+/* The count and the chips, between the form and the list. */
+.dash__result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+}
+.dash__count {
+  margin: 0;
+  font: 600 15px var(--font-body);
+  color: var(--text);
+}
+.dash__count:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: 4px;
+}
+.dash__result .filterchips {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  /* Two columns on a phone (Search across both), so the form is not a tall stack of six fields. */
+  .dash__filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+  }
+  .dash__filters .searchform__field--wide,
+  .dash__row {
+    grid-column: 1 / -1;
+  }
+  .dash__filters input[type='date'] {
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+  .dash__row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dash__sort {
+    min-width: 0;
+  }
+}
