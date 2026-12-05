@@ -204,3 +204,85 @@ test.describe('TEST-R-05 (E2E) — the organizer summary passes axe, keeps its d
     })
   }
 })
+
+// TEST-SR5-02 (E2E) · AC-SR5-02, NFR-10: axe (WCAG 2.1 A and AA) on every SR-05 screen, as the role that sees it.
+// Moderate and minor findings do not fail the run; they are printed so each can be listed in STS §6 with a decision.
+test.describe('TEST-SR5-02 (E2E) — axe finds 0 serious and 0 critical violations on the main screens', () => {
+  test.beforeAll(resetSeed)
+
+  for (const screen of SCREENS) {
+    test(`${screen.name} (${screen.path})`, async ({ page }) => {
+      if (screen.as) await signIn(page, screen.as)
+      await page.goto(screen.path)
+      await screen.ready(page)
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+      const describeAll = (impacts: string[]) =>
+        results.violations
+          .filter((v) => impacts.includes(v.impact ?? ''))
+          .map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+      const rest = describeAll(['moderate', 'minor'])
+      if (rest.length) console.log(`[STS §6] ${screen.name}: ${rest.join(' | ')}`)
+      expect(describeAll(['serious', 'critical'])).toEqual([])
+    })
+  }
+})
+
+// AC-SR5-04 and contracts §9 Behaviour 2: after a confirmed Cancel registration in My Events, focus moves to the
+// "Your registration is cancelled." notice (tabindex="-1"), so the result is read out and focus is not lost when
+// the dialog closes. The keyboard does the whole journey.
+test.describe('TEST-SR5-04 (E2E part) — focus after Cancel registration', () => {
+  test.beforeAll(resetSeed)
+
+  test('the cancel notice takes focus when the dialog closes', async ({ page }) => {
+    await signIn(page, EMAIL.fern)
+    await page.goto('/events/1')
+    await page.getByRole('button', { name: 'REGISTER', exact: true }).click()
+    await expect(page.getByRole('button', { name: /REGISTERED/ })).toBeVisible()
+
+    await page.goto('/me/registrations')
+    const card = page.locator('.registration-row', { hasText: 'Friday Night Constructed' })
+    const open = card.getByRole('button', { name: 'Cancel registration' })
+    await open.focus()
+    await page.keyboard.press('Enter')
+
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cancel registration' }).focus()
+    await page.keyboard.press('Enter')
+
+    const notice = page.getByText('Your registration is cancelled.')
+    await expect(notice).toBeVisible()
+    const focused = await page.evaluate(() => {
+      const a = document.activeElement
+      return { text: a?.textContent ?? '', tabindex: a?.getAttribute('tabindex') ?? null }
+    })
+    expect(focused.text).toContain('Your registration is cancelled.')
+    expect(focused.tabindex).toBe('-1')
+  })
+})
+
+// AC-SR5-04 (found in the S3-07 keyboard walk-through): after the owner confirms Cancel event, the dialog closes and
+// the Cancel event button goes away, so focus must move to the "Cancelled by the organizer" notice, not to <body>.
+test.describe('TEST-SR5-04 (E2E part) — focus after Cancel event', () => {
+  test.beforeAll(resetSeed)
+
+  test('the cancelled notice takes focus when the dialog closes', async ({ page }) => {
+    await signIn(page, EMAIL.quantum)
+    await page.goto('/events/2')
+    await page.getByRole('button', { name: 'Cancel event' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.type('Store closed for the keyboard test.')
+    await page.getByRole('dialog').getByRole('button', { name: 'CANCEL EVENT' }).focus()
+    await page.keyboard.press('Enter')
+
+    const notice = page.getByText(/Cancelled by the organizer: Store closed for the keyboard test\./)
+    await expect(notice).toBeVisible()
+    const focused = await page.evaluate(() => {
+      const a = document.activeElement
+      return { text: a?.textContent ?? '', tabindex: a?.getAttribute('tabindex') ?? null }
+    })
+    expect(focused.text).toContain('Cancelled by the organizer')
+    expect(focused.tabindex).toBe('-1')
+  })
+})

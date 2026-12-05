@@ -3,12 +3,16 @@ import { EMAIL } from '../sprint-1/helpers'
 
 // The main screens of SR-05 (contracts §9; STS TEST-SR5-02 and TEST-SR5-03), shared by a11y.spec.ts and
 // responsive.spec.ts so both sweeps cover the same list. Seed ids: contracts §0.3 (Sprint 1 to 3).
-// The History tab (S3-04) and the organizer summary (S3-03) are not on sprint-3-staging yet: each joins this list, in
-// one line, in the Issue that adds it, which brings the sweep to the 14 screens and 42 width checks of AC-SR5-03.
+// The organizer summary (S3-03) joined this list with S3-07. The History tab (S3-04) is not on sprint-3-staging yet: it
+// joins in one line, in the Issue that adds it, which brings the sweep to the 14 screens and 42 width checks of AC-SR5-03.
 export type Screen = { name: string; path: string; as?: string; ready: (p: Page) => Promise<void> }
 
 const heading = (name: string) => async (p: Page) => {
   await expect(p.getByRole('heading', { name, exact: true }).first()).toBeVisible()
+}
+
+const tableNamed = (name: RegExp) => async (p: Page) => {
+  await expect(p.getByRole('table', { name })).toBeVisible()
 }
 
 export const SCREENS: Screen[] = [
@@ -37,5 +41,6 @@ export const SCREENS: Screen[] = [
       await expect(p.getByRole('table')).toBeVisible()
     },
   },
+  { name: 'organizer-summary', path: '/organizer/summary', as: EMAIL.quantum, ready: tableNamed(/^Summary from /) },
   { name: 'store-profile', path: '/organizer/store', as: EMAIL.quantum, ready: heading('Store profile') },
 ]
