@@ -13,6 +13,7 @@ import { jsonBody } from './http/body.js'
 import { errorHandler, sendError } from './http/errors.js'
 import { eventsRouter } from './http/events.routes.js'
 import { healthRouter } from './http/health.js'
+import { historyRouter } from './http/history.routes.js'
 import { meRouter } from './http/me.routes.js'
 import { loadSession } from './http/session.js'
 import { organizerRouter } from './http/organizer.routes.js'
@@ -51,6 +52,7 @@ export function createApp({
   api.use(organizerRouter(prisma, config))
   api.use(checkInRouter(prisma, config)) // Sprint 3 Feature-P: E-18, E-19
   api.use(attendanceRouter(prisma)) // Sprint 3 Feature-Q: E-20
+  api.use(historyRouter(prisma)) // Sprint 3 Feature-S: E-22
   api.use(summaryRouter(prisma)) // Sprint 3 Feature-R: E-21
   api.use(tournamentRouter(prisma, config)) // Sprint 3 Feature-W: E-26, E-27, E-29, E-31
   api.use(storeRouter(prisma, config))

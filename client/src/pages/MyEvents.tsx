@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
 import type { ParticipantRegistration } from '../api/types'
 import { CancelRegistrationDialog } from '../components/CancelRegistrationDialog'
@@ -20,6 +20,11 @@ export const MyEvents: React.FC = () => {
   const [cancelling, setCancelling] = useState<ParticipantRegistration | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [alert, setAlert] = useState<string | null>(null)
+  // SR-05 (AC-SR5-04): the dialog closing must not drop focus, so the success notice takes it.
+  const toastRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (toast) toastRef.current?.focus()
+  }, [toast])
 
   /** `silent` reloads the rows after a 409 without replacing the page by the loading state. */
   const load = useCallback(async (silent = false) => {
@@ -43,7 +48,7 @@ export const MyEvents: React.FC = () => {
         {(toast || alert) && (
           <div className="page-alerts">
             {toast && (
-              <Notice tone="success" onClose={() => setToast(null)}>
+              <Notice tone="success" boxRef={toastRef} onClose={() => setToast(null)}>
                 {toast}
               </Notice>
             )}

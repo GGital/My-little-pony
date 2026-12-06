@@ -94,11 +94,11 @@ submitted candidate and never says more than the evidence shows.
 | Feature-Q attendance report (AC-Q-01 … 05) | [#98](https://github.com/GGital/My-little-pony/issues/98) | Implemented (PR open) | AC-Q-01 … 05 · tested `5000cbc` | Review on the real database; merge into `sprint-3-staging`; JRN-05 with P and S (S3-09) | S3-01 | Phattaratorn, 2 – 3 Dec |
 | Feature-V logo and banner (AC-V-01 … 07) | [#99](https://github.com/GGital/My-little-pony/issues/99) | Planned | — | Bucket and IAM, `MediaStore`, endpoints (30 Nov), UI states, deploy check V-06 | S2-09 | Praewa, 8 Dec |
 | Feature-R organizer summary (AC-R-01 … 05) | [#100](https://github.com/GGital/My-little-pony/issues/100) | Implemented (PR #126) | AC-R-01 … 05 · tested `5b123bc` | Review on the real database; merge into `sprint-3-staging`; SR-06 perf run (S3-07) | S3-02 | Phattaratorn, 3 – 4 Dec |
-| Feature-S participant history (AC-S-01 … 05) | [#101](https://github.com/GGital/My-little-pony/issues/101) | Planned | — | All ACs | S3-01 | Praewa, 4 Dec |
+| Feature-S participant history (AC-S-01 … 05) | [#101](https://github.com/GGital/My-little-pony/issues/101) | Implemented (PR #128) | AC-S-01 … 05 · tested `b2c14a1` | Review on the real database; merge into `sprint-3-staging`; History joins the SR-05 sweep (S3-07) | S3-01 | Praewa, 5 Dec |
 | Feature-W Swiss pairings (AC-W-01 … 07) | [#102](https://github.com/GGital/My-little-pony/issues/102) | Implemented (PR #127) | AC-W-01 … 07 · tested `b03cf4e` | Review on the real database; merge into `sprint-3-staging`; JRN-08 with Feature-X (S3-11); Feature-X builds on this | S3-01 | Phattaratorn, 4 – 5 Dec (engine and screen), 8 Dec |
 | Feature-X results and standings (AC-X-01 … 07) | [#103](https://github.com/GGital/My-little-pony/issues/103) | Planned | — | Results, standings with the worked fixture, finish, player view, History placing | S3-10, S3-04 | Praewa, 10 Dec |
 | Feature-Y organizer filters and Summary tiles (AC-Y-01 … 05) | [#131](https://github.com/GGital/My-little-pony/issues/131) | Implemented ([#132](https://github.com/GGital/My-little-pony/pull/132)) | AC-Y-01 … 05 · tested `4adea8d` | Review on the real database; merge into `sprint-3-staging`; S3-07 (SR-05) scans the Dashboard with its filters | S3-03 | Phattaratorn, 5 Dec |
-| SR-05 accessibility (AC-SR5-02 … 04) | [#104](https://github.com/GGital/My-little-pony/issues/104) | Planned | — | Scan, fixes, keyboard record (M evidence) | all screens | Phattaratorn, 11 Dec |
+| SR-05 accessibility (AC-SR5-02 … 04) | [#104](https://github.com/GGital/My-little-pony/issues/104) | Implemented (PR #129) | AC-SR5-02 … 04 · tested `2bbecbc` | Review on the real database; add History to the sweep after S3-04 merges (13 of 14 screens, 39 width checks) | all screens | Praewa, 11 Dec |
 | SR-06 performance (AC-SR6-01, 02) | [#105](https://github.com/GGital/My-little-pony/issues/105) | Planned | — | Perf seed, load run, indexes if needed (M evidence) | S3-03 | Praewa, 10 Dec |
 | SR-07, journeys, release (AC-SR7-02, JRN-05 … 08) | [#106](https://github.com/GGital/My-little-pony/issues/106) | Planned | — | Regression, UAT re-tests of the Lab 6 cases, `v1.0.0`, demo video of at most 10 minutes | all | Both, 12–13 Dec |
 
@@ -144,4 +144,6 @@ Issue. Sprint 3 adds:
 | S3-02 | 3 Dec 2026 | §3: Feature-Q row, status and tested commit | Team (AI-assisted) |
 | S3-03 | 4 Dec 2026 | §3: Feature-R row, status and tested commit | Team (AI-assisted) |
 | S3-10 | 4 Dec 2026 | §3: Feature-W row, status and tested commit | Team (AI-assisted) |
+| S3-04 | 5 Dec 2026 | §3: Feature-S row, status and tested commit | Team (AI-assisted) |
+| S3-07 | 5 Dec 2026 | §3: SR-05 row, status and tested commit | Team (AI-assisted) |
 | S3-12 | 5 Dec 2026 | §2 and §3: S3-12 Feature-Y rows | Team (AI-assisted) |
