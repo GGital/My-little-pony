@@ -120,7 +120,7 @@ export const Registrations: React.FC = () => {
         }
         action={
           <div className="ptop__actions">
-            <Link to={`/events/${event.id}`} className="btn-soft" aria-label={`View ${event.title}`}>
+            <Link to={`/events/${event.id}`} className="btn-soft" aria-label={`View event ${event.title}`}>
               View event
             </Link>
             <Link to={`/organizer/events/${event.id}/attendance`} className="btn-soft" aria-label={`Attendance for ${event.title}`}>

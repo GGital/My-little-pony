@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { ApiError } from '../api/errors'
@@ -51,6 +51,12 @@ export const EventDetail: React.FC = () => {
   const [alert, setAlert] = useState<string | null>(null)
   const [announcement, setAnnouncement] = useState('')
   const [publishing, setPublishing] = useState(false)
+  // SR-05 (AC-SR5-04): after the owner confirms Cancel event, the notice takes focus (the button that opened the dialog is gone).
+  const [focusCancelNotice, setFocusCancelNotice] = useState(false)
+  const cancelNoticeRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (focusCancelNotice) cancelNoticeRef.current?.focus()
+  }, [focusCancelNotice])
   const [showCancel, setShowCancel] = useState(false)
   const [showCancelSeat, setShowCancelSeat] = useState(false)
 
@@ -159,6 +165,7 @@ export const EventDetail: React.FC = () => {
             setEvent(cancelled)
             setShowCancel(false)
             setAlert(null)
+            setFocusCancelNotice(true)
           }}
         />
       )}
@@ -186,7 +193,7 @@ export const EventDetail: React.FC = () => {
       )}
       {isCancelled && (
         <div className="page-alerts">
-          <Notice tone="error" role="status">
+          <Notice tone="error" role="status" boxRef={cancelNoticeRef}>
             Cancelled by the organizer: {event.cancelReason}
           </Notice>
         </div>
