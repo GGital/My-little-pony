@@ -91,3 +91,14 @@ export function computeStandings(entries: readonly StandingEntry[], matches: rea
     .sort((x, y) => y.points - x.points || x.order - y.order)
     .map(({ order: _order, ...row }, i) => ({ rank: i + 1, ...row }))
 }
+
+/** STUB (S3-11 red commit): result validation and match points come with the implementation. */
+export type ResultInput = { aWins?: unknown; bWins?: unknown; draws?: unknown }
+export type ResultCounts = { aWins: number; bWins: number; draws: number }
+export type ResultCheck = { ok: true; value: ResultCounts } | { ok: false; field: 'aWins' | 'bWins' | 'draws'; message: string }
+export function validateResult(_input: ResultInput): ResultCheck {
+  return { ok: false, field: 'draws', message: '' }
+}
+export function matchPoints(_result: ResultCounts): { a: number; b: number } {
+  return { a: 0, b: 0 }
+}

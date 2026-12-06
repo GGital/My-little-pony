@@ -419,3 +419,159 @@ describe('TEST-W-01 (C) the way in and the errors', () => {
     expect(screen.queryByRole('link', { name: /Tournament for/ })).not.toBeInTheDocument()
   })
 })
+
+// ---------------------------------------------------------------------------------------------------------------------
+// TEST-X-04 (C) and TEST-X-07 (C) · Feature-X results, standings and winner (Sprint 3 contracts §8 Behaviour 1–3, UI; FR-34,
+// FR-35, UX-22, NFR-08). E-28 and E-30 are stubbed. The result control sits under the pairings table, so the table keeps
+// its columns (and its print view) from Feature-W.
+type Ranked = Standing & { omw: number; gw: number; ogw: number }
+const ranked = (rank: number, i: number, over: Partial<Ranked> = {}): Ranked => ({ ...standing(rank, i), omw: 33.3333, gw: 33.3333, ogw: 33.3333, ...over })
+const withResults = (over: Record<string, unknown> = {}) =>
+  running({ winner: null, standings: [ranked(1, 5, { points: 3, wins: 1 }), ranked(2, 1), ranked(3, 2), ranked(4, 3), ranked(5, 4)], ...over })
+const after = (matchId: number, aWins: number, bWins: number, draws: number, over: Record<string, unknown> = {}) =>
+  withResults({ matches: round1.map((m) => (m.id === matchId ? { ...m, result: { aWins, bWins, draws } } : m)), ...over })
+const group = (name: string) => screen.findByRole('group', { name })
+
+describe('TEST-X-07 (C) the result control (AC-X-07, FR-34)', () => {
+  it('gives every table with two players a group with three steppers and the five quick buttons; the bye has none', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json(200, withResults()))
+    renderPage()
+    const g = await group('Result for table 1: Mint v Ploy')
+    for (const label of ['Games won by Mint', 'Games won by Ploy', 'Drawn games']) {
+      const stepper = within(g).getByLabelText(label) as HTMLInputElement
+      expect([stepper.type, stepper.min, stepper.max]).toEqual(['number', '0', '3'])
+    }
+    expect(within(g).getAllByRole('button').map((b) => b.textContent)).toEqual(['2–0', '2–1', '1–2', '0–2', '1–1', 'Save result'])
+    expect(await group('Result for table 2: Boss v Nok')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: /Fern/ })).toBeNull()
+  })
+
+  it('a quick button saves at once: E-28 with the games, busy while it runs, then the new view and the live region', async () => {
+    let answer: (r: Response) => void = () => {}
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(json(200, withResults()))
+      .mockImplementationOnce(() => new Promise<Response>((resolve) => (answer = resolve)))
+    renderPage()
+    const g = await group('Result for table 1: Mint v Ploy')
+    const button = within(g).getByRole('button', { name: '2–1' })
+
+    fireEvent.click(button)
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-busy', 'true')
+    expect(fetchSpy).toHaveBeenCalledTimes(2) // E-31 and one E-28
+    expect(fetchSpy).toHaveBeenLastCalledWith('/api/organizer/matches/1/result', expect.objectContaining({ method: 'PUT' }))
+    expect(body(fetchSpy, 1)).toEqual({ aWins: 2, bWins: 1, draws: 0 })
+
+    await act(async () => answer(json(200, after(1, 2, 1, 0))))
+    expect(button).not.toHaveAttribute('aria-busy', 'true')
+    expect(liveRegion()).toHaveTextContent('Table 1 result saved: Mint 2–1 Ploy')
+    const table = screen.getByRole('table', { name: 'Round 1 pairings' })
+    expect(within(table).getAllByRole('row')[1]!.lastElementChild).toHaveTextContent('2–1')
+  })
+
+  it('the steppers are filled with the saved result, and "Save result" sends what they show, drawn games included', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(json(200, after(1, 1, 1, 1)))
+      .mockResolvedValueOnce(json(200, after(1, 1, 1, 1)))
+    renderPage()
+    const g = await group('Result for table 1: Mint v Ploy')
+    expect(['Games won by Mint', 'Games won by Ploy', 'Drawn games'].map((l) => (within(g).getByLabelText(l) as HTMLInputElement).value)).toEqual(['1', '1', '1'])
+    fireEvent.change(within(g).getByLabelText('Games won by Mint'), { target: { value: '2' } })
+    fireEvent.change(within(g).getByLabelText('Drawn games'), { target: { value: '0' } })
+    await act(async () => fireEvent.click(within(g).getByRole('button', { name: 'Save result' })))
+    expect(body(fetchSpy, 1)).toEqual({ aWins: 2, bWins: 1, draws: 0 })
+  })
+
+  it('a 400 shows its message under the group and keeps the saved result; a 409 ROUND_LOCKED shows in an alert', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(json(200, withResults()))
+      .mockResolvedValueOnce(json(400, { error: { code: 'VALIDATION_FAILED', message: 'Some details need fixing.', details: [{ field: 'draws', message: 'Enter between 1 and 5 games.' }] } }))
+      .mockResolvedValueOnce(json(409, { error: { code: 'ROUND_LOCKED', message: 'Round 1 is closed: the next round has been paired.' } }))
+    renderPage()
+    const g = await group('Result for table 1: Mint v Ploy')
+    await act(async () => fireEvent.click(within(g).getByRole('button', { name: 'Save result' })))
+    expect(within(g).getByText('Enter between 1 and 5 games.')).toBeInTheDocument()
+    await act(async () => fireEvent.click(within(g).getByRole('button', { name: '2–0' })))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Round 1 is closed: the next round has been paired.')
+  })
+
+  it('PAIR ROUND 2 turns on once every table has a result', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json(200, withResults({ roundComplete: true })))
+    renderPage()
+    expect(await screen.findByRole('button', { name: 'PAIR ROUND 2' })).toBeEnabled()
+  })
+})
+
+describe('TEST-X-07 (C) the standings table (AC-X-03, BR-24, UX-22)', () => {
+  it('has a caption and the columns rank, player, points, record, OMW%, GW%, OGW% and Drop, with the percentages to one decimal', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json(200, withResults({ standings: [ranked(1, 5, { points: 7, wins: 2, draws: 1, omw: 55.5556, gw: 76.1905, ogw: 52.381 })] })))
+    renderPage()
+    const table = await screen.findByRole('table', { name: 'Standings' })
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Rank', 'Player', 'Points', 'Record', 'OMW%', 'GW%', 'OGW%', 'Drop'])
+    const row = within(table).getAllByRole('row')[1]!
+    expect([...row.children].slice(0, 7).map((c) => c.textContent)).toEqual(['1', 'Fern', '7', '2–0–1', '55.6%', '76.2%', '52.4%'])
+    expect(row.querySelectorAll('.tabular-nums').length).toBeGreaterThanOrEqual(6)
+  })
+})
+
+describe('TEST-X-04 (C) finishing the tournament (AC-X-04, FR-35)', () => {
+  const lastRound = (over: Record<string, unknown> = {}) => withResults({ rounds: 1, roundComplete: true, ...over })
+  const finished = (over: Record<string, unknown> = {}) =>
+    lastRound({ status: 'FINISHED', winner: { entryId: 105, displayName: 'Fern' }, standings: [ranked(1, 5, { points: 3, wins: 1 }), ranked(2, 1), ranked(3, 2), ranked(4, 3), ranked(5, 4)], ...over })
+
+  it('the final round offers FINISH TOURNAMENT only when every result is in', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json(200, lastRound({ roundComplete: false })))
+    renderPage()
+    expect(await screen.findByRole('button', { name: 'FINISH TOURNAMENT' })).toBeDisabled()
+    expect(screen.getByText('Enter every result to finish the tournament.')).toBeInTheDocument()
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('a round that is not the last has no FINISH button', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json(200, withResults({ roundComplete: true })))
+    renderPage()
+    await screen.findByRole('button', { name: 'PAIR ROUND 2' })
+    expect(screen.queryByRole('button', { name: 'FINISH TOURNAMENT' })).toBeNull()
+  })
+
+  it('FINISH TOURNAMENT is busy, sends E-30 once, then shows "Winner: Fern", the final standings, and says so in the live region', async () => {
+    let answer: (r: Response) => void = () => {}
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(json(200, lastRound()))
+      .mockImplementationOnce(() => new Promise<Response>((resolve) => (answer = resolve)))
+    renderPage()
+    const button = await screen.findByRole('button', { name: 'FINISH TOURNAMENT' })
+    fireEvent.click(button)
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-busy', 'true')
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    expect(fetchSpy).toHaveBeenLastCalledWith('/api/organizer/events/10/tournament/finish', expect.objectContaining({ method: 'POST' }))
+
+    await act(async () => answer(json(200, finished())))
+    expect(screen.getByText('Winner: Fern')).toBeInTheDocument()
+    expect(liveRegion()).toHaveTextContent('Tournament finished. Winner: Fern')
+    expect(screen.getByRole('table', { name: 'Standings' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'FINISH TOURNAMENT' })).toBeNull()
+  })
+
+  it('a finished tournament has no result controls, no PAIR, no Drop; the winner and the standings stay', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json(200, finished()))
+    renderPage()
+    expect(await screen.findByText('Winner: Fern')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: /Result for table/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /PAIR ROUND|Drop|FINISH/ })).toBeNull()
+  })
+
+  it('a 409 ROUND_NOT_COMPLETE on finish shows its message in an alert and keeps the round', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(json(200, lastRound()))
+      .mockResolvedValueOnce(json(409, { error: { code: 'ROUND_NOT_COMPLETE', message: 'Enter every result of the current round first.' } }))
+    renderPage()
+    await act(async () => fireEvent.click(await screen.findByRole('button', { name: 'FINISH TOURNAMENT' })))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter every result of the current round first.')
+    expect(screen.queryByText(/Winner:/)).toBeNull()
+  })
+})

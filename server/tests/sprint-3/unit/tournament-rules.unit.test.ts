@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeStandings, decideStart, defaultRounds, maxRounds, type MatchFact, type StartFacts } from '../../../src/domain/tournament/rules.js'
+import { computeStandings, decideStart, defaultRounds, matchPoints, maxRounds, validateResult, type MatchFact, type StartFacts } from '../../../src/domain/tournament/rules.js'
 
 // TEST-W-02 (U) · AC-W-02, BR-21 · Feature-W rules (Sprint 3 contracts §7 Behaviour 2, "Rules, validation, boundaries").
 // E-26 checks in a fixed order, so each case below sets only the fact it is about and leaves the rest allowed.
@@ -164,5 +164,39 @@ describe('TEST-W-04 (U) computeStandings: points, record and order (FR-33, FR-37
 
   it('an entry with no match yet has 0 points and sorts by registration', () => {
     expect(computeStandings([E2, E1], []).map((r) => [r.rank, r.id, r.points])).toEqual([[1, 1, 0], [2, 2, 0]])
+  })
+})
+
+// TEST-X-01 (U) · AC-X-01, FR-34, BR-23 · Feature-X result rules (Sprint 3 contracts §8, "Rules, validation, boundaries").
+describe('TEST-X-01 (U) validateResult', () => {
+  const good = (aWins: number, bWins: number, draws: number) => ({ ok: true, value: { aWins, bWins, draws } })
+  it('accepts the AC bodies 2–1–0, 0–2–0 and 1–1–1, and the edges 3–0–0 and 3–2–0', () => {
+    for (const [a, b, d] of [[2, 1, 0], [0, 2, 0], [1, 1, 1], [3, 0, 0], [3, 2, 0], [0, 0, 1], [1, 1, 3]] as const) {
+      expect(validateResult({ aWins: a, bWins: b, draws: d })).toEqual(good(a, b, d))
+    }
+  })
+  it('rejects a total of 6 games, and a total of 0, on draws', () => {
+    expect(validateResult({ aWins: 3, bWins: 3, draws: 0 })).toEqual({ ok: false, field: 'draws', message: 'Enter between 1 and 5 games.' })
+    expect(validateResult({ aWins: 0, bWins: 0, draws: 0 })).toEqual({ ok: false, field: 'draws', message: 'Enter between 1 and 5 games.' })
+    expect(validateResult({ aWins: 3, bWins: 3, draws: 3 })).toMatchObject({ ok: false, field: 'draws' })
+  })
+  it('rejects a negative, a fractional, a missing, a text and an over-3 value on that field', () => {
+    expect(validateResult({ aWins: 2, bWins: -1, draws: 0 })).toMatchObject({ ok: false, field: 'bWins' })
+    expect(validateResult({ aWins: 1.5, bWins: 0, draws: 0 })).toMatchObject({ ok: false, field: 'aWins' })
+    expect(validateResult({ aWins: 2, bWins: 0 })).toMatchObject({ ok: false, field: 'draws' })
+    expect(validateResult({ bWins: 0, draws: 0 })).toMatchObject({ ok: false, field: 'aWins' })
+    expect(validateResult({ aWins: '2', bWins: 0, draws: 0 })).toMatchObject({ ok: false, field: 'aWins' })
+    expect(validateResult({ aWins: 4, bWins: 0, draws: 0 })).toMatchObject({ ok: false, field: 'aWins' })
+    expect(validateResult({ aWins: 0, bWins: 0, draws: 4 })).toMatchObject({ ok: false, field: 'draws' })
+    expect(validateResult({ aWins: null, bWins: 0, draws: 1 })).toMatchObject({ ok: false, field: 'aWins' })
+  })
+})
+
+describe('TEST-X-01 (U) matchPoints', () => {
+  it('is 3/0 for 2–1–0, 0/3 for 0–2–0 and 1/1 for 1–1–1 (equal games are a draw)', () => {
+    expect(matchPoints({ aWins: 2, bWins: 1, draws: 0 })).toEqual({ a: 3, b: 0 })
+    expect(matchPoints({ aWins: 0, bWins: 2, draws: 0 })).toEqual({ a: 0, b: 3 })
+    expect(matchPoints({ aWins: 1, bWins: 1, draws: 1 })).toEqual({ a: 1, b: 1 })
+    expect(matchPoints({ aWins: 0, bWins: 0, draws: 2 })).toEqual({ a: 1, b: 1 })
   })
 })
