@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:migrate:test": "node --env-file-if-exists=.env scripts/test-db.mjs",
-    "e2e:api": "node --env-file-if-exists=.env scripts/e2e-api.mjs"
+    "e2e:api": "node --env-file-if-exists=.env scripts/e2e-api.mjs",
+    "seed:perf": "tsx --env-file-if-exists=.env prisma/seed-perf.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
