@@ -135,8 +135,8 @@ const fingerprint = async (eventId: number) =>
 /** Points per entry read from the stored results alone (win 3, draw 1, a bye is a win). */
 async function pointsOf(eventId: number) {
   const matches = await prisma.match.findMany({ where: { round: { eventId } } })
-  const points = new Map<number, number>()
-  const add = (id: number, p: number) => points.set(id, (points.get(id) ?? 0) + p)
+  const points = new Map<number, number>((await prisma.tournamentEntry.findMany({ where: { eventId }, select: { id: true } })).map((e) => [e.id, 0]))
+  const add = (id: number, p: number) => points.set(id, points.get(id)! + p)
   for (const m of matches) {
     if (m.aWins === null || m.bWins === null) continue
     if (m.entryBId === null || m.aWins > m.bWins) add(m.entryAId, 3)

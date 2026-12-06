@@ -33,6 +33,7 @@ const CATALOGUE: [string, number][] = [
   ['TOURNAMENT_NOT_RUNNING', 409], // Sprint 3 contracts §0.4 (S3-10)
   ['NOT_ENOUGH_PLAYERS', 409], // Sprint 3 contracts §0.4 (S3-10)
   ['ROUND_NOT_COMPLETE', 409], // Sprint 3 contracts §0.4 (S3-10)
+  ['ROUND_LOCKED', 409], // Sprint 3 contracts §0.4 (S3-11)
   ['NO_ROUNDS_LEFT', 409], // Sprint 3 contracts §0.4 (S3-10)
   ['ALREADY_DROPPED', 409], // Sprint 3 contracts §0.4 (S3-10)
   ['PAIRING_IMPOSSIBLE', 409], // Sprint 3 contracts §0.4 (S3-10, new with the drop rule)

@@ -272,7 +272,7 @@ describe('TEST-W-01 (I) · AC-W-01, FR-32, BR-21, D-31, D-35: starting a tournam
     const { event } = await makeTournament({ checkedIn: 5 })
     const res = await start(event.id)
     expect(Object.keys(res.body).sort()).toEqual(
-      ['candidates', 'currentRound', 'defaultRounds', 'event', 'matches', 'maxRounds', 'roundComplete', 'rounds', 'standings', 'status'],
+      ['candidates', 'currentRound', 'defaultRounds', 'event', 'matches', 'maxRounds', 'roundComplete', 'rounds', 'standings', 'status', 'winner'],
     )
     expect(res.body).toMatchObject({ status: 'RUNNING', rounds: 3, currentRound: 1, roundComplete: false, candidates: [] })
     expect(res.body.event).toMatchObject({ id: event.id, type: 'TOURNAMENT' })
