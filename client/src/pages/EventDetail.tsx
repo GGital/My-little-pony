@@ -9,12 +9,15 @@ import { CancelEventDialog } from '../components/CancelEventDialog'
 import { ErrorState } from '../components/ErrorState'
 import { Loading } from '../components/Loading'
 import { SeatCard } from '../components/SeatCard'
+import { EventBanner } from '../components/EventBanner'
 import { GameChip } from '../components/GameChip'
+import { StoreLogo } from '../components/StoreLogo'
 import { StoreHost } from '../components/StoreHost'
 import { NotFoundPage } from '../routes/pages/NotFoundPage'
 import { Icon, type IconName } from '../components/Icon'
 import { Notice } from '../components/Notice'
 import { formatDate, formatTimeRange, label } from '../utils/eventDisplay'
+import './EventDetail.css'
 
 /** UX-10: "Thu 5 Nov · 15:00" in Bangkok time (Feature-M). */
 const closesAt = (iso: string) => {
@@ -147,6 +150,7 @@ export const EventDetail: React.FC = () => {
   // Only the owner ever receives a draft (E-05 answers 404 to everyone else).
   const isOwnDraft = event.status === 'DRAFT' && event.viewer.action === 'MANAGE'
   const isCancelled = event.status === 'CANCELLED'
+  const storeName = event.store?.displayName ?? event.organizer.displayName
   // Only a published event that has not started can be cancelled (E-15); the server checks again.
   const canCancel = event.viewer.action === 'MANAGE' && event.status === 'PUBLISHED' && !event.hasStarted
 
@@ -215,62 +219,82 @@ export const EventDetail: React.FC = () => {
         </div>
       )}
 
-      {/* Header row: title, host, date, time, players, one wide action (design-direction §5.2). */}
-      <div className="dhead">
-        <div className="dhead__title">
-          <h1>{event.title}</h1>
-          <p className="host">
-            at <strong>{event.venueName}</strong> · {event.city}
-          </p>
-        </div>
-        <div>
-          <div className="lbl">Date</div>
-          <div className="dhead__fact">{formatDate(event.startAt)}</div>
-        </div>
-        <div>
-          <div className="lbl">Time</div>
-          <div className="dhead__fact tabular-nums">{formatTimeRange(event.startAt, event.endAt)}</div>
-        </div>
-        <div>
-          <div className="lbl">{isCancelled ? 'Status' : 'Players'}</div>
-          <div className="dhead__fact tabular-nums">
-            {isCancelled ? 'Cancelled' : `${event.registeredCount} / ${event.capacity}`}
+      {/* The event page of the Store Branding prototype (design-direction §5.2, §5.4): the banner, the logo over its corner, the
+          title below them, and one action card (seats, the button and its note) dealt over the banner's edge. */}
+      <article className="evd">
+        <EventBanner url={event.bannerUrl ?? null} />
+        <div className="evd__head">
+          <div className="evd__title">
+            <StoreLogo name={storeName} url={event.store?.logoUrl ?? null} size="lg" overlap />
+            <h1>{event.title}</h1>
+            <p className="host">
+              at <strong>{event.venueName}</strong> · {event.city}
+            </p>
+            <div className="evd__chips">
+              <span className="pill">{label(event.type)}</span>
+              {event.game && <GameChip game={event.game} />}
+              <span className="pill pill--muted">{label(event.format)}</span>
+            </div>
+            <dl className="evd__facts">
+              <div>
+                <dt className="lbl">Date</dt>
+                <dd>{formatDate(event.startAt)}</dd>
+              </div>
+              <div>
+                <dt className="lbl">Time</dt>
+                <dd className="tabular-nums">{formatTimeRange(event.startAt, event.endAt)}</dd>
+              </div>
+              {isCancelled ? (
+                <div>
+                  <dt className="lbl">Status</dt>
+                  <dd>Cancelled</dd>
+                </div>
+              ) : (
+                event.registrationDeadline && (
+                  <div>
+                    <dt className="lbl">Registration closes</dt>
+                    <dd className="tabular-nums">{closesAt(event.registrationDeadline)}</dd>
+                  </div>
+                )
+              )}
+            </dl>
           </div>
-        </div>
-        <div className="dhead__action">
-          {isOwnDraft ? (
-            <button type="button" className="btn-big" onClick={onPublish} disabled={publishing} aria-busy={publishing}>
-              {publishing ? 'Publishing…' : 'PUBLISH EVENT'}
-            </button>
-          ) : isCancelled ? (
-            <button type="button" className="btn-big" disabled>
-              REGISTRATION CLOSED
-            </button>
-          ) : (
-          <ActionButton
-            action={event.viewer.action}
-            eventId={event.id}
-            registrationId={event.viewer.registrationId}
-            capacity={event.capacity}
-            registeredCount={event.registeredCount}
-            onRegister={onRegister}
-            busy={registering}
-          />
-          )}
-          {!isCancelled && event.viewer.action === 'REGISTERED' && event.viewer.canCancel && (
-            <button type="button" className="btn-soft btn-soft--danger" onClick={() => setShowCancelSeat(true)}>
-              Cancel registration
-            </button>
-          )}
-        </div>
-      </div>
 
-      <div className="cols">
-        <div className="cols__main">
+          {/* One card: the seats and the button that takes one. The "You're in." flip happens here, in the first screen. */}
+          <aside className="evd__action" role="complementary" aria-label="Registration">
+            <SeatCard event={event} secured={secured} />
+            <div className="evd__cta">
+              {isOwnDraft ? (
+                <button type="button" className="btn-big" onClick={onPublish} disabled={publishing} aria-busy={publishing}>
+                  {publishing ? 'Publishing…' : 'PUBLISH EVENT'}
+                </button>
+              ) : isCancelled ? (
+                <button type="button" className="btn-big" disabled>
+                  REGISTRATION CLOSED
+                </button>
+              ) : (
+                <ActionButton
+                  action={event.viewer.action}
+                  eventId={event.id}
+                  registrationId={event.viewer.registrationId}
+                  capacity={event.capacity}
+                  registeredCount={event.registeredCount}
+                  onRegister={onRegister}
+                  busy={registering}
+                />
+              )}
+              {!isCancelled && event.viewer.action === 'REGISTERED' && event.viewer.canCancel && (
+                <button type="button" className="btn-soft btn-soft--danger" onClick={() => setShowCancelSeat(true)}>
+                  Cancel registration
+                </button>
+              )}
+            </div>
+          </aside>
+        </div>
+
+        <div className="evd__body">
           <section className="box details-box">
             <h2>Event details</h2>
-            <span className="pill">{label(event.type)}</span>
-            {event.game && <GameChip game={event.game} />}
             {info(
               'cal',
               <>
@@ -297,31 +321,26 @@ export const EventDetail: React.FC = () => {
             {event.description && <p className="description">{event.description}</p>}
           </section>
 
-          <StoreHost event={event} />
+          <div className="evd__side">
+            <StoreHost event={event} />
+            {event.viewer.action === 'MANAGE' && !isOwnDraft && (
+              <section className="box manage-box">
+                <h2>Your event</h2>
+                <p className="sub mb-3">You can see who registered. Players only see the seat count.</p>
+                <Link to={`/organizer/events/${event.id}/registrations`} className="btn-soft">
+                  View registrations
+                  <Icon name="arrow" size="sm" />
+                </Link>
+                {canCancel && (
+                  <button type="button" className="btn-soft btn-soft--danger mt-3" onClick={() => setShowCancel(true)}>
+                    Cancel event
+                  </button>
+                )}
+              </section>
+            )}
+          </div>
         </div>
-
-        <div className="cols__side">
-          <SeatCard event={event} secured={secured} />
-          {event.registrationDeadline && (
-            <p className="sub small deadline-note">Registration closes {closesAt(event.registrationDeadline)}</p>
-          )}
-          {event.viewer.action === 'MANAGE' && !isOwnDraft && (
-            <section className="box manage-box">
-              <h2>Your event</h2>
-              <p className="sub mb-3">You can see who registered. Players only see the seat count.</p>
-              <Link to={`/organizer/events/${event.id}/registrations`} className="btn-soft">
-                View registrations
-                <Icon name="arrow" size="sm" />
-              </Link>
-              {canCancel && (
-                <button type="button" className="btn-soft btn-soft--danger mt-3" onClick={() => setShowCancel(true)}>
-                  Cancel event
-                </button>
-              )}
-            </section>
-          )}
-        </div>
-      </div>
+      </article>
     </>
   )
 }

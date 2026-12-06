@@ -27,7 +27,7 @@ const VALID = {
 describe('TEST-SR4-01 (U) — configuration is complete and checked at start-up (NFR-13)', () => {
   it('.env.example, the SDS §9.1 table and config.ts name the same variables', () => {
     const expected = [...CONFIG_KEYS, ...TOOL_KEYS].sort()
-    expect(expected.length).toBe(9) // GIT_SHA added in Lab 5 (#36)
+    expect(expected.length).toBe(12) // GIT_SHA added in Lab 5 (#36); MEDIA_DRIVER, MEDIA_BUCKET and MEDIA_BASE_URL in S3-06 (SDS §9.4 → §9.1)
     expect(envExampleKeys()).toEqual(expected)
     expect(sdsKeys()).toEqual(expected)
   })
@@ -41,12 +41,30 @@ describe('TEST-SR4-01 (U) — configuration is complete and checked at start-up 
       LOG_LEVEL: 'info',
       TRUST_PROXY: 0,
       GIT_SHA: 'local',
+      MEDIA_DRIVER: 'local',
+      MEDIA_BASE_URL: 'http://localhost:3000/media',
     })
     expect(loadConfig({ ...VALID, PORT: '8080', NODE_ENV: 'production', TRUST_PROXY: '1' })).toMatchObject({
       PORT: 8080,
       NODE_ENV: 'production',
       TRUST_PROXY: 1,
     })
+  })
+
+  it('S3-06: the media variables default to the local driver, and the bucket is empty locally', () => {
+    const config = loadConfig({ ...VALID })
+    expect([config.MEDIA_DRIVER, config.MEDIA_BUCKET, config.MEDIA_BASE_URL]).toEqual(['local', undefined, 'http://localhost:3000/media'])
+    expect(loadConfig({ ...VALID, MEDIA_BUCKET: '' }).MEDIA_BUCKET).toBeUndefined()
+  })
+
+  it('S3-06: the gcs driver needs a bucket, and the base URL may not end with a slash', () => {
+    expect(() => loadConfig({ ...VALID, MEDIA_DRIVER: 'gcs' })).toThrow(/MEDIA_BUCKET is required when MEDIA_DRIVER is gcs/)
+    expect(
+      loadConfig({ ...VALID, MEDIA_DRIVER: 'gcs', MEDIA_BUCKET: 'my-bucket', MEDIA_BASE_URL: 'https://storage.googleapis.com/my-bucket' }),
+    ).toMatchObject({ MEDIA_DRIVER: 'gcs', MEDIA_BUCKET: 'my-bucket', MEDIA_BASE_URL: 'https://storage.googleapis.com/my-bucket' })
+    expect(() => loadConfig({ ...VALID, MEDIA_DRIVER: 'ftp' })).toThrow(/MEDIA_DRIVER/)
+    expect(() => loadConfig({ ...VALID, MEDIA_BASE_URL: 'not a url' })).toThrow(/MEDIA_BASE_URL/)
+    expect(() => loadConfig({ ...VALID, MEDIA_BASE_URL: 'http://localhost:3000/media/' })).toThrow(/MEDIA_BASE_URL/)
   })
 
   it.each(['DATABASE_URL', 'APP_ORIGIN'] as const)('throws naming %s when it is missing or empty', (key) => {

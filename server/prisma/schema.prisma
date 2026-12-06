@@ -82,6 +82,8 @@ model User {
   contactEmail    String?           @db.VarChar(254)
   contactWebsite  String?           @db.VarChar(200)
   contactLine     String?           @db.VarChar(40)
+  // Sprint 3 (Feature-V): the storage key of the store logo, `logos/<uuid>.webp`; null = no logo. Never a URL.
+  logoKey         String?           @db.VarChar(80)
   sessions        Session[]
   events          Event[]           @relation("OrganizerEvents")
   cancelledEvents Event[]           @relation("CancelledEvents")
@@ -131,6 +133,8 @@ model Event {
   tournamentStatus     TournamentStatus?
   tournamentRounds     Int?
   tournamentFinishedAt DateTime?         @db.Timestamptz(3)
+  // Sprint 3 (Feature-V): the storage key of the event banner, `banners/<uuid>.webp`; null = none. Never a URL.
+  bannerKey            String?           @db.VarChar(80)
   seedKey              String?           @unique @db.VarChar(40) // set only by the seed, so re-runs find their rows
   createdAt            DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt            DateTime          @updatedAt @db.Timestamptz(3)

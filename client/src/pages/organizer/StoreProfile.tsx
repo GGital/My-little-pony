@@ -10,9 +10,10 @@ import { Notice } from '../../components/Notice'
 import { PageTop } from '../../components/PageTop'
 import { SubmitButton } from '../../components/SubmitButton'
 import { GAME_LABELS, GAME_VALUES } from '../../utils/games'
+import { StoreLogoCard } from './StoreLogoCard'
 import './StoreProfile.css'
 
-type Store = { displayName: string; games: Game[]; contact: StoreContact }
+type Store = { displayName: string; games: Game[]; contact: StoreContact; logoUrl?: string | null }
 type ContactForm = { contactPhone: string; contactEmail: string; contactWebsite: string; contactLine: string }
 
 const FIELDS: { id: keyof ContactForm; label: string; hint: string; type?: string; placeholder: string }[] = [
@@ -29,6 +30,7 @@ const FIELDS: { id: keyof ContactForm; label: string; hint: string; type?: strin
 export const StoreProfile: React.FC = () => {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [name, setName] = useState('')
+  const [logoUrl, setLogoUrl] = useState<string | null>(null)
   const [games, setGames] = useState<Game[]>([])
   const [contact, setContact] = useState<ContactForm>({ contactPhone: '', contactEmail: '', contactWebsite: '', contactLine: '' })
   const [details, setDetails] = useState<ApiErrorDetail[]>([])
@@ -38,6 +40,7 @@ export const StoreProfile: React.FC = () => {
 
   const fill = (s: Store) => {
     setName(s.displayName)
+    setLogoUrl(s.logoUrl ?? null)
     setGames(s.games)
     setContact({
       contactPhone: s.contact?.phone ?? '',
@@ -105,6 +108,9 @@ export const StoreProfile: React.FC = () => {
     <>
       <PageTop title="Store profile" subtitle={`${name}: the games you play and how players reach you. Both show on every event you host.`} />
       <div className="pbody">
+        <div className="store-profile" style={{ maxWidth: 760, marginBottom: 16 }}>
+          <StoreLogoCard name={name} url={logoUrl} onChange={setLogoUrl} />
+        </div>
         <form onSubmit={save} noValidate className="form-section store-profile" style={{ maxWidth: 760 }}>
           {problem && <Notice tone="error">{problem}</Notice>}
           {saved && <div role="status" className="store-profile__saved">Profile saved.</div>}

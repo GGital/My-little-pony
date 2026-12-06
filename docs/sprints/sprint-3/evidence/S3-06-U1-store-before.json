@@ -1,0 +1,12 @@
+{
+  "id": "S3-06-U1-store",
+  "side": "before",
+  "action": "Quantum Cards opens /organizer/store: no logo, uploads a PNG, asks to remove it, offers a GIF",
+  "expected": "After: initials \"QC\", \"Logo saved.\", \"Remove your logo? Your N upcoming events will show QC instead.\", and the GIF alert naming flyer.gif with focus on the input",
+  "actual": {
+    "logoControl": false
+  },
+  "time": "2026-12-04T17:48:21.795Z",
+  "commit": "54bd510",
+  "screenshot": "S3-06-U1-store-initials-before.png"
+}

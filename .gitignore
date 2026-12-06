@@ -7,3 +7,6 @@ playwright-report/
 test-results/
 .claude
 __pycache__/
+
+# Uploaded images of the local MediaStore driver (Sprint 3 Feature-V)
+server/.media/

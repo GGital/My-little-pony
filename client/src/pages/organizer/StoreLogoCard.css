@@ -1,0 +1,64 @@
+/* The "Store logo" card of /organizer/store (Sprint 3 Feature-V). Feature-local; tokens come from theme.css. */
+.store-logo-card__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  margin-top: 10px;
+}
+.store-logo-card__body {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.store-logo-card__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.store-logo-card__upload {
+  position: relative;
+  cursor: pointer;
+}
+.store-logo-card__upload:focus-within {
+  box-shadow: var(--focus);
+}
+.store-logo-card__confirm {
+  padding: 14px;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--radius-control);
+  background: var(--danger-tint);
+}
+.store-logo-card__confirm p {
+  margin: 0 0 10px;
+  color: var(--danger-ink);
+  font-weight: 600;
+  font-size: 14px;
+}
+.store-logo-card__note {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.store-logo-card__saved {
+  margin: 8px 0 0;
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 14px;
+}
+.store-logo-card__alert {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--radius-control);
+  background: var(--danger-tint);
+  color: var(--danger-ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.store-logo-card__alert .i {
+  flex: none;
+  margin-top: 2px;
+}
