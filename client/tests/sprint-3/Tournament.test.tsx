@@ -13,7 +13,7 @@ const json = (status: number, body: unknown) =>
 
 type Player = { entryId: number; displayName: string }
 type Match = { id: number; table: number; a: Player; b: Player | null; result: { aWins: number; bWins: number; draws: number } | null }
-type Standing = { rank: number; entryId: number; displayName: string; points: number; wins: number; losses: number; draws: number; dropped: boolean }
+type Standing = { rank: number; entryId: number; displayName: string; points: number; wins: number; losses: number; draws: number; dropped: boolean; omw: number; gw: number; ogw: number }
 
 const event = (over: Record<string, unknown> = {}) => ({
   id: 10,
@@ -63,6 +63,9 @@ const standing = (rank: number, i: number, over: Partial<Standing> = {}): Standi
   losses: 0,
   draws: 0,
   dropped: false,
+  omw: 33.3333,
+  gw: 33.3333,
+  ogw: 33.3333,
   ...over,
 })
 const running = (over: Record<string, unknown> = {}) => ({
@@ -280,7 +283,7 @@ describe('TEST-W-01 (C) standings and Drop (FR-37)', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json(200, running()))
     renderPage()
     const table = await screen.findByRole('table', { name: 'Standings' })
-    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Rank', 'Player', 'Points', 'Record', 'Drop'])
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Rank', 'Player', 'Points', 'Record', 'OMW%', 'GW%', 'OGW%', 'Drop'])
     const rows = within(table).getAllByRole('row').slice(1)
     expect(rows[0]!.textContent).toContain('Fern')
     expect([...rows[0]!.children].slice(0, 4).map((c) => c.textContent)).toEqual(['1', 'Fern', '3', '1–0–0'])
@@ -424,8 +427,7 @@ describe('TEST-W-01 (C) the way in and the errors', () => {
 // TEST-X-04 (C) and TEST-X-07 (C) · Feature-X results, standings and winner (Sprint 3 contracts §8 Behaviour 1–3, UI; FR-34,
 // FR-35, UX-22, NFR-08). E-28 and E-30 are stubbed. The result control sits under the pairings table, so the table keeps
 // its columns (and its print view) from Feature-W.
-type Ranked = Standing & { omw: number; gw: number; ogw: number }
-const ranked = (rank: number, i: number, over: Partial<Ranked> = {}): Ranked => ({ ...standing(rank, i), omw: 33.3333, gw: 33.3333, ogw: 33.3333, ...over })
+const ranked = (rank: number, i: number, over: Partial<Standing> = {}): Standing => standing(rank, i, over)
 const withResults = (over: Record<string, unknown> = {}) =>
   running({ winner: null, standings: [ranked(1, 5, { points: 3, wins: 1 }), ranked(2, 1), ranked(3, 2), ranked(4, 3), ranked(5, 4)], ...over })
 const after = (matchId: number, aWins: number, bWins: number, draws: number, over: Record<string, unknown> = {}) =>
