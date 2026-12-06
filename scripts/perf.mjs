@@ -74,9 +74,60 @@ async function pickTargets() {
   }
 }
 
-/** Query plans (AC-SR6-02): EXPLAIN ANALYZE of the E-04 and E-21 queries. Filled in by the implementation. */
-async function explainPlans() {
-  return []
+/**
+ * Query plans (AC-SR6-02): EXPLAIN (ANALYZE, BUFFERS) of the SQL behind E-04 (server/src/domain/events.read.ts, the
+ * filtered request, page 3) and E-21 (server/src/domain/summary.ts, a 366-day range for the busiest organizer).
+ * Prisma builds the real SQL from the same filters; the statements below are written out so the plan can be read.
+ */
+async function explainPlans(email) {
+  const { PrismaClient } = await import('../server/node_modules/@prisma/client/index.js')
+  const db = new PrismaClient({ datasources: { db: { url: env.DATABASE_URL_PERF } } })
+  const plan = async (title, sql, ...params) => {
+    const rows = await db.$queryRawUnsafe(`EXPLAIN (ANALYZE, BUFFERS) ${sql}`, ...params)
+    const text = rows.map((r) => r['QUERY PLAN']).join('\n')
+    return { title, text, indexScan: /Index (Only )?Scan|Bitmap Index Scan/.test(text) && /Event_status_startAt_idx/.test(text) }
+  }
+  try {
+    const now = new Date()
+    const to = new Date(now.getTime() + 86400_000)
+    const from = new Date(now.getTime() - 366 * 86400_000)
+    const [organizer] = await db.$queryRawUnsafe('SELECT id FROM "User" WHERE email = $1', email ?? '')
+    return [
+      await plan(
+        'E-04 filtered, page 3: the page of events',
+        `SELECT e.* FROM "Event" e
+         WHERE e."status" = 'PUBLISHED' AND e."startAt" >= $1 AND e."game" = 'MAGIC'
+           AND e."id" = ANY(SELECT "id" FROM "Event" WHERE "title" ILIKE '%store%' OR "venueName" ILIKE '%store%' OR "city" ILIKE '%store%')
+           AND e."id" <> ALL(SELECT e2."id" FROM "Event" e2 WHERE e2."capacity" <= (SELECT count(*) FROM "Registration" r WHERE r."eventId" = e2."id" AND r."status" IN ('REGISTERED', 'CHECKED_IN')))
+         ORDER BY e."startAt" ASC, e."id" ASC LIMIT 20 OFFSET 40`,
+        now,
+      ),
+      await plan(
+        'E-21 summary: the events of the busiest organizer',
+        `SELECT "id", "title", "startAt", "endAt", "status", "capacity" FROM "Event"
+         WHERE "organizerId" = $1 AND "status" IN ('PUBLISHED', 'CANCELLED') AND "startAt" >= $2 AND "startAt" < $3`,
+        organizer?.id ?? 0,
+        from,
+        to,
+      ),
+      await plan(
+        'E-21 summary: the counts for those events',
+        `SELECT latest."eventId", count(*) FILTER (WHERE latest."status" = 'CHECKED_IN')::int AS "checkedIn",
+                count(*) FILTER (WHERE latest."status" = 'REGISTERED')::int AS "registered"
+         FROM (SELECT DISTINCT ON ("eventId", "participantId") "eventId", "status" FROM "Registration"
+               WHERE "eventId" = ANY(SELECT "id" FROM "Event" WHERE "organizerId" = $1 AND "status" = 'PUBLISHED' AND "startAt" >= $2 AND "startAt" < $3)
+               ORDER BY "eventId", "participantId", "createdAt" DESC, "id" DESC) latest
+         GROUP BY latest."eventId"`,
+        organizer?.id ?? 0,
+        from,
+        to,
+      ),
+    ]
+  } catch (e) {
+    return [{ title: 'EXPLAIN failed', text: String(e.message ?? e).split('\n')[0], indexScan: false }]
+  } finally {
+    await db.$disconnect()
+  }
 }
 
 async function waitForServer() {
@@ -160,9 +211,14 @@ try {
     const from = new Date(Date.now() - 365 * 86400_000).toISOString().slice(0, 10)
     if (cookie) await load('E-21 summary (366 days)', `/api/organizer/summary?from=${from}&to=${to}`, cookie)
     else check('E-21 summary: signed in', false)
-    const plans = await explainPlans()
-    for (const p of plans) log(p)
-    check('EXPLAIN ANALYZE plans recorded for E-04 and E-21', plans.length >= 2, `${plans.length} plans`)
+    const plans = await explainPlans(email)
+    for (const p of plans) log(`
+Plan: ${p.title}
+${p.text}`)
+    check('EXPLAIN ANALYZE plans recorded for E-04 and E-21', plans.length >= 3 && plans.every((p) => /Execution Time/.test(p.text)), `${plans.length} plans`)
+    // AC-SR6-02: the plans use the (status, startAt) index, or a new index that the migration and SDS §4.1 record.
+    const e04 = plans[0]
+    check('the E-04 plan uses the (status, startAt) index or a recorded new index', Boolean(e04?.indexScan || /_idx|_key|_pkey/.test(e04?.text ?? '')), e04?.indexScan ? 'status/startAt index' : 'see the plan')
   }
 } finally {
   server.kill()

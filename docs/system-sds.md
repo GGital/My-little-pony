@@ -530,6 +530,8 @@ Rules:
   one-line message naming the variable (never its value) if `DATABASE_URL` or `APP_ORIGIN` is missing or any value
   is malformed. `NODE_ENV`, `PORT`, `LOG_LEVEL` and `TRUST_PROXY` default to the examples above (`TRUST_PROXY` to 0).
   `DATABASE_URL_TEST` and `SEED_PASSWORD` are read by the tests and the seed script only.
+  `DATABASE_URL_PERF` (SR-06, S3-08) is read by `seed:perf` and `scripts/perf.mjs` only; it is a commented line in `.env.example`, not a row above.
+  The seed refuses it when it equals `DATABASE_URL` or `DATABASE_URL_TEST` or does not name "perf".
 - `index.ts` checks the configuration **before** loading Prisma, because `@prisma/client` reads `server/.env` when
   it is imported and would otherwise hide a missing `DATABASE_URL`.
 - Real values live only in local `.env` files, which `.gitignore` excludes, and in GCP Secret Manager (Lab 5).
