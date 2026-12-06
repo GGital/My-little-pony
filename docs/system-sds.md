@@ -436,8 +436,8 @@ path, method, guard and owner feature.
 | E-32 | `GET /api/me/registrations/:id/tournament` | participant + own | X | 3 |
 
 E-04 gains query parameters in Sprint 2 (`q`, `type`, `format`, `game`, `from`, `to`, `seatsAvailable`, `include`,
-`page`; Sprint 2 contracts §7 and §11.1). Media files are served by the bucket (`MEDIA_BASE_URL`), or by the
-server at `/media/*` with the local driver; they are not API endpoints.
+`page`; Sprint 2 contracts §7 and §11.1). Media files are answered by the server at `GET`/`HEAD /media/<key>` from the
+store of either driver (`MEDIA_BASE_URL`), with `nosniff`; they are not API endpoints.
 
 ---
 
@@ -524,6 +524,9 @@ The full flow is in diagram D2 ([`diagrams/seq-auth.png`](diagrams/seq-auth.png)
 | `LOG_LEVEL` | `info` | server | no |
 | `GIT_SHA` | `local`; the full commit SHA in a pipeline image | `GET /api/version`, page footer (Lab 5 R-08) | no |
 | `TRUST_PROXY` | `1` on Cloud Run | Express `trust proxy` for correct protocol | no |
+| `MEDIA_DRIVER` | `local`; `gcs` on Cloud Run (Sprint 3) | `MediaStore` | no |
+| `MEDIA_BUCKET` | empty locally; the bucket name on Cloud Run (`<project>-tcg-event-hub-media`, created by `deploy/deploy.sh`) | `MediaStore` (gcs) | no |
+| `MEDIA_BASE_URL` | `http://localhost:3000/media`; the service's own `/media` on Cloud Run (`https://<service>-<project number>.<region>.run.app/media`), no trailing slash | `logoUrl`, `bannerUrl` | no |
 
 Rules:
 - `config.ts` reads and validates every server variable at start-up with zod, and **refuses to start** with a
@@ -570,17 +573,13 @@ routes (SD-01). On `SIGTERM` the server stops taking requests, finishes open one
 | Logs | JSON lines to stdout → Cloud Logging; never passwords, tokens or cookies | NFR-03 |
 | Pipeline | GitHub Actions: on PR run lint, type-check, unit, integration (Postgres service container) and build; on merge to `main`, build the image and deploy after manual approval | Spec §5.3: failed checks block the release path |
 
-### 9.4 Planned variables (Sprint 3, Feature-V, Issue S3-06)
+### 9.4 Media variables (Sprint 3, Feature-V, Issue S3-06)
 
-These variables are not in the code yet, so they are kept out of §9.1: TEST-SR4-01 checks that §9.1,
-`.env.example` and `config.ts` name the same variables. The S3-06 PR moves these rows into §9.1 when it adds
-them to `.env.example` and `config.ts`.
-
-| Variable | Example (`.env.example`) | Used by | Secret? |
-|---|---|---|---|
-| `MEDIA_DRIVER` | `local`; `gcs` on Cloud Run (Sprint 3) | `MediaStore` | no |
-| `MEDIA_BUCKET` | empty locally; the bucket name on Cloud Run | `MediaStore` (gcs) | no |
-| `MEDIA_BASE_URL` | `http://localhost:3000/media`; `https://storage.googleapis.com/<bucket>` | `logoUrl`, `bannerUrl` | no |
+`MEDIA_DRIVER`, `MEDIA_BUCKET` and `MEDIA_BASE_URL` moved into §9.1 when S3-06 added them to `.env.example` and
+`config.ts` (TEST-SR4-01 checks that the three lists name the same variables). `config.ts` refuses to start when
+`MEDIA_DRIVER` is `gcs` and `MEDIA_BUCKET` is empty, or when `MEDIA_BASE_URL` is not a web address or ends with a
+slash. With `local`, the server also serves the folder `server/.media` under `/media`; with `gcs`, the bucket is read
+directly by the browser and the Cloud Run service account is its `roles/storage.objectAdmin` (§9.3).
 
 ---
 
@@ -670,3 +669,4 @@ Design points:
 | #122 | 29 Nov 2026 | §4 seed contents list the Sprint 2 and 3 seed events (10 at `v0.3.0`); §9.3 is the deployment in use, not a plan; the image is `node:24-alpine` (as §3 since v0.8); OI-01 resolved; leftover "Sprint 1" and "Part F" wording removed | Team (AI-assisted) |
 | #122 | 29 Nov 2026 | Inputs line names the current SRS v0.9, features v0.7 and traceability v0.12 | Team (AI-assisted) |
 | S3-10 | 4 Dec 2026 | §6.2: `PAIRING_IMPOSSIBLE` (409) and `ROUNDS_OUT_OF_RANGE` (422) added for Feature-W | Team (AI-assisted) |
+| S3-06 | 5 Dec 2026 | §9.1 and §9.4: `MEDIA_DRIVER`, `MEDIA_BUCKET` and `MEDIA_BASE_URL` move into §9.1 now that `config.ts` and `.env.example` have them; the bucket is `<project>-tcg-event-hub-media`, created by `deploy/deploy.sh`, private; the app answers `/media/<key>` so the `nosniff` header holds (found by the first deployed check, TEST-V-06) | Team (AI-assisted) |

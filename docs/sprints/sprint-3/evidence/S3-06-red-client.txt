@@ -1,0 +1,882 @@
+PASS (244) FAIL (40)
+
+1. TEST-V-05 (C) without a banner and a logo: the playmat and the initials (AC-V-05) shows the playmat pattern in the banner place, with no picture, and "QC" as the logo
+   TestingLibraryElementError: Unable to find an element by: [data-testid="event-banner"]
+   
+   Ignored nodes: comments, script, style
+   [36m<body>[39m
+     [36m<div>[39m
+       [36m<div[39m
+         [33maria-live[39m=[32m"polite"[39m
+         [33mclass[39m=[32m"visually-hidden-live"[39m
+       [36m/>[39m
+       [36m<div[39m
+         [33mclass[39m=[32m"dhead"[39m
+       [36m>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"dhead__title"[39m
+         [36m>[39m
+           [36m<h1>[39m
+             [0mFriday Night Constructed[0m
+           [36m</h1>[39m
+           [36m<p[39m
+             [33mclass[39m=[32m"host"[39m
+           [36m>[39m
+             [0mat [0m
+             [36m<strong>[39m
+               [0mQuantum Cards[0m
+             [36m</strong>[39m
+             [0m · [0m
+             [0mBangkok[0m
+           [36m</p>[39m
+         [36m</div>[39m
+         [36m<div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"lbl"[39m
+           [36m>[39m
+             [0mDate[0m
+           [36m</div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"dhead__fact"[39m
+           [36m>[39m
+             [0mWed 27 Nov 2030[0m
+           [36m</div>[39m
+         [36m</div>[39m
+         [36m<div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"lbl"[39m
+           [36m>[39m
+             [0mTime[0m
+           [36m</div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"dhead__fact tabular-nums"[39m
+           [36m>[39m
+             [0m17:00–21:00[0m
+           [36m</div>[39m
+         [36m</div>[39m
+         [36m<div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"lbl"[39m
+           [36m>[39m
+             [0mPlayers[0m
+           [36m</div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"dhead__fact tabular-nums"[39m
+           [36m>[39m
+             [0m3 / 24[0m
+           [36m</div>[39m
+         [36m</div>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"dhead__action"[39m
+         [36m>[39m
+           [36m<button[39m
+             [33maria-busy[39m=[32m"false"[39m
+             [33mclass[39m=[32m"btn-big"[39m
+             [33mtype[39m=[32m"button"[39m
+           [36m>[39m
+             [0mREGISTER[0m
+           [36m</button>[39m
+         [36m</div>[39m
+       [36m</div>[39m
+       [36m<div[39m
+         [33mclass[39m=[32m"cols"[39m
+       [36m>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"cols__main"[39m
+         [36m>[39m
+           [36m<section[39m
+             [33mclass[39m=[32m"box details-box"[39m
+           [36m>[39m
+             [36m<h2>[39m
+               [0mEvent details[0m
+             [36m</h2>[39m
+             [36m<span[39m
+               [33mclass[39m=[32m"pill"[39m
+             [36m>[39m
+               [0mCasual[0m
+             [36m</span>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<rect[39m
+                     [33mheight[39m=[32m"15.5"[39m
+                     [33mrx[39m=[32m"2.5"[39m
+                     [33mwidth[39m=[32m"17"[39m
+                     [33mx[39m=[32m"3.5"[39m
+                     [33my[39m=[32m"5"[39m
+                   [36m/>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M3.5 10h17M8 3v4M16 3v4"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0mWed 27 Nov 2030[0m
+                 [36m<br />[39m
+                 [36m<span[39m
+                   [33mclass[39m=[32m"tabular-nums"[39m
+                 [36m>[39m
+                   [0m17:00–21:00[0m
+                 [36m</span>[39m
+                 [0m (Bangkok time)[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M12 21s6.5-5.8 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.2 6.5 11 6.5 11z"[39m
+                   [36m/>[39m
+                   [36m<circle[39m
+                     [33mcx[39m=[32m"12"[39m
+                     [33mcy[39m=[32m"10"[39m
+                     [33mr[39m=[32m"2.4"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0m1631 Kanchanaphisek Rd, Bang Khae, Bangkok 10160[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M8 4h8v5.5a4 4 0 0 1-8 0V4zM8 6.5H5.5a2.5 2.5 0 0 0 2.6 3.2M16 6.5h2.5a2.5 2.5 0 0 1-2.6 3.2M12 13.5V17M8.5 20.5h7M10 17h4v3.5h-4z"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0mConstructed[0m
+                 [36m<br />[39m
+                 [0m4 rounds · Best of 1[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<rect[39m
+                     [33mheight[39m=[32m"12"[39m
+                     [33mrx[39m=[32m"2.5"[39m
+                     [33mwidth[39m=[32m"18"[39m
+                     [33mx[39m=[32m"3"[39m
+                     [33my[39m=[32m"6"[39m
+                   [36m/>[39m
+                   [36m<circle[39m
+                     [33mcx[39m=[32m"12"[39m
+                     [33mcy[39m=[32m"12"[39m
+                     [33mr[39m=[32m"2.4"[39m
+                   [36m/>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M6.5 9.5v5M17.5 9.5v5"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0mTHB 250[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<p[39m
+               [33mclass[39m=[32m"description"[39m
+             [36m>[39m
+               [0mBring a legal constructed deck.[0m
+             [36m</p>[39m
+           [36m</section>[39m
+         [36m</div>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"cols__side"[39m
+         [36m>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"seat-card"[39m
+           [36m>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"seat-card__inner"[39m
+             [36m>[39m
+               [36m<section[39m
+                 [33maria-hidden[39m=[32m"false"[39m
+                 [33maria-labelledby[39m=[32m"seats-title"[39m
+                 [33mclass[39m=[32m"seat-card__face box"[39m
+               [36m>[39m
+                 [36m<h2[39m
+                   [33mclass[39m=[32m"seat-card__head"[39m
+                   [33mid[39m=[32m"seats-title"[39m
+                 [36m>[39m
+                   [0mSeats[0m
+                   [36m<span[39m
+                     [33mclass[39m=[32m"tabular-nums"[39m
+                   [36m>[39m
+                     [0m3[0m
+                     [0m / [0m
+                     [0m24[0m
+                   [36m</span>[39m
+                 [36m</h2>[39m
+                 [36m<div[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"seat-bar"[39m
+                 [36m>[39m
+                   [36m<div[39m
+                     [33mclass[39m=[32m"seat-bar__fill"[39m
+                     [33mstyle[39m=[32m"transform: scaleX(0.125);"[39m
+                   [36m/>[39m
+                 [36m</div>[39m
+                 [36m<p[39m
+                   [33mclass[39m=[32m"seat-card__left tabular-nums"[39m
+                 [36m>[39m
+                   [0m21 seats left[0m
+                 [36m</p>[39m
+                 [36m<p[39m
+                   [33mclass[39m=[32m"sub mt-2"[39m
+                 [36m>[39m
+                   [0mPlayer names are private. Only the organizer of this event can see who registered.[0m
+                 [36m</p>[39m
+               [36m</section>[39m
+             [36m</div>[39m
+           [36m</div>[39m
+           [36m<p[39m
+             [33mclass[39m=[32m"sub small deadline-note"[39m
+           [36m>[39m
+             [0mRegistration closes [0m
+             [0mWed 27 Nov · 15:00[0m
+           [36m</p>[39m
+         [36m</div>[39m
+       [36m</div>[39m
+     [36m</div>[39m
+   [36m</body>[39m
+       at Object.getElementError (D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\config.js:37:19)
+       at D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\query-helpers.js:76:38
+       at D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\query-helpers.js:52:17
+       at D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\query-helpers.js:95:19
+       at banner (D:/University works/MylittlePony/My-little-pony/client/tests/sprint-3/EventBranding.test.tsx:51:29)
+       at D:/University works/MylittlePony/My-little-pony/client/tests/sprint-3/EventBranding.test.tsx:59:19
+       at file:///D:/University%20works/MylittlePony/My-little-pony/client/node_modules/@vitest/runner/dist/index.js:915:20
+2. TEST-V-05 (C) without a banner and a logo: the playmat and the initials (AC-V-05) the playmat carries no game or publisher name, and nothing in the banner can be read
+   TestingLibraryElementError: Unable to find an element by: [data-testid="event-banner"]
+   
+   Ignored nodes: comments, script, style
+   [36m<body>[39m
+     [36m<div>[39m
+       [36m<div[39m
+         [33maria-live[39m=[32m"polite"[39m
+         [33mclass[39m=[32m"visually-hidden-live"[39m
+       [36m/>[39m
+       [36m<div[39m
+         [33mclass[39m=[32m"dhead"[39m
+       [36m>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"dhead__title"[39m
+         [36m>[39m
+           [36m<h1>[39m
+             [0mFriday Night Constructed[0m
+           [36m</h1>[39m
+           [36m<p[39m
+             [33mclass[39m=[32m"host"[39m
+           [36m>[39m
+             [0mat [0m
+             [36m<strong>[39m
+               [0mQuantum Cards[0m
+             [36m</strong>[39m
+             [0m · [0m
+             [0mBangkok[0m
+           [36m</p>[39m
+         [36m</div>[39m
+         [36m<div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"lbl"[39m
+           [36m>[39m
+             [0mDate[0m
+           [36m</div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"dhead__fact"[39m
+           [36m>[39m
+             [0mWed 27 Nov 2030[0m
+           [36m</div>[39m
+         [36m</div>[39m
+         [36m<div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"lbl"[39m
+           [36m>[39m
+             [0mTime[0m
+           [36m</div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"dhead__fact tabular-nums"[39m
+           [36m>[39m
+             [0m17:00–21:00[0m
+           [36m</div>[39m
+         [36m</div>[39m
+         [36m<div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"lbl"[39m
+           [36m>[39m
+             [0mPlayers[0m
+           [36m</div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"dhead__fact tabular-nums"[39m
+           [36m>[39m
+             [0m3 / 24[0m
+           [36m</div>[39m
+         [36m</div>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"dhead__action"[39m
+         [36m>[39m
+           [36m<button[39m
+             [33maria-busy[39m=[32m"false"[39m
+             [33mclass[39m=[32m"btn-big"[39m
+             [33mtype[39m=[32m"button"[39m
+           [36m>[39m
+             [0mREGISTER[0m
+           [36m</button>[39m
+         [36m</div>[39m
+       [36m</div>[39m
+       [36m<div[39m
+         [33mclass[39m=[32m"cols"[39m
+       [36m>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"cols__main"[39m
+         [36m>[39m
+           [36m<section[39m
+             [33mclass[39m=[32m"box details-box"[39m
+           [36m>[39m
+             [36m<h2>[39m
+               [0mEvent details[0m
+             [36m</h2>[39m
+             [36m<span[39m
+               [33mclass[39m=[32m"pill"[39m
+             [36m>[39m
+               [0mCasual[0m
+             [36m</span>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<rect[39m
+                     [33mheight[39m=[32m"15.5"[39m
+                     [33mrx[39m=[32m"2.5"[39m
+                     [33mwidth[39m=[32m"17"[39m
+                     [33mx[39m=[32m"3.5"[39m
+                     [33my[39m=[32m"5"[39m
+                   [36m/>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M3.5 10h17M8 3v4M16 3v4"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0mWed 27 Nov 2030[0m
+                 [36m<br />[39m
+                 [36m<span[39m
+                   [33mclass[39m=[32m"tabular-nums"[39m
+                 [36m>[39m
+                   [0m17:00–21:00[0m
+                 [36m</span>[39m
+                 [0m (Bangkok time)[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M12 21s6.5-5.8 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.2 6.5 11 6.5 11z"[39m
+                   [36m/>[39m
+                   [36m<circle[39m
+                     [33mcx[39m=[32m"12"[39m
+                     [33mcy[39m=[32m"10"[39m
+                     [33mr[39m=[32m"2.4"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0m1631 Kanchanaphisek Rd, Bang Khae, Bangkok 10160[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M8 4h8v5.5a4 4 0 0 1-8 0V4zM8 6.5H5.5a2.5 2.5 0 0 0 2.6 3.2M16 6.5h2.5a2.5 2.5 0 0 1-2.6 3.2M12 13.5V17M8.5 20.5h7M10 17h4v3.5h-4z"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0mConstructed[0m
+                 [36m<br />[39m
+                 [0m4 rounds · Best of 1[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<rect[39m
+                     [33mheight[39m=[32m"12"[39m
+                     [33mrx[39m=[32m"2.5"[39m
+                     [33mwidth[39m=[32m"18"[39m
+                     [33mx[39m=[32m"3"[39m
+                     [33my[39m=[32m"6"[39m
+                   [36m/>[39m
+                   [36m<circle[39m
+                     [33mcx[39m=[32m"12"[39m
+                     [33mcy[39m=[32m"12"[39m
+                     [33mr[39m=[32m"2.4"[39m
+                   [36m/>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M6.5 9.5v5M17.5 9.5v5"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0mTHB 250[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<p[39m
+               [33mclass[39m=[32m"description"[39m
+             [36m>[39m
+               [0mBring a legal constructed deck.[0m
+             [36m</p>[39m
+           [36m</section>[39m
+         [36m</div>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"cols__side"[39m
+         [36m>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"seat-card"[39m
+           [36m>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"seat-card__inner"[39m
+             [36m>[39m
+               [36m<section[39m
+                 [33maria-hidden[39m=[32m"false"[39m
+                 [33maria-labelledby[39m=[32m"seats-title"[39m
+                 [33mclass[39m=[32m"seat-card__face box"[39m
+               [36m>[39m
+                 [36m<h2[39m
+                   [33mclass[39m=[32m"seat-card__head"[39m
+                   [33mid[39m=[32m"seats-title"[39m
+                 [36m>[39m
+                   [0mSeats[0m
+                   [36m<span[39m
+                     [33mclass[39m=[32m"tabular-nums"[39m
+                   [36m>[39m
+                     [0m3[0m
+                     [0m / [0m
+                     [0m24[0m
+                   [36m</span>[39m
+                 [36m</h2>[39m
+                 [36m<div[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"seat-bar"[39m
+                 [36m>[39m
+                   [36m<div[39m
+                     [33mclass[39m=[32m"seat-bar__fill"[39m
+                     [33mstyle[39m=[32m"transform: scaleX(0.125);"[39m
+                   [36m/>[39m
+                 [36m</div>[39m
+                 [36m<p[39m
+                   [33mclass[39m=[32m"seat-card__left tabular-nums"[39m
+                 [36m>[39m
+                   [0m21 seats left[0m
+                 [36m</p>[39m
+                 [36m<p[39m
+                   [33mclass[39m=[32m"sub mt-2"[39m
+                 [36m>[39m
+                   [0mPlayer names are private. Only the organizer of this event can see who registered.[0m
+                 [36m</p>[39m
+               [36m</section>[39m
+             [36m</div>[39m
+           [36m</div>[39m
+           [36m<p[39m
+             [33mclass[39m=[32m"sub small deadline-note"[39m
+           [36m>[39m
+             [0mRegistration closes [0m
+             [0mWed 27 Nov · 15:00[0m
+           [36m</p>[39m
+         [36m</div>[39m
+       [36m</div>[39m
+     [36m</div>[39m
+   [36m</body>[39m
+       at Object.getElementError (D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\config.js:37:19)
+       at D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\query-helpers.js:76:38
+       at D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\query-helpers.js:52:17
+       at D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\query-helpers.js:95:19
+       at banner (D:/University works/MylittlePony/My-little-pony/client/tests/sprint-3/EventBranding.test.tsx:51:29)
+       at D:/University works/MylittlePony/My-little-pony/client/tests/sprint-3/EventBranding.test.tsx:69:12
+       at file:///D:/University%20works/MylittlePony/My-little-pony/client/node_modules/@vitest/runner/dist/index.js:915:20
+3. TEST-V-05 (C) without a banner and a logo: the playmat and the initials (AC-V-05) the banner and the logo are hidden from assistive technology, and the page exposes no image
+   TestingLibraryElementError: Unable to find an element by: [data-testid="event-banner"]
+   
+   Ignored nodes: comments, script, style
+   [36m<body>[39m
+     [36m<div>[39m
+       [36m<div[39m
+         [33maria-live[39m=[32m"polite"[39m
+         [33mclass[39m=[32m"visually-hidden-live"[39m
+       [36m/>[39m
+       [36m<div[39m
+         [33mclass[39m=[32m"dhead"[39m
+       [36m>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"dhead__title"[39m
+         [36m>[39m
+           [36m<h1>[39m
+             [0mFriday Night Constructed[0m
+           [36m</h1>[39m
+           [36m<p[39m
+             [33mclass[39m=[32m"host"[39m
+           [36m>[39m
+             [0mat [0m
+             [36m<strong>[39m
+               [0mQuantum Cards[0m
+             [36m</strong>[39m
+             [0m · [0m
+             [0mBangkok[0m
+           [36m</p>[39m
+         [36m</div>[39m
+         [36m<div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"lbl"[39m
+           [36m>[39m
+             [0mDate[0m
+           [36m</div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"dhead__fact"[39m
+           [36m>[39m
+             [0mWed 27 Nov 2030[0m
+           [36m</div>[39m
+         [36m</div>[39m
+         [36m<div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"lbl"[39m
+           [36m>[39m
+             [0mTime[0m
+           [36m</div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"dhead__fact tabular-nums"[39m
+           [36m>[39m
+             [0m17:00–21:00[0m
+           [36m</div>[39m
+         [36m</div>[39m
+         [36m<div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"lbl"[39m
+           [36m>[39m
+             [0mPlayers[0m
+           [36m</div>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"dhead__fact tabular-nums"[39m
+           [36m>[39m
+             [0m3 / 24[0m
+           [36m</div>[39m
+         [36m</div>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"dhead__action"[39m
+         [36m>[39m
+           [36m<button[39m
+             [33maria-busy[39m=[32m"false"[39m
+             [33mclass[39m=[32m"btn-big"[39m
+             [33mtype[39m=[32m"button"[39m
+           [36m>[39m
+             [0mREGISTER[0m
+           [36m</button>[39m
+         [36m</div>[39m
+       [36m</div>[39m
+       [36m<div[39m
+         [33mclass[39m=[32m"cols"[39m
+       [36m>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"cols__main"[39m
+         [36m>[39m
+           [36m<section[39m
+             [33mclass[39m=[32m"box details-box"[39m
+           [36m>[39m
+             [36m<h2>[39m
+               [0mEvent details[0m
+             [36m</h2>[39m
+             [36m<span[39m
+               [33mclass[39m=[32m"pill"[39m
+             [36m>[39m
+               [0mCasual[0m
+             [36m</span>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<rect[39m
+                     [33mheight[39m=[32m"15.5"[39m
+                     [33mrx[39m=[32m"2.5"[39m
+                     [33mwidth[39m=[32m"17"[39m
+                     [33mx[39m=[32m"3.5"[39m
+                     [33my[39m=[32m"5"[39m
+                   [36m/>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M3.5 10h17M8 3v4M16 3v4"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0mWed 27 Nov 2030[0m
+                 [36m<br />[39m
+                 [36m<span[39m
+                   [33mclass[39m=[32m"tabular-nums"[39m
+                 [36m>[39m
+                   [0m17:00–21:00[0m
+                 [36m</span>[39m
+                 [0m (Bangkok time)[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M12 21s6.5-5.8 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.2 6.5 11 6.5 11z"[39m
+                   [36m/>[39m
+                   [36m<circle[39m
+                     [33mcx[39m=[32m"12"[39m
+                     [33mcy[39m=[32m"10"[39m
+                     [33mr[39m=[32m"2.4"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0m1631 Kanchanaphisek Rd, Bang Khae, Bangkok 10160[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M8 4h8v5.5a4 4 0 0 1-8 0V4zM8 6.5H5.5a2.5 2.5 0 0 0 2.6 3.2M16 6.5h2.5a2.5 2.5 0 0 1-2.6 3.2M12 13.5V17M8.5 20.5h7M10 17h4v3.5h-4z"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0mConstructed[0m
+                 [36m<br />[39m
+                 [0m4 rounds · Best of 1[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"info-row"[39m
+             [36m>[39m
+               [36m<div[39m
+                 [33mclass[39m=[32m"ico"[39m
+               [36m>[39m
+                 [36m<svg[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"i"[39m
+                   [33mfocusable[39m=[32m"false"[39m
+                   [33mviewBox[39m=[32m"0 0 24 24"[39m
+                 [36m>[39m
+                   [36m<rect[39m
+                     [33mheight[39m=[32m"12"[39m
+                     [33mrx[39m=[32m"2.5"[39m
+                     [33mwidth[39m=[32m"18"[39m
+                     [33mx[39m=[32m"3"[39m
+                     [33my[39m=[32m"6"[39m
+                   [36m/>[39m
+                   [36m<circle[39m
+                     [33mcx[39m=[32m"12"[39m
+                     [33mcy[39m=[32m"12"[39m
+                     [33mr[39m=[32m"2.4"[39m
+                   [36m/>[39m
+                   [36m<path[39m
+                     [33md[39m=[32m"M6.5 9.5v5M17.5 9.5v5"[39m
+                   [36m/>[39m
+                 [36m</svg>[39m
+               [36m</div>[39m
+               [36m<div>[39m
+                 [0mTHB 250[0m
+               [36m</div>[39m
+             [36m</div>[39m
+             [36m<p[39m
+               [33mclass[39m=[32m"description"[39m
+             [36m>[39m
+               [0mBring a legal constructed deck.[0m
+             [36m</p>[39m
+           [36m</section>[39m
+         [36m</div>[39m
+         [36m<div[39m
+           [33mclass[39m=[32m"cols__side"[39m
+         [36m>[39m
+           [36m<div[39m
+             [33mclass[39m=[32m"seat-card"[39m
+           [36m>[39m
+             [36m<div[39m
+               [33mclass[39m=[32m"seat-card__inner"[39m
+             [36m>[39m
+               [36m<section[39m
+                 [33maria-hidden[39m=[32m"false"[39m
+                 [33maria-labelledby[39m=[32m"seats-title"[39m
+                 [33mclass[39m=[32m"seat-card__face box"[39m
+               [36m>[39m
+                 [36m<h2[39m
+                   [33mclass[39m=[32m"seat-card__head"[39m
+                   [33mid[39m=[32m"seats-title"[39m
+                 [36m>[39m
+                   [0mSeats[0m
+                   [36m<span[39m
+                     [33mclass[39m=[32m"tabular-nums"[39m
+                   [36m>[39m
+                     [0m3[0m
+                     [0m / [0m
+                     [0m24[0m
+                   [36m</span>[39m
+                 [36m</h2>[39m
+                 [36m<div[39m
+                   [33maria-hidden[39m=[32m"true"[39m
+                   [33mclass[39m=[32m"seat-bar"[39m
+                 [36m>[39m
+                   [36m<div[39m
+                     [33mclass[39m=[32m"seat-bar__fill"[39m
+                     [33mstyle[39m=[32m"transform: scaleX(0.125);"[39m
+                   [36m/>[39m
+                 [36m</div>[39m
+                 [36m<p[39m
+                   [33mclass[39m=[32m"seat-card__left tabular-nums"[39m
+                 [36m>[39m
+                   [0m21 seats left[0m
+                 [36m</p>[39m
+                 [36m<p[39m
+                   [33mclass[39m=[32m"sub mt-2"[39m
+                 [36m>[39m
+                   [0mPlayer names are private. Only the organizer of this event can see who registered.[0m
+                 [36m</p>[39m
+               [36m</section>[39m
+             [36m</div>[39m
+           [36m</div>[39m
+           [36m<p[39m
+             [33mclass[39m=[32m"sub small deadline-note"[39m
+           [36m>[39m
+             [0mRegistration closes [0m
+             [0mWed 27 Nov · 15:00[0m
+           [36m</p>[39m
+         [36m</div>[39m
+       [36m</div>[39m
+     [36m</div>[39m
+   [36m</body>[39m
+       at Object.getElementError (D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\config.js:37:19)
+       at D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\query-helpers.js:76:38
+       at D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\query-helpers.js:52:17
+       at D:\University works\MylittlePony\My-little-pony\client\node_modules\@testing-library\dom\dist\query-helpers.js:95:19
+       at banner (D:/University works/MylittlePony/My-little-pony/client/tests/sprint-3/EventBranding.test.tsx:51:29)
+       at D:/University works/MylittlePony/My-little-pony/client/tests/sprint-3/EventBranding.test.tsx:75:12
+       at file:///D:/University%20works/MylittlePony/My-little-pony/client/node_modules/@vitest/runner/dist/index.js:915:20
+4. TEST-V-05 (C) without a banner and a logo: the playmat and the initials (AC-V-05) the initials of "Quantum Cards" are QC
+   Error: [2mexpect([22m[31mreceived[39m[2m).toHaveTextContent()[22m
+   
+   [31mreceived[39m value must be a Node.
+   Received has type:  Null
+   Received has value: [31mnull[39m
+       at Proxy.expectWrapper (file:///D:/University%20works/MylittlePony/My-little-pony/client/node_modules/@vitest/expect/dist/index.js:1808:36)
+       at Proxy.<anonymous> (file:///D:/University%20works/MylittlePony/My-little-pony/client/node_modules/@vitest/expect/dist/index.js:1090:14)
+       at Proxy.methodWrapper (file:///D:/University%20works/MylittlePony/My-little-pony/client/node_modules/chai/index.js:1737:25)
+       at D:/University works/MylittlePony/My-little-pony/client/tests/sprint-3/EventBranding.test.tsx:88:55
+       at file:///D:/University%20works/MylittlePony/My-little-pony/client/node_modules/@vitest/runner/dist/index.js:915:20
+5. TEST-V-05 (C) without a banner and a logo: the playmat and the initials (AC-V-05) the initials of "Dragon's Den" are DD
+   Error: [2mexpect([22m[31mreceived[39m[2m).toHaveTextContent()[22m
+   
+   [31mreceived[39m value must be a Node.
+   Received has type:  Null
+   Received has value: [31mnull[39m
+       at Proxy.expectWrapper (file:///D:/University%20works/MylittlePony/My-little-pony/client/node_modules/@vitest/expect/dist/index.js:1808:36)
+       at Proxy.<anonymous> (file:///D:/University%20works/MylittlePony/My-little-pony/client/node_modules/@vitest/expect/dist/index.js:1090:14)
+       at Proxy.methodWrapper (file:///D:/University%20works/MylittlePony/My-little-pony/client/node_modules/chai/index.js:1737:25)
+       at D:/University works/MylittlePony/My-little-pony/client/tests/sprint-3/EventBranding.test.tsx:88:55
+       at file:///D:/University%20works/MylittlePony/My-little-pony/client/node_modules/@vitest/runner/dist/index.js:915:20
+
+... +35 more failures
+[full output: ~/AppData\Local\rtk\tee\1796406665_vitest_run.log]

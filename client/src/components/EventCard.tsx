@@ -5,6 +5,7 @@ import { formatEventTime } from '../utils/formatEventTime'
 import { dateBadge, label, seatLevel, seatsLeft } from '../utils/eventDisplay'
 import { GameChip } from './GameChip'
 import { Icon } from './Icon'
+import { StoreLogo } from './StoreLogo'
 
 /** Seats chip: teal, amber when few are left, red FULL at 0 (design-direction §5.1). */
 export const SeatsChip: React.FC<{ event: EventSummary }> = ({ event }) => {
@@ -74,6 +75,8 @@ export const EventCard: React.FC<EventCardProps> = ({ event, to, aside, endedChi
           {event.game && !hideGame && <GameChip game={event.game} />}
         </div>
         <div className="event-card__venue">
+          {/* The host store's logo, 32 px, or its initials (design-direction §5.4); decorative, the name follows it. */}
+          <StoreLogo name={event.store?.displayName ?? event.venueName} url={event.store?.logoUrl ?? null} size="sm" />{' '}
           {event.venueName} · {event.city}
         </div>
       </div>

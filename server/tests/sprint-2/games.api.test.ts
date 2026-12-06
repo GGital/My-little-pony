@@ -145,7 +145,7 @@ describe('TEST-U-03 (I) the store profile games (AC-U-03, FR-30, BR-17, NFR-02)'
     expect((await e05(event.id)).body.store.games).toEqual(['POKEMON', 'MAGIC'])
   })
 
-  it('GET /api/organizer/store returns the caller’s own { displayName, games, contact }', async () => {
+  it('GET /api/organizer/store returns the caller’s own { displayName, games, contact, logoUrl }', async () => {
     await e23({ games: ['YUGIOH'] })
     const res = await request(app).get(E23).set('Cookie', cookies.quantum)
     expect(res.status).toBe(200)
@@ -153,6 +153,7 @@ describe('TEST-U-03 (I) the store profile games (AC-U-03, FR-30, BR-17, NFR-02)'
       displayName: 'Quantum Cards',
       games: ['YUGIOH'],
       contact: { phone: null, email: null, website: null, line: null },
+      logoUrl: null, // Sprint 3 (S3-06): the store's logo, null until one is uploaded
     })
   })
 

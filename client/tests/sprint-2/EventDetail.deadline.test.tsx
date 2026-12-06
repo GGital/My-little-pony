@@ -66,7 +66,9 @@ describe('TEST-M-01 / M-03 (C) the event page shows the deadline and a closed bu
   it('shows "Registration closes Thu 5 Nov · 15:00" and a disabled REGISTRATION CLOSED when the server says CLOSED', async () => {
     stubApi(EVENT)
     renderAt('/events/9', <EventDetail />, '/events/:id')
-    expect(await screen.findByText('Registration closes Thu 5 Nov · 15:00')).toBeInTheDocument()
+    // Sprint 3 (S3-06) lays the page out as the Store Branding prototype: the line is a label and its value, "Registration closes" / "Thu 5 Nov · 15:00".
+    const label = await screen.findByText('Registration closes', { selector: 'dt' })
+    expect(label.nextElementSibling).toHaveTextContent('Thu 5 Nov · 15:00')
     expect(screen.getByRole('button', { name: 'REGISTRATION CLOSED' })).toBeDisabled()
   })
 })

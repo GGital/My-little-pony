@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { AppShell } from '../../src/components/AppShell'
 import { AuthProvider } from '../../src/auth/AuthContext'
@@ -18,10 +18,12 @@ const open = (user: AuthUser) => {
   fireEvent.click(screen.getByTestId('user-menu-btn'))
 }
 
-describe('TEST-U-07 (C) Store profile in the account menu', () => {
-  it('an organizer sees a Store profile item that goes to /organizer/store', () => {
+describe('TEST-U-07 (C) Store profile is no longer in the account menu', () => {
+  it("an organizer's account menu has Dashboard and no Store profile item (it is in the top bar)", () => {
     open({ id: 1, displayName: 'Quantum Cards', email: 'o@x.example', role: 'ORGANIZER' })
-    expect(screen.getByRole('link', { name: 'Store profile' })).toHaveAttribute('href', '/organizer/store')
+    const menu = screen.getByRole('list')
+    expect(within(menu).getByRole('link', { name: 'Dashboard' })).toBeInTheDocument()
+    expect(within(menu).queryByRole('link', { name: 'Store profile' })).not.toBeInTheDocument()
   })
 
   it('a participant does not', () => {
