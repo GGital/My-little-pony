@@ -1,0 +1,59 @@
+{
+  "id": "S3-12-Y1",
+  "side": "before",
+  "action": "Quantum Cards opens /organizer on a fresh seed",
+  "expected": "After: a \"Filter your events\" form (Search, Status, Game, Event type, From, To, presets, Sort by) and \"Showing N of N events\"; E-07 items carry phase (EV-10 ENDED, the rest UPCOMING or DRAFT). Before: no form, no count, no phase",
+  "actual": {
+    "filterForm": 0,
+    "count": null,
+    "cards": [
+      "Last Week's League Night",
+      "Friday Night Constructed",
+      "Early Deadline Sealed",
+      "Last Seat Sealed",
+      "Release Weekend Sealed · เปิดกล่องสุดสัปดาห์",
+      "Prerelease Planning Night"
+    ],
+    "e07Phases": [
+      {
+        "id": 10,
+        "title": "Last Week's League Night",
+        "status": "PUBLISHED",
+        "phase": null
+      },
+      {
+        "id": 1,
+        "title": "Friday Night Constructed",
+        "status": "PUBLISHED",
+        "phase": null
+      },
+      {
+        "id": 9,
+        "title": "Early Deadline Sealed",
+        "status": "PUBLISHED",
+        "phase": null
+      },
+      {
+        "id": 2,
+        "title": "Last Seat Sealed",
+        "status": "PUBLISHED",
+        "phase": null
+      },
+      {
+        "id": 6,
+        "title": "Release Weekend Sealed · เปิดกล่องสุดสัปดาห์",
+        "status": "PUBLISHED",
+        "phase": null
+      },
+      {
+        "id": 7,
+        "title": "Prerelease Planning Night",
+        "status": "DRAFT",
+        "phase": null
+      }
+    ]
+  },
+  "time": "2026-12-05T14:52:17.611Z",
+  "commit": "04f7c46",
+  "screenshot": "S3-12-Y1-before.png"
+}

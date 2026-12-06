@@ -1,0 +1,21 @@
+{
+  "id": "S3-12-Y3",
+  "side": "before",
+  "action": "Quantum Cards (no event in progress) opens /organizer?status=IN_PROGRESS at 390 px",
+  "expected": "After: \"No events match these filters\" with Clear filters, form and count still shown. Before: the parameter is ignored and every event is listed",
+  "actual": {
+    "emptyHeading": 0,
+    "clearFilters": 0,
+    "cards": [
+      "Last Week's League Night",
+      "Friday Night Constructed",
+      "Early Deadline Sealed",
+      "Last Seat Sealed",
+      "Release Weekend Sealed · เปิดกล่องสุดสัปดาห์",
+      "Prerelease Planning Night"
+    ]
+  },
+  "time": "2026-12-05T14:52:27.736Z",
+  "commit": "04f7c46",
+  "screenshot": "S3-12-Y3-before.png"
+}
