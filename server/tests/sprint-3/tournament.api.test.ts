@@ -283,7 +283,7 @@ describe('TEST-W-01 (I) · AC-W-01, FR-32, BR-21, D-31, D-35: starting a tournam
     expect(res.body.matches[2].result).toEqual({ aWins: 2, bWins: 0, draws: 0 })
     expect(res.body.matches[0].result).toBeNull()
     expect(res.body.standings).toHaveLength(5)
-    expect(Object.keys(res.body.standings[0]).sort()).toEqual(['displayName', 'draws', 'dropped', 'entryId', 'losses', 'points', 'rank', 'wins'])
+    expect(Object.keys(res.body.standings[0]).sort()).toEqual(['displayName', 'draws', 'dropped', 'entryId', 'gw', 'losses', 'ogw', 'omw', 'points', 'rank', 'wins'])
     expect(res.body.standings.map((s: { rank: number }) => s.rank)).toEqual([1, 2, 3, 4, 5])
     expect(res.body.standings[0]).toMatchObject({ points: 3, wins: 1 }) // the bye is a win: the player with it leads
     expect(JSON.stringify(res.body)).not.toMatch(/@|participantId|registrationId/)

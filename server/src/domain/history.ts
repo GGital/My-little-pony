@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { now } from '../clock.js'
 import type { Actor } from './actor.js'
 import { summarySelect, toSummary } from './events.read.js'
+import { loadTournament } from './tournament/tournament.js'
 
 /** Page size is fixed at 20 (Sprint 3 contracts §4, E-22). */
 export const HISTORY_PAGE_SIZE = 20
@@ -44,16 +45,19 @@ export async function listMyHistory(db: PrismaClient, actor: Actor, page: number
   const ids = rows.map((r) => r.registrationId)
   const found = await db.registration.findMany({
     where: { id: { in: ids }, participantId: actor.id },
-    select: { id: true, event: { select: { ...summarySelect, cancelReason: true } } },
+    select: { id: true, tournamentEntry: { select: { id: true } }, event: { select: { ...summarySelect, cancelReason: true, tournamentStatus: true } } },
   })
   const byId = new Map(found.map((r) => [r.id, r.event]))
+  const placings = await finishedPlacings(db, found)
   const items = rows.map((r) => {
-    const { cancelReason, ...event } = byId.get(r.registrationId)!
+    const { cancelReason, tournamentStatus: _status, ...event } = byId.get(r.registrationId)!
     return {
       registrationId: r.registrationId,
       finalStatus: r.finalStatus,
       event: toSummary(event),
       cancelReason: r.finalStatus === 'EVENT_CANCELLED' ? cancelReason : null,
+      /** Feature-X: the placing in a finished tournament the player was in, otherwise null (contracts §8, E-22). */
+      placing: placings.get(r.registrationId) ?? null,
     }
   })
   return { items, meta: { page, pageSize: HISTORY_PAGE_SIZE, totalItems } }
@@ -70,4 +74,21 @@ async function countHistory(db: PrismaClient, actor: Actor, at: Date): Promise<n
     ) latest
     WHERE latest."status" IN ('CANCELLED', 'EVENT_CANCELLED') OR latest."endAt" <= ${at}`
   return row?.total ?? 0
+}
+
+/** The placing of each registration that has an entry in a FINISHED tournament, from the stored results (Feature-X). */
+async function finishedPlacings(
+  db: PrismaClient,
+  found: { id: number; tournamentEntry: { id: number } | null; event: { id: number; tournamentStatus: string | null } }[],
+): Promise<Map<number, { rank: number; of: number }>> {
+  const placings = new Map<number, { rank: number; of: number }>()
+  const cache = new Map<number, Awaited<ReturnType<typeof loadTournament>>>()
+  for (const r of found) {
+    if (r.event.tournamentStatus !== 'FINISHED' || !r.tournamentEntry) continue
+    if (!cache.has(r.event.id)) cache.set(r.event.id, await loadTournament(db, r.event.id))
+    const data = cache.get(r.event.id)!
+    const row = data.standings.find((s) => s.id === r.tournamentEntry!.id)
+    if (row) placings.set(r.id, { rank: row.rank, of: data.entries.length })
+  }
+  return placings
 }

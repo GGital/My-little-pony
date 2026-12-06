@@ -6,11 +6,12 @@ import { ownedEventWhere } from '../actor.js'
 import { recordEventChange } from '../changes.js'
 import { summarySelect, toSummary, type EventSummary } from '../events.read.js'
 import { pairRound, type PairingEntry, type PairingHistory } from './pairing.js'
-import { computeStandings, decideStart, defaultRounds, maxRounds, type StandingRow } from './rules.js'
+import { decideStart, defaultRounds, maxRounds, validateResult, type ResultInput } from './rules.js'
 import { newSeed } from './seed.js'
+import { standings as rankStandings, type RankedStanding } from './standings.js'
 
 /**
- * E-26, E-27, E-29 and E-31 (Sprint 3 contracts §7). Every write takes the event row lock first (SDS §4.3a), so two
+ * E-26, E-27, E-29 and E-31 (Sprint 3 contracts §7), and E-28 and E-30 (§8). Every write takes the event row lock first (SDS §4.3a), so two
  * "pair the next round" clicks can never make two rounds. Another organizer's event, entry or a missing id are the same
  * 404 (D-08, BR-14).
  */
@@ -25,7 +26,20 @@ export type TournamentMatchView = {
   b: TournamentPlayer | null
   result: { aWins: number; bWins: number; draws: number } | null
 }
-export type StandingView = { rank: number; entryId: number; displayName: string; points: number; wins: number; losses: number; draws: number; dropped: boolean }
+export type StandingView = {
+  rank: number
+  entryId: number
+  displayName: string
+  points: number
+  wins: number
+  losses: number
+  draws: number
+  dropped: boolean
+  /** Tiebreakers as percentages to four decimal places (BR-24, D-34). */
+  omw: number
+  gw: number
+  ogw: number
+}
 /** The TournamentView of contracts §7: where the tournament is, the current round's tables and the standings. */
 export type TournamentView = {
   event: EventSummary
@@ -41,6 +55,8 @@ export type TournamentView = {
   candidates: { registrationId: number; displayName: string }[]
   matches: TournamentMatchView[]
   standings: StandingView[]
+  /** Rank 1 once the tournament is FINISHED (Feature-X), otherwise null. */
+  winner: TournamentPlayer | null
 }
 
 type LockedEvent = {
@@ -70,6 +86,17 @@ async function lockOwnedEntryEvent(tx: Tx, actor: Actor, entryId: number): Promi
   if (!event) throw new HttpError('NOT_FOUND')
   return event
 }
+/** The event of one of the caller's matches, locked FOR UPDATE; the match id is not the event's, so another organizer's match is a 404. */
+async function lockOwnedMatchEvent(tx: Tx, actor: Actor, matchId: number): Promise<LockedEvent> {
+  const [event] = await tx.$queryRaw<LockedEvent[]>`
+    SELECT e.id, e."type", e."status", e."tournamentStatus", e."tournamentRounds", e."startAt", e."endAt"
+    FROM "Event" e
+    JOIN "TournamentRound" r ON r."eventId" = e.id
+    JOIN "Match" m ON m."roundId" = r.id
+    WHERE m.id = ${matchId} AND e."organizerId" = ${actor.id} FOR UPDATE OF e`
+  if (!event) throw new HttpError('NOT_FOUND')
+  return event
+}
 /** The checks E-27 and E-29 share, in contract order: cancelled → not a tournament → not running. */
 function requireRunning(event: LockedEvent) {
   if (event.status === 'CANCELLED') throw new HttpError('ALREADY_CANCELLED')
@@ -86,13 +113,15 @@ async function load(tx: Tx, eventId: number) {
   entries.sort((x, y) => x.registration.createdAt.getTime() - y.registration.createdAt.getTime() || x.registration.id - y.registration.id)
   const rounds = await tx.tournamentRound.findMany({ where: { eventId }, include: { matches: { orderBy: { table: 'asc' } } }, orderBy: { number: 'asc' } })
   const order = new Map(entries.map((e, i) => [e.id, i + 1]))
-  const standings = computeStandings(
+  const standings = rankStandings(
     entries.map((e) => ({ id: e.id, order: order.get(e.id)!, dropped: e.droppedAt !== null })),
     rounds.flatMap((r) => r.matches.map((m) => ({ a: m.entryAId, b: m.entryBId, aWins: m.aWins, bWins: m.bWins, draws: m.draws }))),
   )
   return { entries, rounds, order, standings }
 }
-type Loaded = Awaited<ReturnType<typeof load>>
+export type Loaded = Awaited<ReturnType<typeof load>>
+/** The entries, rounds and ranked standings of an event, for the player view (E-32) and the History placing (E-22). */
+export const loadTournament = load
 
 /** The active entries, with their points, ready for `pairRound`, and the history of the rounds so far. */
 function pairingInputs({ entries, rounds, order, standings }: Loaded, without?: number): { entries: PairingEntry[]; history: PairingHistory } {
@@ -139,7 +168,8 @@ async function buildView(tx: Tx, eventId: number): Promise<TournamentView> {
     roundComplete: current ? current.matches.every((m) => m.aWins !== null) : null,
     candidates,
     matches,
-    standings: data.standings.map((s: StandingRow) => ({ rank: s.rank, entryId: s.id, displayName: names.get(s.id)!, points: s.points, wins: s.wins, losses: s.losses, draws: s.draws, dropped: s.dropped })),
+    standings: data.standings.map((s: RankedStanding) => ({ rank: s.rank, entryId: s.id, displayName: names.get(s.id)!, points: s.points, wins: s.wins, losses: s.losses, draws: s.draws, dropped: s.dropped, omw: s.omw, gw: s.gw, ogw: s.ogw })),
+    winner: status === 'FINISHED' && data.standings[0] ? player(data.standings[0].id) : null,
   }
 }
 
@@ -250,4 +280,40 @@ export async function getTournament(db: PrismaClient, actor: Actor, eventId: num
   if (!event) throw new HttpError('EVENT_NOT_FOUND')
   if (event.type !== 'TOURNAMENT') throw new HttpError('NOT_A_TOURNAMENT')
   return buildView(db, eventId)
+}
+
+/**
+ * E-28: saves the games of one match (BR-23). Allowed while the tournament runs, for the tables of the current round only,
+ * as often as needed; a bye's result is fixed. The event row lock makes this and "pair the next round" take turns, so a
+ * result can never be saved into a round that was closed a moment before.
+ */
+export async function reportResult(db: PrismaClient, actor: Actor, matchId: number, input: ResultInput): Promise<TournamentView> {
+  const check = validateResult(input)
+  if (!check.ok) throw new HttpError('VALIDATION_FAILED', [{ field: check.field, message: check.message }])
+  return db.$transaction(async (tx) => {
+    const event = await lockOwnedMatchEvent(tx, actor, matchId)
+    requireRunning(event)
+    const match = await tx.match.findUniqueOrThrow({ where: { id: matchId }, include: { round: { select: { number: true } } } })
+    const current = await tx.tournamentRound.findFirstOrThrow({ where: { eventId: event.id }, orderBy: { number: 'desc' }, select: { number: true } })
+    if (match.entryBId === null || match.round.number < current.number) throw new HttpError('ROUND_LOCKED')
+    await tx.match.update({ where: { id: matchId }, data: { ...check.value, reportedAt: now(), reportedById: actor.id } })
+    return buildView(tx, event.id)
+  }, TX)
+}
+
+/**
+ * E-30: after the final round is complete, the tournament is FINISHED with its winner (rank 1), and nothing can change any
+ * more (FR-35). Before the final round, or with a result missing, it is ROUND_NOT_COMPLETE.
+ */
+export async function finishTournament(db: PrismaClient, actor: Actor, eventId: number): Promise<TournamentView> {
+  return db.$transaction(async (tx) => {
+    const event = await lockOwnedEvent(tx, actor, eventId)
+    requireRunning(event)
+    const current = await tx.tournamentRound.findFirstOrThrow({ where: { eventId }, orderBy: { number: 'desc' }, include: { matches: true } })
+    if (current.number < event.tournamentRounds! || current.matches.some((m) => m.aWins === null)) throw new HttpError('ROUND_NOT_COMPLETE')
+    const at = now()
+    await tx.event.update({ where: { id: eventId }, data: { tournamentStatus: 'FINISHED', tournamentFinishedAt: at } })
+    await recordEventChange(tx, { eventId, changedById: actor.id, field: 'status', oldValue: 'RUNNING', newValue: 'FINISHED', changedAt: at })
+    return buildView(tx, eventId)
+  }, TX)
 }
