@@ -15,6 +15,7 @@ import { Dashboard as OrganizerDashboard } from '../pages/organizer/Dashboard';
 import { AttendanceReport } from '../pages/organizer/AttendanceReport';
 import { Summary } from '../pages/organizer/Summary';
 import { Tournament } from '../pages/organizer/Tournament';
+import { MyTournament } from '../pages/MyTournament';
 import { Registrations } from '../pages/organizer/Registrations';
 import { StoreProfile } from '../pages/organizer/StoreProfile';
 
@@ -35,6 +36,14 @@ export const AppRoutes: React.FC = () => {
           element={
             <RequireRole role="PARTICIPANT">
               <MyEvents />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/me/registrations/:id/tournament"
+          element={
+            <RequireRole role="PARTICIPANT">
+              <MyTournament />
             </RequireRole>
           }
         />

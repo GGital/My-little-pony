@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { EMAIL, resetSeed, signIn } from '../sprint-1/helpers'
+import { EMAIL, resetSeed, signIn, signOut } from '../sprint-1/helpers'
 
 // TEST-X-07 (E2E) · JRN-08 · AC-X-07 (Sprint 3 contracts §8, §13; NFR-08, NFR-10). EV-11 "Swiss Demo Cup" (Dragon's Den, in
 // progress, Mint, Ploy, Boss and Nok checked in). The owner starts one round, enters both results with the quick buttons,
@@ -47,8 +47,7 @@ test.describe('TEST-X-07 (E2E) JRN-08 results, standings and the winner', () => 
     // The player's own page: a player of the tournament sees the final placing and nothing of the others.
     const view = await (await page.request.get(`/api/organizer/events/${EV11}/tournament`)).json()
     expect(view.status).toBe('FINISHED')
-    await page.getByTestId('user-menu-btn').click()
-    await page.getByRole('menuitem', { name: /sign out/i }).click()
+    await signOut(page)
     await signIn(page, EMAIL.mint)
     await page.goto('/me/registrations')
     await page.getByRole('link', { name: 'My tournament' }).click()

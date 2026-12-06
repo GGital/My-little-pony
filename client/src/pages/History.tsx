@@ -8,6 +8,7 @@ import { Icon } from '../components/Icon'
 import { Loading } from '../components/Loading'
 import { EVENT_TABS, PageTop } from '../components/PageTop'
 import { Pagination } from '../components/Pagination'
+import { ordinal } from '../utils/ordinal'
 import './History.css'
 
 type FinalStatus = 'ATTENDED' | 'NO_SHOW' | 'CANCELLED' | 'EVENT_CANCELLED'
@@ -16,6 +17,8 @@ interface HistoryItem {
   finalStatus: FinalStatus
   event: EventSummary
   cancelReason: string | null
+  /** Feature-X: the placing in a finished tournament the player was in (contracts §8, E-22). */
+  placing?: { rank: number; of: number } | null
 }
 interface HistoryPage {
   items: HistoryItem[]
@@ -92,7 +95,17 @@ export const History: React.FC = () => {
             <ul className="stack history__list">
               {data.items.map((item) => (
                 <li key={item.registrationId}>
-                  <EventCard event={item.event} to={`/events/${item.event.id}`} aside={<StatusChip item={item} />} />
+                  <EventCard event={item.event} to={`/events/${item.event.id}`} aside={
+                      <>
+                        <StatusChip item={item} />
+                        {item.placing && (
+                          <span className="chip chip--muted tabular-nums">
+                            {ordinal(item.placing.rank)} of {item.placing.of}
+                          </span>
+                        )}
+                      </>
+                    }
+                  />
                 </li>
               ))}
             </ul>

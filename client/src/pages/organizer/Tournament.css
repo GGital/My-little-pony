@@ -99,3 +99,54 @@
     display: none !important;
   }
 }
+
+/* Feature-X (Sprint 3): the result control under the round table, and the winner line. */
+.trn__results {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+}
+.trn__result {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.trn__result legend {
+  padding: 0 0.5rem;
+  font: 600 1rem var(--font-body);
+  color: var(--text);
+}
+.trn__steppers,
+.trn__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+.trn__quick {
+  margin-top: 0.75rem;
+}
+.trn__stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.trn__stepper input {
+  width: 5rem;
+  font-variant-numeric: tabular-nums;
+}
+.trn__quick .btn-soft {
+  min-width: 3.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.trn__winner {
+  margin: 1rem 0 0;
+  font: 700 1.75rem var(--font-heading);
+}
+.trn__standings th,
+.trn__standings td {
+  white-space: nowrap;
+}
