@@ -1,0 +1,62 @@
+/* Store logo tile (Sprint 3 Feature-V, design-direction §5.4). Feature-local, as AGENTS.md §4 asks; tokens come from theme.css. */
+.store-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--primary-tint);
+  color: var(--primary-hover);
+  font: 700 18px var(--font-heading);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  user-select: none;
+}
+.store-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.store-logo--sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 12px;
+  vertical-align: middle;
+}
+.store-logo--md {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  font-size: 22px;
+}
+.store-logo--lg {
+  width: 80px;
+  height: 80px;
+  border-radius: 18px;
+  font-size: 28px;
+}
+.store-logo--xl {
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+  font-size: 32px;
+}
+
+/* On the event page the logo overlaps the banner with a white ring (the prototype's "dealt over the edge"). */
+.store-logo--ring {
+  box-shadow: 0 0 0 4px var(--surface), 0 6px 18px rgba(7, 27, 43, 0.22);
+}
+
+/* Phones use the 64 px tile on the event page. */
+@media (max-width: 767.98px) {
+  .store-logo--lg.store-logo--responsive {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    font-size: 22px;
+    box-shadow: 0 0 0 3px var(--surface), 0 4px 14px rgba(7, 27, 43, 0.22);
+  }
+}

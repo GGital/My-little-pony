@@ -1,0 +1,32 @@
+{
+  "id": "S3-06-A1-api",
+  "side": "after",
+  "action": "Quantum Cards: PUT /api/organizer/store/logo with a PNG, a GIF and a 100 × 100 PNG; GET the stored picture",
+  "expected": "After: 200 {logoUrl}; 415 UNSUPPORTED_MEDIA_TYPE; 422 IMAGE_TOO_SMALL; the picture is image/webp with X-Content-Type-Options: nosniff; E-23 and E-05 carry the URL, never the key",
+  "actual": {
+    "put": {
+      "status": 200,
+      "keys": [
+        "logoUrl"
+      ]
+    },
+    "gif": {
+      "status": 415,
+      "code": "UNSUPPORTED_MEDIA_TYPE"
+    },
+    "tiny": {
+      "status": 422,
+      "code": "IMAGE_TOO_SMALL"
+    },
+    "served": {
+      "status": 200,
+      "contentType": "image/webp",
+      "nosniff": "nosniff"
+    },
+    "e23HasLogoUrl": true,
+    "e05StoreHasLogoUrl": true,
+    "anyKeyLeaked": false
+  },
+  "time": "2026-12-04T17:47:58.385Z",
+  "commit": "2117d90"
+}

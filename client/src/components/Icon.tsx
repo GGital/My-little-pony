@@ -61,6 +61,14 @@ const PATHS = {
       <path d="M9.5 8.5h5M9.5 12h5" />
     </>
   ),
+  image: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <circle cx="9" cy="10" r="1.8" />
+      <path d="M20.5 16l-4.5-4.5L8 19.5" />
+    </>
+  ),
+  upload: <path d="M12 16V4.5M7.5 9L12 4.5 16.5 9M4.5 19.5h15" />,
   compass: (
     <>
       <circle cx="12" cy="12" r="8.5" />

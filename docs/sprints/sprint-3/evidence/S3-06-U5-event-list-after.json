@@ -1,0 +1,12 @@
+{
+  "id": "S3-06-U5-event-list",
+  "side": "after",
+  "action": "A visitor opens /events",
+  "expected": "After: a small logo (or initials) before the venue on each card",
+  "actual": {
+    "logos": 6
+  },
+  "time": "2026-12-04T17:47:57.394Z",
+  "commit": "2117d90",
+  "screenshot": "S3-06-U5-event-list-after.png"
+}
