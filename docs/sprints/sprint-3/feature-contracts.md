@@ -619,6 +619,76 @@ with a caption; percentages use tabular figures; results are announced in the li
 
 ---
 
+## 8a. Feature-Y — Organizer Dashboard Filters and a Readable Summary (S3-12)
+
+**Links:** FR-07, FR-24; NFR-08, NFR-10, NFR-11 · Depends on: Feature-E (E-07), Feature-R · Issue S3-12 *(added after
+the v0.3 contracts: the team asked on 5 Dec for an easier way to manage published events and for Summary figures that
+sit next to their labels)*
+
+**Behaviour**
+1. `/organizer` keeps its list and gains a **Filter your events** form above it, shown only when the organizer owns at
+   least one event. Filtering runs in the page on the list E-07 already returns (it is not paged), and every control
+   applies as soon as it changes (no submit button):
+   - **Search**: events whose title, venue or city contains the text (case-insensitive, at most 100 characters);
+   - **Status**: All statuses · Draft · Published (all) · Upcoming · In progress · Ended · Cancelled. Published (all)
+     is Upcoming + In progress + Ended;
+   - **Game**: All games · the seven games of Feature-U; **Event type**: All types · Casual · Tournament · Release;
+   - **From** and **To**: native date inputs, Bangkok days of `startAt`, both included (D-22), with four presets that
+     fill them: **This week** (Monday to Sunday), **This month**, **Next 30 days** (today … today + 29) and **Past**
+     (no start, to yesterday);
+   - **Sort**: Start, earliest first (default, the order E-07 sends) · Start, latest first · Title A–Z · Fewest seats
+     left (then earliest start).
+2. All filters combine with AND. The page says how many it shows ("Showing 3 of 11 events", a status region), lists
+   each active filter as a chip with a remove button, and offers **Clear all**.
+3. With filters on and nothing left, the list is replaced by "No events match these filters" with a **Clear filters**
+   button. An organizer with no events at all still sees "Create your first event" and no filter form.
+4. The filters are in the URL (`?q&status&game&type&from&to&sort`, a default is left out), so a reload, a link and the
+   back button keep them. Values the page does not know are ignored. A start date after the end date shows "The end
+   date must be on or after the start date." under To and the dates are not applied.
+5. E-07 items gain `phase` (below), so the page never compares times itself (NFR-11). A card shows "In progress" or
+   "Ended" instead of "Published" when that is the phase; an upcoming event still reads "Published".
+6. **Publish** works from a filtered list. After it, the row takes the filters again (a draft leaves a Draft-only
+   list) and focus moves to the result count, so a keyboard user is not left on a button that has gone.
+7. **Summary** (Feature-R) shows its six figures as tiles, the label directly above the value in the same box, two
+   tiles a row at 390 px and more as the width allows. The per-event table keeps its columns, but they take only the
+   width they need, so a title, its start and its two rates stay close; a seats-filled bar sits beside the percentage.
+   Every figure, caption, table and request of Feature-R is unchanged (AC-R-01 … 05 hold as written).
+
+**Rules, validation, boundaries**
+- `phase` is `DRAFT` when the status is `DRAFT`, otherwise `eventPhase` of §0.1 on the server clock: `UPCOMING`
+  below `startAt`, `IN_PROGRESS` from `startAt` to just before `endAt`, `ENDED` from `endAt`, and `CANCELLED`.
+- The date range compares the Bangkok day of `startAt` with `From` and `To` as strings (`YYYY-MM-DD`). "Today" for the
+  presets is the Bangkok day, as on the Summary page; it only chooses dates and decides nothing about an event.
+- A preset is shown as pressed (`aria-pressed`) while the two dates equal it.
+- Sorting never changes E-07; it is a copy sorted in the page.
+
+**Permissions:** organizers; always only the caller's events (BR-14). E-07 is unchanged for participants (403) and
+visitors (401).
+
+**UI:** every control has a visible label; the form is a `search` landmark named "Filter your events"; chips and
+presets are buttons reachable by Tab; the count is a polite live region; the empty state is not announced as an
+error; no page-level horizontal scroll at 390, 768 and 1440 px; contrast as the theme.
+
+**API**
+
+| # | Request | Success | Failures |
+|---|---|---|---|
+| E-07 | `GET /api/organizer/events` *(changed)* | `200 { items: [ …EventSummary, "+phase": "DRAFT \| UPCOMING \| IN_PROGRESS \| ENDED \| CANCELLED" ] }`, still unpaged, `startAt` then `id` | 401 · 403 |
+
+**Data:** no new fields or migrations.
+
+| AC | Given | When | Then |
+|---|---|---|---|
+| **AC-Y-01** | Quantum Cards owns a draft, an upcoming, an in-progress, an ended and a cancelled event; the clock is exactly `startAt` of one and exactly `endAt` of another | E-07 | each item carries `phase` `DRAFT`, `UPCOMING`, `IN_PROGRESS`, `ENDED`, `CANCELLED`; at `startAt` it is `IN_PROGRESS`, at `endAt` it is `ENDED`; the order and the other fields are those of before; no other organizer's event appears |
+| **AC-Y-02** | an organizer list holding every status, phase, game and type, on several Bangkok days (one at 23:30 and one at 00:30 across midnight) | the filter rules: each status, game, type and search text; a range; two filters together; each sort | only the matching events remain, in the chosen order; Published (all) is the three live phases; the 23:30 event counts on its Bangkok day; search matches title, venue and city, ignoring case; presets compute the Bangkok week, month, next 30 days and past |
+| **AC-Y-03** | the dashboard in the browser, with a fetch stub | choose filters; type a search; remove one chip; Clear all; match nothing; set From after To; reload with the filters in the URL; Publish a draft under Draft | the count, chips and list follow every change; "No events match these filters" with Clear filters shows when nothing matches and "Create your first event" only when there are no events; the reversed range shows its message and is not applied; the URL holds the filters and reopens with them; the published row leaves the Draft list and focus is on the count |
+| **AC-Y-04** | the Summary page of Feature-R | open it with data; at 390 / 768 / 1440 px | each figure's value sits in the same tile as its label, under it (the value's top is within 40 px of the label's bottom, in the label's column); 2 tiles per row at 390 px; the per-event table is not stretched to the page width; the tables, captions and row headers of AC-R-05 are unchanged |
+| **AC-Y-05** | the dashboard (with filters on) and the Summary page, in the real browser | axe scan; Tab through the filters; 390 / 768 / 1440 px | 0 serious or critical issues; every control has a name and is reached in reading order; `scrollWidth ≤ innerWidth` at all three widths |
+
+**Planned tests:** TEST-Y-01 … 05 (U, I, C, E2E).
+
+---
+
 ## 9. SR-05 — Responsive Layout and Accessibility (full)
 
 **Links:** NFR-08 (all screens), NFR-10 · Depends on: Feature-C · Issue S3-07
@@ -708,6 +778,8 @@ sprints on the `v1.0.0` candidate. The traceability matrix gets each requirement
 | Feature-P | Check-ins become tournament entries; check-in stays possible after the start, but a late player is not entered (D-31) | TEST-W-01 |
 | SR-02, TEST-SR2-03 / 04 | Route table and new codes | Rows added |
 | SR-08 | Check-in and undo are recorded | TEST-P-01, P-03 |
+| Feature-E, E-07 *(S3-12)* | Items gain `phase`; the Dashboard filters its list | TEST-E-01 still green; TEST-Y-01 … 03 |
+| Feature-R, Summary page *(S3-12)* | Figures drawn as tiles; per-event table narrower. No figure, request or AC changes | TEST-R-05 still green; TEST-Y-04 |
 
 ## 13. Journeys (E2E, on the release candidate)
 
@@ -736,6 +808,8 @@ sprints on the `v1.0.0` candidate. The traceability matrix gets each requirement
 | Feature-X *(CH-12)* | AC-X-01 … 07 | 7 |
 | **Total** | | **53** |
 
+S3-12 adds Feature-Y, AC-Y-01 … 05 (5 ACs; the total above is the v0.3 count of 53, so 58 with Feature-Y).
+
 Requirements established in Sprint 3 ([`../plan.md`](../plan.md) §5): FR-21, FR-22, FR-23, FR-24, FR-25, FR-31,
 FR-32 … FR-37 · BR-18 … BR-24 · NFR-10, NFR-12, NFR-16, NFR-17, NFR-18 (24). FR-30 (logo part) and NFR-08 (all screens) are completed
 here. Each one is linked to at least one AC above.
@@ -756,4 +830,5 @@ here. Each one is linked to at least one AC above.
 | S3-02 | 3 Dec 2026 | S3-02: §0.2 and §2 Rules: the E-20 `AttendanceReport` gains `cancelReason` (the owner's reason, `null` unless `phase` is `CANCELLED`), because AC-Q-03 and TEST-Q-03 require the report to show the reason and the shape had no field for it (decided with the team on 3 Dec: one request, the API test can assert it); on a cancelled event `fillRate` is `null` as well as `attendanceRate` ("both rates"). No AC changes | Team (AI-assisted) |
 | S3-03 | 4 Dec 2026 | S3-03: §3 Rules: the range length counts both end days (366 is the longest, 367 is `400`) and the default range is today − 29 … today; AC-R-01: the Given's per-event attendance was 8/10, 3/5, 0/0, which cannot go with fills of 75%, 50% and 100% (an ended event's active seats are its checked-in plus its no-shows, so a 100% fill cannot have 0/0), so it reads 5/6, 3/5, 3/4: the same 11 of 15 in total, the same fills and the same expected numbers. No expected result changes | Team (AI-assisted) |
 | S3-10 | 4 Dec 2026 | S3-10: §0.2 E-08's `event` gains `type` and the `TournamentView` shape is written down; §0.4 adds `409 PAIRING_IMPOSSIBLE` and `422 ROUNDS_OUT_OF_RANGE` (the contract named a 422 for rounds out of range but no code); §7 Behaviour 5 (decided with Phattaratorn on 4 Dec): a drop is allowed at any time, an open match of the dropped entry is won 2–0 by the other player, and a drop that leaves no pairing without a rematch is refused; Behaviour 6: the largest point gap is the smallest that allows a pairing, the bye also needs a pairing, and ranking is points then registration until S3-11; E-26 refuses an event that has ended as not in progress; Data: the migration folder has a timestamp name. No AC changes | Team (AI-assisted) |
+| S3-12 | 5 Dec 2026 | S3-12: new §8a Feature-Y (organizer Dashboard filters and a tile layout for the Summary figures), AC-Y-01 … 05; E-07 items gain `phase`; two rows in §12. No earlier AC changes | Team (AI-assisted) |
 | S3-06 | 5 Dec 2026 | S3-06: §6: the migration folder is `20261205090000_s3-06_media` (AGENTS.md §4) and the three variables are in SDS §9.1; the error order is 401, 403 role, 403 Origin, 400 path, 413, 404, 409, 415, 400 `IMAGE_UNREADABLE`, 422 `IMAGE_TOO_SMALL` (an oversized body is read before the owner check, so 413 comes before 404 for it); `E-23` (`GET /organizer/store`) gains `logoUrl`; the "N upcoming events" in the Remove question is counted in the browser from E-07 (not cancelled, not started); the browser resize note is "Resized from X MB to Y MB"; after the first deployed check, pictures are answered by the app at `/media/<key>` (a bucket URL cannot send `nosniff`), the bucket is private and `MEDIA_BASE_URL` is the service's `/media`. No AC changes | Team (AI-assisted) |
