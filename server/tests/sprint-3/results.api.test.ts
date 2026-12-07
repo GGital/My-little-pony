@@ -215,6 +215,7 @@ describe('TEST-X-01 (I) E-28 enter a result (AC-X-01, FR-34, BR-23)', () => {
       expect(res.body.error.details.map((d: { field: string }) => d.field)).toContain(field)
     }
     expect((await result(id, { aWins: 3, bWins: 3, draws: 0 })).body.error.details[0].message).toBe('Enter between 1 and 5 games.')
+    expect((await result(id, { aWins: 2, bWins: 0 })).body.error.details[0].message).toBe('Enter a whole number from 0 to 3.') // not a raw zod message
     expect(await fingerprint(b.eventId)).toBe(before)
   })
 

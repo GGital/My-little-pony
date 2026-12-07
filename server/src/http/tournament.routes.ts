@@ -12,7 +12,7 @@ import { parseId, validate } from './validate.js'
 /** E-26 takes an optional whole number of rounds; a number outside 1 … the maximum is a 422 once the players are known. */
 const startBody = z.object({ rounds: z.number().int().optional() }).strict()
 /** E-28: the three counts. Whole-number and 0–3 checks are BR-23's, in `validateResult`; here only the shape is fixed. */
-const resultBody = z.object({ aWins: z.unknown(), bWins: z.unknown(), draws: z.unknown() }).strict()
+const resultBody = z.object({ aWins: z.unknown().optional(), bWins: z.unknown().optional(), draws: z.unknown().optional() }).strict()
 /** E-27, E-29 and E-30 take no input: the body is `{}` or absent. */
 const emptyBody = z.object({}).strict()
 
