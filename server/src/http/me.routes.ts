@@ -4,6 +4,7 @@ import { z } from 'zod'
 import type { Config } from '../config.js'
 import { cancelRegistration } from '../domain/registrations.js'
 import { getMyRegistration, listMyRegistrations } from '../domain/me.js'
+import { getMyTournament } from '../domain/tournament/player-view.js'
 import { sendError } from './errors.js'
 import { requireAuth, requireRole } from './guards.js'
 import { requireOrigin } from './origin.js'
@@ -28,6 +29,13 @@ export function meRouter(db: PrismaClient, config: Config) {
     const registration = await getMyRegistration(db, req.actor!, id)
     if (!registration) return sendError(res, 'REGISTRATION_NOT_FOUND')
     res.json(registration)
+  })
+
+  // E-32 (Feature-X, D-32): the player's own table, record and placing, nothing of anybody else.
+  router.get('/me/registrations/:id/tournament', ...participant, async (req, res) => {
+    const id = parseId(req.params.id)
+    if (id === null) return sendError(res, 'INVALID_PATH_PARAMETER')
+    res.json(await getMyTournament(db, req.actor!, id))
   })
 
   // E-16: check order of contracts §5: 401 → 403 role → 403 Origin → 400 (body, path id) → 404 → 409s.

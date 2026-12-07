@@ -283,6 +283,11 @@ export const EventDetail: React.FC = () => {
                   busy={registering}
                 />
               )}
+              {!isCancelled && event.viewer.action === 'REGISTERED' && event.type === 'TOURNAMENT' && event.viewer.registrationId !== null && (
+                <Link to={`/me/registrations/${event.viewer.registrationId}/tournament`} className="btn-soft">
+                  My tournament
+                </Link>
+              )}
               {!isCancelled && event.viewer.action === 'REGISTERED' && event.viewer.canCancel && (
                 <button type="button" className="btn-soft btn-soft--danger" onClick={() => setShowCancelSeat(true)}>
                   Cancel registration

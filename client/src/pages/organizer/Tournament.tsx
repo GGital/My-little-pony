@@ -11,7 +11,7 @@ import { PageTop } from '../../components/PageTop'
 import { NotFoundPage } from '../../routes/pages/NotFoundPage'
 import './Tournament.css'
 
-/** E-31 / E-26 / E-27 / E-29 (Sprint 3 contracts §7). Only this page reads them, so the types live here (AGENTS.md §4). */
+/** E-31 / E-26 / E-27 / E-29 (Sprint 3 contracts §7) and E-28 / E-30 (§8). Only this page reads them, so the types live here (AGENTS.md §4). */
 type Player = { entryId: number; displayName: string }
 type Match = {
   id: number
@@ -20,7 +20,20 @@ type Match = {
   b: Player | null
   result: { aWins: number; bWins: number; draws: number } | null
 }
-type Standing = { rank: number; entryId: number; displayName: string; points: number; wins: number; losses: number; draws: number; dropped: boolean }
+type Standing = {
+  rank: number
+  entryId: number
+  displayName: string
+  points: number
+  wins: number
+  losses: number
+  draws: number
+  dropped: boolean
+  /** Tiebreakers as percentages, four decimals (BR-24); the table shows one. */
+  omw: number
+  gw: number
+  ogw: number
+}
 type TournamentView = {
   event: EventSummary
   status: 'NOT_STARTED' | 'RUNNING' | 'FINISHED'
@@ -32,6 +45,7 @@ type TournamentView = {
   candidates: { registrationId: number; displayName: string }[]
   matches: Match[]
   standings: Standing[]
+  winner: Player | null
 }
 
 /**
@@ -51,6 +65,88 @@ const resultText = (r: Match['result']) => (r === null ? 'No result yet' : `${r.
 const pairedText = (round: number, matches: Match[]) => {
   const byes = matches.filter((m) => m.b === null).length
   return `Round ${round} paired: ${matches.length} tables${byes > 0 ? `, ${byes} bye` : ''}`
+}
+
+/** "55.6%": one decimal, as the contract shows the tiebreakers (compared unrounded on the server). */
+const pct = (v: number) => `${v.toFixed(1)}%`
+
+/** The quick buttons of §8 Behaviour 1: games won by A, by B, and drawn. */
+const QUICK: [number, number, number][] = [[2, 0, 0], [2, 1, 0], [1, 2, 0], [0, 2, 0], [1, 1, 0]]
+
+type Counts = { aWins: number; bWins: number; draws: number }
+
+/**
+ * The result control of one table (FR-34): three steppers and the quick buttons. A quick button saves at once; "Save result"
+ * saves what the steppers show. The steppers start from the saved result and follow it when the view changes.
+ */
+const ResultControl: React.FC<{
+  match: Match & { b: Player }
+  busy: string | null
+  errors: ApiErrorDetail[]
+  onSave: (match: Match, counts: Counts, button: string) => void
+}> = ({ match, busy, errors, onSave }) => {
+  const saved = match.result ?? { aWins: 0, bWins: 0, draws: 0 }
+  const [draft, setDraft] = useState<Record<keyof Counts, string>>({ aWins: String(saved.aWins), bWins: String(saved.bWins), draws: String(saved.draws) })
+  useEffect(() => setDraft({ aWins: String(saved.aWins), bWins: String(saved.bWins), draws: String(saved.draws) }), [saved.aWins, saved.bWins, saved.draws])
+  const key = `result:${match.id}`
+  const field = (name: keyof Counts, label: string) => (
+    <div className="trn__stepper">
+      <label htmlFor={`${key}:${name}`} className="lbl">
+        {label}
+      </label>
+      <input
+        id={`${key}:${name}`}
+        type="number"
+        min={0}
+        max={3}
+        value={draft[name]}
+        onChange={(e) => setDraft({ ...draft, [name]: e.target.value })}
+        {...fieldErrorProps(name, errors)}
+      />
+    </div>
+  )
+  const saving = busy === key
+  return (
+    <fieldset className="trn__result">
+      <legend>
+        Result for table {match.table}: {match.a.displayName} v {match.b.displayName}
+      </legend>
+      <div className="trn__steppers">
+        {field('aWins', `Games won by ${match.a.displayName}`)}
+        {field('bWins', `Games won by ${match.b.displayName}`)}
+        {field('draws', 'Drawn games')}
+      </div>
+      <div className="trn__quick">
+        {QUICK.map(([a, b, d]) => {
+          const label = `${a}–${b}`
+          return (
+            <button
+              key={label}
+              type="button"
+              className="btn-soft"
+              disabled={busy !== null && busy !== `${key}:${label}`}
+              aria-busy={busy === `${key}:${label}`}
+              onClick={() => onSave(match, { aWins: a, bWins: b, draws: d }, `${key}:${label}`)}
+            >
+              {label}
+            </button>
+          )
+        })}
+        <button
+          type="button"
+          className="btn-soft btn-soft--primary"
+          disabled={busy !== null && !saving}
+          aria-busy={saving}
+          onClick={() => onSave(match, { aWins: Number(draft.aWins), bWins: Number(draft.bWins), draws: Number(draft.draws) }, key)}
+        >
+          Save result
+        </button>
+      </div>
+      {['aWins', 'bWins', 'draws'].map((name) => (
+        <FormFieldError key={name} field={name} details={errors} />
+      ))}
+    </fieldset>
+  )
 }
 
 /** One round as a real table with a caption, the table number first (UX-22). `withResult` is off for the wall print. */
@@ -96,6 +192,7 @@ export const Tournament: React.FC = () => {
   const [rounds, setRounds] = useState('')
   const [fieldErrors, setFieldErrors] = useState<ApiErrorDetail[]>([])
   const [actionError, setActionError] = useState<string | null>(null)
+  const [resultErrors, setResultErrors] = useState<{ matchId: number; details: ApiErrorDetail[] } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [announcement, setAnnouncement] = useState('')
   const pressed = useRef(false) // a second press while one is under way is ignored (the server lock makes it safe anyway)
@@ -105,35 +202,48 @@ export const Tournament: React.FC = () => {
     setRounds(String(view.defaultRounds ?? ''))
   }, [])
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (current: () => boolean = () => true) => {
     setData(null)
     setError(null)
     setNotFound(false)
     try {
-      show(await api.get<TournamentView>(`/api/organizer/events/${id}/tournament`))
+      const view = await api.get<TournamentView>(`/api/organizer/events/${id}/tournament`)
+      if (current()) show(view) // a stale load (StrictMode's first run) must not reset what was typed
     } catch (err) {
+      if (!current()) return
       if (err instanceof ApiError && (err.status === 404 || err.status === 400 || err.code === 'NOT_A_TOURNAMENT')) setNotFound(true)
       else setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
     }
   }, [id, show])
 
   useEffect(() => {
-    load()
+    let current = true
+    load(() => current)
+    return () => {
+      current = false
+    }
   }, [load])
 
   /** Runs one write: busy while it is under way, the new view on success, its message on failure. */
-  const act = async (name: string, run: () => Promise<TournamentView>, announce: (view: TournamentView) => string) => {
+  const act = async (
+    name: string,
+    run: () => Promise<TournamentView>,
+    announce: (view: TournamentView) => string,
+    onInvalid?: (details: ApiErrorDetail[]) => void,
+  ) => {
     if (pressed.current) return
     pressed.current = true
     setBusy(name)
     setActionError(null)
     setFieldErrors([])
+    setResultErrors(null)
     try {
       const view = await run()
       setData(view)
       setAnnouncement(announce(view))
     } catch (err) {
       if (err instanceof ApiError && err.status === 422 && err.details?.length) setFieldErrors(err.details)
+      else if (err instanceof ApiError && err.status === 400 && err.details?.length && onInvalid) onInvalid(err.details)
       else setActionError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
     } finally {
       pressed.current = false
@@ -146,7 +256,7 @@ export const Tournament: React.FC = () => {
     return (
       <>
         <PageTop title="Tournament" />
-        <div className="pbody">{error ? <ErrorState message={error} onRetry={load} /> : <Loading label="Loading the tournament…" />}</div>
+        <div className="pbody">{error ? <ErrorState message={error} onRetry={() => load()} /> : <Loading label="Loading the tournament…" />}</div>
       </>
     )
   }
@@ -213,6 +323,20 @@ export const Tournament: React.FC = () => {
       `drop:${standing.entryId}`,
       () => api.post<TournamentView>(`/api/organizer/tournament-entries/${standing.entryId}/drop`, {}),
       () => `${standing.displayName} dropped`,
+    )
+
+  const save = (match: Match, counts: Counts, button: string) =>
+    act(
+      button,
+      () => api.put<TournamentView>(`/api/organizer/matches/${match.id}/result`, counts),
+      () => `Table ${match.table} result saved: ${match.a.displayName} ${counts.aWins}–${counts.bWins}${counts.draws > 0 ? `–${counts.draws}` : ''} ${match.b!.displayName}`,
+      (details) => setResultErrors({ matchId: match.id, details }),
+    )
+  const finish = () =>
+    act(
+      'finish',
+      () => api.post<TournamentView>(`/api/organizer/events/${event.id}/tournament/finish`, {}),
+      (view) => `Tournament finished. Winner: ${view.winner?.displayName ?? ''}`,
     )
 
   const enoughPlayers = data.maxRounds !== null
@@ -310,9 +434,33 @@ export const Tournament: React.FC = () => {
                 Round {currentRound} of {data.rounds}
               </h2>
               <PairingsTable round={currentRound} matches={data.matches} withResult />
+              {status === 'RUNNING' && (
+                <div className="trn__results">
+                  {data.matches.map(
+                    (m) =>
+                      m.b && (
+                        <div key={m.id}>
+                          <ResultControl
+                            match={{ ...m, b: m.b }}
+                            busy={busy}
+                            errors={resultErrors?.matchId === m.id ? resultErrors.details : []}
+                            onSave={save}
+                          />
+                        </div>
+                      ),
+                  )}
+                </div>
+              )}
+              {status === 'FINISHED' && data.winner && <p className="trn__winner">Winner: {data.winner.displayName}</p>}
               {status === 'RUNNING' &&
                 (lastRound ? (
-                  <p className="trn__help">All {data.rounds} rounds are paired.</p>
+                  <div className="trn__pair">
+                    <p className="trn__help">All {data.rounds} rounds are paired.</p>
+                    <button type="button" className="btn-big trn__button" onClick={finish} disabled={!data.roundComplete || busy !== null} aria-busy={busy === 'finish'}>
+                      {busy === 'finish' ? 'Finishing…' : 'FINISH TOURNAMENT'}
+                    </button>
+                    {!data.roundComplete && <p className="trn__help">Enter every result to finish the tournament.</p>}
+                  </div>
                 ) : (
                   <div className="trn__pair">
                     <button type="button" className="btn-big trn__button" onClick={pair} disabled={!data.roundComplete || busy !== null} aria-busy={busy === 'pair'}>
@@ -333,6 +481,9 @@ export const Tournament: React.FC = () => {
                       <th scope="col">Player</th>
                       <th scope="col">Points</th>
                       <th scope="col">Record</th>
+                      <th scope="col">OMW%</th>
+                      <th scope="col">GW%</th>
+                      <th scope="col">OGW%</th>
                       <th scope="col">Drop</th>
                     </tr>
                   </thead>
@@ -345,6 +496,9 @@ export const Tournament: React.FC = () => {
                         <td className="tabular-nums">
                           {s.wins}–{s.losses}–{s.draws}
                         </td>
+                        <td className="tabular-nums">{pct(s.omw)}</td>
+                        <td className="tabular-nums">{pct(s.gw)}</td>
+                        <td className="tabular-nums">{pct(s.ogw)}</td>
                         <td>
                           {s.dropped ? (
                             <span className="trn__dropped">Dropped</span>

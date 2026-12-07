@@ -30,6 +30,7 @@ export const ERRORS = {
   TOURNAMENT_NOT_RUNNING: { status: 409, message: "The tournament isn't running." }, // Sprint 3 §0.4
   NOT_ENOUGH_PLAYERS: { status: 409, message: 'At least 2 checked-in players are needed.' }, // Sprint 3 §0.4
   ROUND_NOT_COMPLETE: { status: 409, message: 'Enter every result of the current round first.' }, // Sprint 3 §0.4
+  ROUND_LOCKED: { status: 409, message: "This round is closed, so its results can't change." }, // Sprint 3 §0.4 (S3-11)
   NO_ROUNDS_LEFT: { status: 409, message: 'All rounds are paired. Finish the tournament.' }, // Sprint 3 §0.4
   ALREADY_DROPPED: { status: 409, message: 'This player has already dropped.' }, // Sprint 3 §0.4
   PAIRING_IMPOSSIBLE: { status: 409, message: 'The next round cannot be paired without a rematch.' }, // Sprint 3 §0.4 (S3-10)

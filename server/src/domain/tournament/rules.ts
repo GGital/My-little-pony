@@ -58,7 +58,7 @@ export type StandingRow = { rank: number; id: number; points: number; wins: numb
 /**
  * Match points (win 3, draw 1, loss 0, a bye is a win) and the order of play: points, then the earlier registration. A
  * match is won by the side with more games; equal games are a drawn match, 1–1–1 included. Dropped entries keep their row
- * and their place (FR-37). The tiebreakers OMW%, GW% and OGW% come with Feature-X.
+ * and their place (FR-37). The tiebreakers OMW%, GW% and OGW% are in standings.ts (Feature-X).
  */
 export function computeStandings(entries: readonly StandingEntry[], matches: readonly MatchFact[]): StandingRow[] {
   const record = new Map(entries.map((e) => [e.id, { wins: 0, losses: 0, draws: 0 }]))
@@ -90,4 +90,33 @@ export function computeStandings(entries: readonly StandingEntry[], matches: rea
     })
     .sort((x, y) => y.points - x.points || x.order - y.order)
     .map(({ order: _order, ...row }, i) => ({ rank: i + 1, ...row }))
+}
+
+/** The body of E-28 as it arrives: anything, until `validateResult` has looked at it. */
+export type ResultInput = { aWins?: unknown; bWins?: unknown; draws?: unknown }
+export type ResultCounts = { aWins: number; bWins: number; draws: number }
+export type ResultCheck = { ok: true; value: ResultCounts } | { ok: false; field: 'aWins' | 'bWins' | 'draws'; message: string }
+
+/**
+ * BR-23: each count is a whole number from 0 to 3, and the games played add up to 1 … 5. The first field that is wrong
+ * is named; a total outside 1 … 5 is reported on `draws` (Sprint 3 contracts §8, "Rules, validation, boundaries").
+ */
+export function validateResult(input: ResultInput): ResultCheck {
+  for (const field of ['aWins', 'bWins', 'draws'] as const) {
+    const v = input[field]
+    if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 3) {
+      return { ok: false, field, message: 'Enter a whole number from 0 to 3.' }
+    }
+  }
+  const value = { aWins: input.aWins as number, bWins: input.bWins as number, draws: input.draws as number }
+  const total = value.aWins + value.bWins + value.draws
+  if (total < 1 || total > 5) return { ok: false, field: 'draws', message: 'Enter between 1 and 5 games.' }
+  return { ok: true, value }
+}
+
+/** Match points of one match: win 3, draw 1, loss 0. The side with more games wins; equal games, 1–1–1 included, are a draw. */
+export function matchPoints({ aWins, bWins }: ResultCounts): { a: number; b: number } {
+  if (aWins > bWins) return { a: 3, b: 0 }
+  if (aWins < bWins) return { a: 0, b: 3 }
+  return { a: 1, b: 1 }
 }

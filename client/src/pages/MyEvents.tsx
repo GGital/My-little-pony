@@ -9,6 +9,7 @@ import { EventCard } from '../components/EventCard'
 import { Icon } from '../components/Icon'
 import { Notice } from '../components/Notice'
 import { EVENT_TABS, PageTop } from '../components/PageTop'
+import { Link } from 'react-router-dom'
 import { formatEventTime } from '../utils/formatEventTime'
 import './MyEvents.css'
 
@@ -122,11 +123,16 @@ export const MyEvents: React.FC = () => {
                       }
                     />
                     {/* The card is one link, so its button sits under it instead of inside it. */}
-                    {canCancel && (
+                    {(canCancel || (status === 'CHECKED_IN' && event.type === 'TOURNAMENT')) && (
                       <div className="registration-row__actions">
-                        <button type="button" className="btn-soft btn-soft--danger" onClick={() => setCancelling(registration)}>
+                        {status === 'CHECKED_IN' && event.type === 'TOURNAMENT' && (
+                          <Link to={`/me/registrations/${id}/tournament`} className="btn-soft">
+                            My tournament
+                          </Link>
+                        )}
+                        {canCancel && <button type="button" className="btn-soft btn-soft--danger" onClick={() => setCancelling(registration)}>
                           Cancel registration
-                        </button>
+                        </button>}
                       </div>
                     )}
                   </div>

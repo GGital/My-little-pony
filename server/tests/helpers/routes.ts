@@ -40,8 +40,11 @@ export const SPRINT3_ROUTES: RouteRow[] = [
   { id: 'E-25', method: 'PUT', path: '/api/organizer/events/1/banner' },
   { id: 'E-26', method: 'POST', path: '/api/organizer/events/1/tournament/start' },
   { id: 'E-27', method: 'POST', path: '/api/organizer/events/1/tournament/rounds' },
+  { id: 'E-28', method: 'PUT', path: '/api/organizer/matches/1/result' },
   { id: 'E-29', method: 'POST', path: '/api/organizer/tournament-entries/1/drop' },
+  { id: 'E-30', method: 'POST', path: '/api/organizer/events/1/tournament/finish' },
   { id: 'E-31', method: 'GET', path: '/api/organizer/events/1/tournament' },
+  { id: 'E-32', method: 'GET', path: '/api/me/registrations/1/tournament' },
 ]
 
 export const ALL_ROUTES: RouteRow[] = [...SPRINT1_ROUTES, ...SPRINT2_ROUTES, ...SPRINT3_ROUTES]
