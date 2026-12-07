@@ -129,7 +129,7 @@ test (component test or Playwright) · **M** manual check with recorded evidence
 | NFR-09 | Loading, empty, error, field-validation states | Feature-C | Sprint 1 | AC-C-05 · E → **Pass**: TEST-C-05 | 2, 3 |
 | NFR-10 | Keyboard, labels, contrast, 0 serious axe issues | SR-05 | Sprint 3 | AC-SR5-02, AC-SR5-04, AC-Q-05, AC-R-05, AC-X-07 · E (axe), M (keyboard) → **Pass**: TEST-SR5-02 (S3-07, `2bbecbc`), TEST-SR5-04 (S3-07, `9357c33`); **Planned**: TEST-Q-05, TEST-R-05; **Pass**: TEST-X-07 (S3-11, `432c98d`) (Sprint 3 STS) | 2 (theme contrast: AC-C-08 → **Pass**: TEST-C-08, red `ec3e8a0`, green `e671f38`; S2-08 adds edit, store profile and past and cancelled cards) |
 | NFR-11 | UTC storage, Bangkok display, server clock | SR-03 | Sprint 1 | AC-SR3-01 · U → **Pass**: TEST-SR3-01, TEST-SR3-02 | 2, 3 |
-| NFR-12 | < 500 ms p95 with 500 events / 5,000 registrations | SR-06 | Sprint 3 | AC-SR6-01, AC-SR6-02 · M (autocannon, recorded) → **Planned**: TEST-SR6-01, TEST-SR6-02 (Sprint 3 STS) | — |
+| NFR-12 | < 500 ms p95 with 500 events / 5,000 registrations | SR-06 | Sprint 3 | AC-SR6-01, AC-SR6-02 · M (autocannon, recorded) → **Pass**: TEST-SR6-01, TEST-SR6-02 (red `9e78e87`, green `5e9e26f`; `evidence/perf-5e9e26f.txt`) | — |
 | NFR-13 | Environment config, no secrets, health check, Docker-ready | SR-04 | Sprint 1 (design) | AC-SR4-01 · I, M → **Pass**: TEST-SR4-01 | Lab 5 (Docker, CI/CD, GCP) |
 | NFR-14 | Every AC linked to a test; every BR has a negative test | SR-07 | Sprint 1 | AC-SR7-01 · M (traceability review) → **Pass**: TEST-SR7-01 | 2, 3 (at `v1.0.0`: AC-SR7-02 → **Planned**: TEST-SR7-02) |
 | NFR-15 | Schema validation, no state change by GET, text shown as text | SR-02, Feature-C | Sprint 1 | AC-SR2-02, AC-SR2-03, AC-C-06 · I, E → **Pass**: TEST-SR2-02, TEST-SR2-03, TEST-SR2-05, TEST-C-06 | 2, 3 |
@@ -318,4 +318,5 @@ was approved by the TA before any code (D-39).
 | S3-10 | 4 Dec 2026 | FR-32, FR-33, FR-37, BR-21, BR-22 and NFR-18 Pass from S3-10 (red `a9eac53`, green `fc8146b`) | Team (AI-assisted) |
 | S3-04 | 5 Dec 2026 | FR-25 and BR-20 (Feature-S) Pass from S3-04 (red `dd2d772`, green `b2c14a1`) | Team (AI-assisted) |
 | S3-06 | 5 Dec 2026 | FR-30 logo and FR-31 Pass from S3-06 (TEST-V-01 … 05, 07; red `b03009c`, green `4a98485`); NFR-17 Pass for the server rules (TEST-V-01, TEST-V-03); TEST-V-06 Pass on the deployed service (manual, `V-06-64a63a3.txt`) | Team (AI-assisted) |
+| S3-08 | 6 Dec 2026 | NFR-12 Pass from S3-08 (red `9e78e87`, green `5e9e26f`) | Team (AI-assisted) |
 | S3-11 | 7 Dec 2026 | FR-34, FR-35, FR-36, BR-23, BR-24 and the AC-X-07 part of NFR-10 Pass from S3-11 (red `5238671`, green `432c98d`) | Team (AI-assisted) |

@@ -172,3 +172,4 @@ same way it fills its row in `sts.md` §5 and in [`contributions.md`](contributi
 | S3-03 | 4 Dec 2026 | §2: S3-03 Feature-R row | Team (AI-assisted) |
 | S3-10 | 4 Dec 2026 | §2: S3-10 Feature-W row | Team (AI-assisted) |
 | S3-11 | 7 Dec 2026 | §2: S3-11 Feature-X row | Team (AI-assisted) |
+| S3-08 | 6 Dec 2026 | §2: S3-08 SR-06 row | Team (AI-assisted) |

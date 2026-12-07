@@ -533,6 +533,8 @@ Rules:
   one-line message naming the variable (never its value) if `DATABASE_URL` or `APP_ORIGIN` is missing or any value
   is malformed. `NODE_ENV`, `PORT`, `LOG_LEVEL` and `TRUST_PROXY` default to the examples above (`TRUST_PROXY` to 0).
   `DATABASE_URL_TEST` and `SEED_PASSWORD` are read by the tests and the seed script only.
+  `DATABASE_URL_PERF` (SR-06, S3-08) is read by `seed:perf` and `scripts/perf.mjs` only; it is a commented line in `.env.example`, not a row above.
+  The seed refuses it when it equals `DATABASE_URL` or `DATABASE_URL_TEST` or does not name "perf".
 - `index.ts` checks the configuration **before** loading Prisma, because `@prisma/client` reads `server/.env` when
   it is imported and would otherwise hide a missing `DATABASE_URL`.
 - Real values live only in local `.env` files, which `.gitignore` excludes, and in GCP Secret Manager (Lab 5).
@@ -670,3 +672,4 @@ Design points:
 | #122 | 29 Nov 2026 | Inputs line names the current SRS v0.9, features v0.7 and traceability v0.12 | Team (AI-assisted) |
 | S3-10 | 4 Dec 2026 | §6.2: `PAIRING_IMPOSSIBLE` (409) and `ROUNDS_OUT_OF_RANGE` (422) added for Feature-W | Team (AI-assisted) |
 | S3-06 | 5 Dec 2026 | §9.1 and §9.4: `MEDIA_DRIVER`, `MEDIA_BUCKET` and `MEDIA_BASE_URL` move into §9.1 now that `config.ts` and `.env.example` have them; the bucket is `<project>-tcg-event-hub-media`, created by `deploy/deploy.sh`, private; the app answers `/media/<key>` so the `nosniff` header holds (found by the first deployed check, TEST-V-06) | Team (AI-assisted) |
+| S3-08 | 6 Dec 2026 | §9.1: `DATABASE_URL_PERF` for the perf seed and run (read by `seed:perf` and `scripts/perf.mjs` only) | Team (AI-assisted) |
