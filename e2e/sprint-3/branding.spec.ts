@@ -73,7 +73,7 @@ test('a banner added on the edit page shows its preview with the cropped strips 
   await expect(page.getByRole('complementary', { name: 'Registration' })).toBeVisible()
 })
 
-test('a visitor sees the same banner and logo; an event without them shows the playmat and initials', async ({ browser }) => {
+test('JRN-07 — a visitor sees the same banner and logo, and the logo in search; an event without them shows the playmat and initials', async ({ browser }) => {
   const visitor = await browser.newPage()
   await visitor.goto('/events/1')
   await loaded(visitor, '[data-testid="event-banner"] img')
@@ -83,6 +83,11 @@ test('a visitor sees the same banner and logo; an event without them shows the p
   await expect(visitor.locator('.store-logo--lg')).toHaveText('DD')
   await visitor.goto('/events')
   await expect(visitor.locator('.event-card .store-logo--sm img').first()).toBeVisible() // a Quantum Cards event in the list
+  // JRN-07 (contracts §13): "the logo in search". EV-1 is Quantum Cards' event; its card in a search result loads the logo.
+  await visitor.goto('/events?q=Friday%20Night%20Constructed')
+  const card = visitor.locator('.event-card', { hasText: 'Friday Night Constructed' })
+  await expect(card).toHaveCount(1)
+  await loaded(visitor, '.event-card:has-text("Friday Night Constructed") .store-logo--sm img')
   await visitor.close()
 })
 
