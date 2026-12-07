@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url'
 import { Prisma, PrismaClient, type EventFormat, type EventType, type Game, type RegistrationStatus } from '@prisma/client'
 import { hashPassword } from '../src/domain/password.js'
+import { assertPerfDatabase } from './perf-guard.mjs'
 
 // SR-06 (S3-08, contracts §10): fills a SEPARATE database with 20 organizers, 500 events and 5,000 registrations for
 // the performance run (NFR-12). `npm --prefix server run seed:perf`. All values are synthetic.
@@ -14,6 +15,8 @@ export const PERF_EVENTS = 500
 export const PERF_REGISTRATIONS = 5000
 export const PERF_ORGANIZERS = 20
 export const PERF_PARTICIPANTS = 300
+/** The contract's filtered E-04 request (q=store, game=MAGIC, seatsAvailable, page 3) needs rows 41-60 to exist. */
+export const PERF_MIN_FILTER_MATCHES = 41
 export const BUSIEST_ORGANIZER_EMAIL = 'perf-organizer-01@perf.example'
 
 const HOUR = 60 * 60 * 1000
@@ -42,14 +45,7 @@ const KINDS = ['Friday Night', 'Sunday League', 'Store Championship', 'Draft Nig
 const STORES = ['Card Store', 'Hobby Store', 'Game Store', 'Dragon Hall', 'Quantum Corner']
 const CITIES = ['Bangkok', 'Nonthaburi', 'Chiang Mai', 'Phuket', 'Khon Kaen']
 
-export function assertPerfDatabase(env: NodeJS.ProcessEnv = process.env): string {
-  const url = env.DATABASE_URL_PERF
-  if (!url) throw new Error('DATABASE_URL_PERF is not set (see server/.env.example)')
-  if (url === env.DATABASE_URL) throw new Error('DATABASE_URL_PERF must differ from DATABASE_URL')
-  if (url === env.DATABASE_URL_TEST) throw new Error('DATABASE_URL_PERF must differ from DATABASE_URL_TEST')
-  if (!/perf/i.test(url)) throw new Error('DATABASE_URL_PERF must name a perf database or schema (for example schema=tcg_perf)')
-  return url
-}
+export { assertPerfDatabase }
 
 export async function seedPerf(prisma: PrismaClient, password = process.env.SEED_PASSWORD, now = new Date()): Promise<void> {
   if (!password || password.length < 12) throw new Error('SEED_PASSWORD (at least 12 characters) is required')
@@ -118,6 +114,17 @@ export async function seedPerf(prisma: PrismaClient, password = process.env.SEED
         : {}),
     })
   }
+  // Every second upcoming published event is a MAGIC event at a "Store" venue and takes no registrations, so the
+  // filtered E-04 request (q=store, game=MAGIC, seatsAvailable=true) always has a full page 3.
+  const forced = new Set<number>()
+  planned.forEach((e, i) => {
+    if (i > 0 && i % 2 === 0 && e.status === 'PUBLISHED' && e.startAt.getTime() > t0) {
+      forced.add(i)
+      eventData[i]!.game = 'MAGIC'
+      eventData[i]!.venueName = `Card Store ${pad((i % 20) + 1)}`
+    }
+  })
+  if (forced.size < PERF_MIN_FILTER_MATCHES) throw new Error(`seed:perf planned only ${forced.size} filter matches, need ${PERF_MIN_FILTER_MATCHES}`)
   await prisma.event.createMany({ data: eventData })
   const events = await prisma.event.findMany({ orderBy: { id: 'asc' }, select: { id: true } })
 
@@ -151,7 +158,7 @@ export async function seedPerf(prisma: PrismaClient, password = process.env.SEED
     }
   }
   addRegistrations(0, 200)
-  const open = planned.map((e, i) => ({ e, i })).filter(({ e, i }) => i > 0 && e.status !== 'DRAFT')
+  const open = planned.map((e, i) => ({ e, i })).filter(({ e, i }) => i > 0 && e.status !== 'DRAFT' && !forced.has(i))
   while (regs.length < PERF_REGISTRATIONS) {
     const { e, i } = r.pick(open)
     if ((takenBy.get(events[i]!.id)?.size ?? 0) >= Math.min(e.capacity, 40)) continue

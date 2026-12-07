@@ -10,6 +10,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import autocannon from 'autocannon'
+import { assertPerfDatabase } from '../server/prisma/perf-guard.mjs'
 
 const P95_LIMIT_MS = 500
 const DURATION_S = Number(process.env.PERF_DURATION ?? 30)
@@ -172,12 +173,10 @@ async function load(name, path, cookie) {
   check(`${name}: p95 < ${P95_LIMIT_MS} ms`, p95 < P95_LIMIT_MS, `p95 ${p95} ms`)
 }
 
-if (!env.DATABASE_URL_PERF) {
-  console.error('DATABASE_URL_PERF is not set (see server/.env.example)')
-  process.exit(1)
-}
-if (env.DATABASE_URL_PERF === env.DATABASE_URL) {
-  console.error('DATABASE_URL_PERF must differ from DATABASE_URL')
+try {
+  assertPerfDatabase(env)
+} catch (e) {
+  console.error(e.message)
   process.exit(1)
 }
 
@@ -200,7 +199,10 @@ try {
 
   if (up && wantEvents) {
     await load('E-04 no query', '/api/events', null)
-    await load('E-04 filtered', '/api/events?q=store&game=MAGIC&seatsAvailable=true&page=3', null)
+    const filtered = '/api/events?q=store&game=MAGIC&seatsAvailable=true&page=3'
+    const page = await fetch(`${BASE}${filtered}`).then((r) => r.json()).catch(() => ({}))
+    check('E-04 filtered page 3 returns 20 items (not an empty page)', page.items?.length === 20, `${page.items?.length ?? 'no'} items`)
+    await load('E-04 filtered', filtered, null)
   }
   if (up && wantReport) {
     if (eventId && cookie) await load('E-20 attendance', `/api/organizer/events/${eventId}/attendance`, cookie)
@@ -218,7 +220,7 @@ ${p.text}`)
     check('EXPLAIN ANALYZE plans recorded for E-04 and E-21', plans.length >= 3 && plans.every((p) => /Execution Time/.test(p.text)), `${plans.length} plans`)
     // AC-SR6-02: the plans use the (status, startAt) index, or a new index that the migration and SDS §4.1 record.
     const e04 = plans[0]
-    check('the E-04 plan uses the (status, startAt) index or a recorded new index', Boolean(e04?.indexScan || /_idx|_key|_pkey/.test(e04?.text ?? '')), e04?.indexScan ? 'status/startAt index' : 'see the plan')
+    check('the E-04 plan uses Event_status_startAt_idx', Boolean(e04?.indexScan), e04?.indexScan ? 'Event_status_startAt_idx' : 'see the plan')
   }
 } finally {
   server.kill()
