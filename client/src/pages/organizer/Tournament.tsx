@@ -202,20 +202,26 @@ export const Tournament: React.FC = () => {
     setRounds(String(view.defaultRounds ?? ''))
   }, [])
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (current: () => boolean = () => true) => {
     setData(null)
     setError(null)
     setNotFound(false)
     try {
-      show(await api.get<TournamentView>(`/api/organizer/events/${id}/tournament`))
+      const view = await api.get<TournamentView>(`/api/organizer/events/${id}/tournament`)
+      if (current()) show(view) // a stale load (StrictMode's first run) must not reset what was typed
     } catch (err) {
+      if (!current()) return
       if (err instanceof ApiError && (err.status === 404 || err.status === 400 || err.code === 'NOT_A_TOURNAMENT')) setNotFound(true)
       else setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
     }
   }, [id, show])
 
   useEffect(() => {
-    load()
+    let current = true
+    load(() => current)
+    return () => {
+      current = false
+    }
   }, [load])
 
   /** Runs one write: busy while it is under way, the new view on success, its message on failure. */
@@ -250,7 +256,7 @@ export const Tournament: React.FC = () => {
     return (
       <>
         <PageTop title="Tournament" />
-        <div className="pbody">{error ? <ErrorState message={error} onRetry={load} /> : <Loading label="Loading the tournament…" />}</div>
+        <div className="pbody">{error ? <ErrorState message={error} onRetry={() => load()} /> : <Loading label="Loading the tournament…" />}</div>
       </>
     )
   }
