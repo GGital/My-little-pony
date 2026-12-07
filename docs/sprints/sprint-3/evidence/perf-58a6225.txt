@@ -1,0 +1,124 @@
+SR-06 performance run · commit 58a6225 · 2026-12-07T14:05:57.976Z
+machine: AMD Ryzen 7 5800H with Radeon Graphics · 16 cores · 15 GB · win32 10.0.26300 · node v24.19.0
+run: NODE_ENV=production, 30 s, 10 connections per endpoint
+PASS  the perf database holds at least 500 events and 5,000 registrations (NFR-12)  (500 events, 5000 registrations)
+PASS  production server starts on the perf database
+PASS  the busiest organizer signs in
+E-04 no query  GET /api/events
+  requests 23322, 2xx 23322, non-2xx 0, errors 0
+  latency ms: p50 12.4787, p95 16.1208, p99 20.0909
+PASS  E-04 no query: every response is 2xx
+PASS  E-04 no query: p95 < 500 ms  (p95 16.1208 ms)
+PASS  E-04 filtered page 3 returns 20 items (not an empty page)  (20 items)
+E-04 filtered  GET /api/events?q=store&game=MAGIC&seatsAvailable=true&page=3
+  requests 11920, 2xx 11920, non-2xx 0, errors 0
+  latency ms: p50 24.6149, p95 30.2617, p99 34.5372
+PASS  E-04 filtered: every response is 2xx
+PASS  E-04 filtered: p95 < 500 ms  (p95 30.2617 ms)
+E-20 attendance  GET /api/organizer/events/1/attendance
+  requests 31360, 2xx 31360, non-2xx 0, errors 0
+  latency ms: p50 9.2583, p95 12.2212, p99 14.4182
+PASS  E-20 attendance: every response is 2xx
+PASS  E-20 attendance: p95 < 500 ms  (p95 12.2212 ms)
+E-21 summary (366 days)  GET /api/organizer/summary?from=2025-12-07&to=2026-12-07
+  requests 22994, 2xx 22994, non-2xx 0, errors 0
+  latency ms: p50 12.3979, p95 18.6286, p99 21.6423
+PASS  E-21 summary (366 days): every response is 2xx
+PASS  E-21 summary (366 days): p95 < 500 ms  (p95 18.6286 ms)
+
+Plan: E-04 filtered, page 3: the page of events
+Limit  (cost=189897.80..201713.65 rows=1 width=1513) (actual time=135.877..135.881 rows=20 loops=1)
+  Buffers: shared hit=1284
+  ->  Incremental Sort  (cost=12660.07..189897.80 rows=15 width=1513) (actual time=2.648..3.142 rows=60 loops=1)
+        Sort Key: e."startAt", e.id
+        Presorted Key: e."startAt"
+        Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 33kB  Peak Memory: 33kB
+        Buffers: shared hit=1284
+        ->  Nested Loop  (cost=0.27..189897.12 rows=15 width=1513) (actual time=1.598..2.950 rows=61 loops=1)
+              Join Filter: (e.id = "Event".id)
+              Rows Removed by Join Filter: 11267
+              Buffers: shared hit=1275
+              ->  Index Scan using "Event_status_startAt_idx" on "Event" e  (cost=0.27..189764.43 rows=23 width=1513) (actual time=1.347..1.556 rows=65 loops=1)
+                    Index Cond: ((status = 'PUBLISHED'::"EventStatus") AND ("startAt" >= '2026-12-07 14:08:00.098+00'::timestamp with time zone))
+                    Filter: ((game = 'MAGIC'::"Game") AND (ALL (id <> (SubPlan 2).col1)))
+                    Rows Removed by Filter: 18
+                    Buffers: shared hit=1264
+                    SubPlan 2
+                      ->  Materialize  (cost=0.00..4263.08 rows=167 width=4) (actual time=0.003..0.020 rows=34 loops=68)
+                            Buffers: shared hit=1188
+                            ->  Seq Scan on "Event" e2  (cost=0.00..4262.25 rows=167 width=4) (actual time=0.168..1.263 rows=35 loops=1)
+                                  Filter: (capacity <= (SubPlan 1))
+                                  Rows Removed by Filter: 465
+                                  Buffers: shared hit=1188
+                                  SubPlan 1
+                                    ->  Aggregate  (cost=8.48..8.49 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=500)
+                                          Buffers: shared hit=1177
+                                          ->  Index Only Scan using registration_one_active on "Registration" r  (cost=0.28..8.45 rows=10 width=0) (actual time=0.001..0.002 rows=8 loops=500)
+                                                Index Cond: ("eventId" = e2.id)
+                                                Heap Fetches: 208
+                                                Buffers: shared hit=1177
+              ->  Materialize  (cost=0.00..21.38 rows=325 width=4) (actual time=0.000..0.013 rows=174 loops=65)
+                    Buffers: shared hit=11
+                    ->  Seq Scan on "Event"  (cost=0.00..19.75 rows=325 width=4) (actual time=0.024..0.418 rows=331 loops=1)
+                          Filter: (((title)::text ~~* '%store%'::text) OR (("venueName")::text ~~* '%store%'::text) OR ((city)::text ~~* '%store%'::text))
+                          Rows Removed by Filter: 169
+                          Buffers: shared hit=11
+Planning:
+  Buffers: shared hit=309
+Planning Time: 3.782 ms
+JIT:
+  Functions: 27
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 4.241 ms (Deform 1.481 ms), Inlining 0.000 ms, Optimization 20.819 ms, Emission 111.937 ms, Total 136.996 ms
+Execution Time: 472.467 ms
+
+Plan: E-21 summary: the events of the busiest organizer
+Bitmap Heap Scan on "Event"  (cost=5.28..19.22 rows=108 width=46) (actual time=0.078..0.121 rows=107 loops=1)
+  Recheck Cond: ("organizerId" = '1'::bigint)
+  Filter: ((status = ANY ('{PUBLISHED,CANCELLED}'::"EventStatus"[])) AND ("startAt" >= '2025-12-06 14:08:00.098+00'::timestamp with time zone) AND ("startAt" < '2026-12-08 14:08:00.098+00'::timestamp with time zone))
+  Rows Removed by Filter: 40
+  Heap Blocks: exact=11
+  Buffers: shared hit=15
+  ->  Bitmap Index Scan on "Event_organizerId_idx"  (cost=0.00..5.25 rows=147 width=0) (actual time=0.068..0.068 rows=147 loops=1)
+        Index Cond: ("organizerId" = '1'::bigint)
+        Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=21
+Planning Time: 0.289 ms
+Execution Time: 0.181 ms
+
+Plan: E-21 summary: the counts for those events
+GroupAggregate  (cost=172.53..194.28 rows=200 width=12) (actual time=1.302..1.563 rows=99 loops=1)
+  Group Key: "Registration"."eventId"
+  Buffers: shared hit=51
+  ->  Unique  (cost=172.53..180.03 rows=500 width=24) (actual time=1.251..1.434 rows=1292 loops=1)
+        Buffers: shared hit=51
+        ->  Sort  (cost=172.53..175.03 rows=1000 width=24) (actual time=1.250..1.297 rows=1292 loops=1)
+              Sort Key: "Registration"."eventId", "Registration"."participantId", "Registration"."createdAt" DESC, "Registration".id DESC
+              Sort Method: quicksort  Memory: 109kB
+              Buffers: shared hit=51
+              ->  Hash Join  (cost=20.46..122.70 rows=1000 width=24) (actual time=0.103..0.799 rows=1292 loops=1)
+                    Hash Cond: ("Registration"."eventId" = "Event".id)
+                    Buffers: shared hit=51
+                    ->  Seq Scan on "Registration"  (cost=0.00..89.00 rows=5000 width=24) (actual time=0.006..0.251 rows=5000 loops=1)
+                          Buffers: shared hit=39
+                    ->  Hash  (cost=19.21..19.21 rows=100 width=4) (actual time=0.093..0.094 rows=99 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 12kB
+                          Buffers: shared hit=12
+                          ->  Bitmap Heap Scan on "Event"  (cost=5.28..19.21 rows=100 width=4) (actual time=0.036..0.072 rows=99 loops=1)
+                                Recheck Cond: ("organizerId" = '1'::bigint)
+                                Filter: (("startAt" >= '2025-12-06 14:08:00.098+00'::timestamp with time zone) AND ("startAt" < '2026-12-08 14:08:00.098+00'::timestamp with time zone) AND (status = 'PUBLISHED'::"EventStatus"))
+                                Rows Removed by Filter: 48
+                                Heap Blocks: exact=11
+                                Buffers: shared hit=12
+                                ->  Bitmap Index Scan on "Event_organizerId_idx"  (cost=0.00..5.25 rows=147 width=0) (actual time=0.030..0.030 rows=147 loops=1)
+                                      Index Cond: ("organizerId" = '1'::bigint)
+                                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=34
+Planning Time: 0.559 ms
+Execution Time: 1.724 ms
+PASS  EXPLAIN ANALYZE plans recorded for E-04 and E-21  (3 plans)
+PASS  the E-04 plan uses Event_status_startAt_idx  (Event_status_startAt_idx)
+14 / 14 checks passed
+

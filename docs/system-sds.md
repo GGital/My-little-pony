@@ -1,6 +1,6 @@
 # System-Level Software Design Specification (SDS)
 
-Project: **TCG Event Hub** · Document version: v0.15 — Sprint 2 line with Lab 7 CH-13 merged in (v0.14 reviewed in PR #76; v0.2 reviewed in PR 2; changes in §14)
+Project: **TCG Event Hub** · Document version: v0.16 — Sprint 3 release `v1.0.0` (S3-09); v0.15 Sprint 2 line with Lab 7 CH-13 merged in (v0.14 reviewed in PR #76; v0.2 reviewed in PR 2; changes in §14)
 Inputs: [`srs.md`](srs.md) v0.9 · [`features.md`](features.md) v0.7 · [`traceability.md`](traceability.md) v0.12 ·
 [`ui/design-direction.md`](ui/design-direction.md) v0.6 · [`diagrams/`](diagrams/README.md)
 
@@ -673,3 +673,4 @@ Design points:
 | S3-10 | 4 Dec 2026 | §6.2: `PAIRING_IMPOSSIBLE` (409) and `ROUNDS_OUT_OF_RANGE` (422) added for Feature-W | Team (AI-assisted) |
 | S3-06 | 5 Dec 2026 | §9.1 and §9.4: `MEDIA_DRIVER`, `MEDIA_BUCKET` and `MEDIA_BASE_URL` move into §9.1 now that `config.ts` and `.env.example` have them; the bucket is `<project>-tcg-event-hub-media`, created by `deploy/deploy.sh`, private; the app answers `/media/<key>` so the `nosniff` header holds (found by the first deployed check, TEST-V-06) | Team (AI-assisted) |
 | S3-08 | 6 Dec 2026 | §9.1: `DATABASE_URL_PERF` for the perf seed and run (read by `seed:perf` and `scripts/perf.mjs` only) | Team (AI-assisted) |
+| v0.16 | 7 Dec 2026 | S3-09 release records: covers the #122, S3-10, S3-06 and S3-08 rows above. No design change in S3-09 | Team (AI-assisted) |

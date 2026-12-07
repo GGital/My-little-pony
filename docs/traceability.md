@@ -1,6 +1,6 @@
 # Requirements-to-Features Traceability
 
-Project: **TCG Event Hub** · Document version: v0.12 — Sprint 2 release records (S2-08), with Lab 7 CH-13 merged in (v0.8 reviewed in PR #76: Sprint 2 and 3 contracts, CH-11, CH-12); v0.1 approved in PR #1; CH-10 in PR 2; Sprint 1 results in I-12
+Project: **TCG Event Hub** · Document version: v0.13 — Sprint 3 release records `v1.0.0` (S3-09); v0.12 Sprint 2 release records (S2-08), with Lab 7 CH-13 merged in (v0.8 reviewed in PR #76: Sprint 2 and 3 contracts, CH-11, CH-12); v0.1 approved in PR #1; CH-10 in PR 2; Sprint 1 results in I-12
 Inputs: [`docs/srs.md`](srs.md) v0.9 · [`docs/features.md`](features.md) v0.7 · Diagrams: [`docs/diagrams/`](diagrams/README.md)
 
 This is step 3 of the course design process. Every requirement is followed through four links, so anyone can
@@ -53,7 +53,7 @@ test (component test or Playwright) · **M** manual check with recorded evidence
 | FR-04 | Sign-out ends the session | Feature-A | Sprint 1 | AC-A-04 · I, E → **Pass**: TEST-A-04 | 2, 3 |
 | FR-05 | Role navigation; protected pages redirect | Feature-C | Sprint 1 | AC-C-01, AC-C-02 · E → **Pass**: TEST-C-01, TEST-C-02 | 2, 3 |
 | FR-06 | Create and publish an event; owner recorded | Feature-D | Sprint 1 | AC-D-01 · I, E → **Pass**: TEST-D-01, JRN-01. Sprint 2 re-verification (S2-09) **Pass**: TEST-U-01 (E-06 with and without `game`; the create form requires one) | 2 |
-| FR-07 | Organizer's own events with counts | Feature-E | Sprint 1 | AC-E-01 · I, E → **Pass**: TEST-E-01 | 2 |
+| FR-07 | Organizer's own events with counts | Feature-E, Feature-Y | Sprint 1 | AC-E-01 · I, E → **Pass**: TEST-E-01 | 2, 3 (Feature-Y, S3-12: E-07 `phase`, Dashboard filters, AC-Y-01 … 03 → **Pass**: TEST-Y-01 … 03, red `04f7c46`, green `5cc284e`) |
 | FR-08 | Draft events | Feature-K | Sprint 2 | AC-K-01 … 05 · I, C, E → **Pass**: TEST-K-01 … 05 (red `47b3838`, green `40f5687`), JRN-03 (S2-08) | 3 |
 | FR-09 | Edit event, capacity, deadline | Feature-L, Feature-M | Sprint 2 | AC-L-01 … 06, AC-M-01 … 04 · U, I, C, E → **Pass**: TEST-L-01 … 06 (red `0906f89`, green `9f71b81`), TEST-M-01 … 03 (red `d348686`, green `3886e35`), TEST-M-04 (S2-07, green `62db165`), JRN-03 (S2-08) | 3 |
 | FR-10 | Cancel event with reason, cascade | Feature-O | Sprint 2 | AC-O-01 … 03 · I, C, E → **Pass**: TEST-O-01 … 03 (red `47e1cee`, green `c2e0238`) | 3 |
@@ -70,11 +70,11 @@ test (component test or Playwright) · **M** manual check with recorded evidence
 | FR-21 | Check in during window | Feature-P | Sprint 3 | AC-P-01, AC-P-02, AC-P-05 · U, I, C, E → **Pass** (`b908ca1`): TEST-P-01, TEST-P-02, TEST-P-05 (Sprint 3 STS; red `89e0f29`, green `b908ca1`) | — |
 | FR-22 | Undo check-in | Feature-P | Sprint 3 | AC-P-03 · I, C → **Pass** (`b908ca1`): TEST-P-03 (Sprint 3 STS; red `89e0f29`, green `b908ca1`) | — |
 | FR-23 | Per-event attendance report | Feature-Q | Sprint 3 | AC-Q-01 … 05 · U, I, C, E → **Pass** (`5000cbc`): TEST-Q-01 … 05 (Sprint 3 STS; red `e44e45a`, green `5000cbc`) | — |
-| FR-24 | Organizer summary over a date range | Feature-R | Sprint 3 | AC-R-01 … 05 · U, I, C, E → **Pass** (`5b123bc`): TEST-R-01 … 05 (Sprint 3 STS; red `15b2d0b`, green `5b123bc`) | — |
+| FR-24 | Organizer summary over a date range | Feature-R, Feature-Y | Sprint 3 | AC-R-01 … 05 · U, I, C, E → **Pass** (`5b123bc`): TEST-R-01 … 05 (Sprint 3 STS; red `15b2d0b`, green `5b123bc`) | 3 (Feature-Y, S3-12: Summary tiles, AC-Y-04 → **Pass**: TEST-Y-04, green `5cc284e`, CSS `4adea8d`) |
 | FR-25 | Participant event history | Feature-S | Sprint 3 | AC-S-01 … 05 · I, C, E → **Pass** (`b2c14a1`): TEST-S-01 … 05 (Sprint 3 STS; red `dd2d772`, green `b2c14a1`) | — |
 | FR-26 | Sign in, then return to the same event | Feature-C | Sprint 1 | AC-C-03 · E → **Pass**: TEST-C-03 | 2, 3 |
 | FR-27 | Header shows name, role, sign-out | Feature-C | Sprint 1 | AC-C-04 · E → **Pass**: TEST-C-04 | 2, 3 |
-| FR-28 | Who and when for every state change | SR-08 (Feature-L, N, O, P) | Sprint 2 | AC-SR8-01 … 04, AC-L-01, AC-N-01, AC-O-01 (Sprint 2); AC-P-01, AC-P-03 (Sprint 3) · I → AC-O-01 via TEST-O-01 **Pass** (red `47e1cee`, green `c2e0238`); AC-N-01 via TEST-N-01 **Pass** (red `95d8e69`, green `62db165`); TEST-SR8-01 … 04 **Pass** (red `7c3ad62`, green `dc987f9` + `dfa124f`; TEST-SR8-01 capacity step `9f71b81`, deadline step `3886e35`), JRN-03 (S2-08); **Planned**: TEST-P-01, TEST-P-03 (Sprint 3 STS) | 3 (check-in) |
+| FR-28 | Who and when for every state change | SR-08 (Feature-L, N, O, P) | Sprint 2 | AC-SR8-01 … 04, AC-L-01, AC-N-01, AC-O-01 (Sprint 2); AC-P-01, AC-P-03 (Sprint 3) · I → AC-O-01 via TEST-O-01 **Pass** (red `47e1cee`, green `c2e0238`); AC-N-01 via TEST-N-01 **Pass** (red `95d8e69`, green `62db165`); TEST-SR8-01 … 04 **Pass** (red `7c3ad62`, green `dc987f9` + `dfa124f`; TEST-SR8-01 capacity step `9f71b81`, deadline step `3886e35`), JRN-03 (S2-08); AC-P-01, AC-P-03 via TEST-P-01, TEST-P-03 **Pass** (S3-01, green `b908ca1`), JRN-05 (S3-09) | 3 (check-in) |
 | FR-29 | Game of each event; filter by game (CH-11) | Feature-U | Sprint 2 | AC-U-01, AC-U-02 · U, I, C, E → **Pass**: TEST-U-01, TEST-U-02, TEST-U-06 (red `9f3b967`, green `19bd097`; review 2 green `7af6773`) | 3 |
 | FR-30 | Store profile: games and contact (Sprint 2), logo (Sprint 3) (CH-11) | Feature-U, Feature-V | Sprint 2 | AC-U-03, AC-U-04, AC-U-05 · U, I, C → **Pass**: TEST-U-03, TEST-U-04, TEST-U-05, TEST-U-07, TEST-U-08 (red `9f3b967`, green `19bd097`; review 2 green `7af6773`); logo AC-V-01 → TEST-V-01 **Pass** (S3-06; red `b03009c`, green `4a98485`) | 3 |
 | FR-31 | Event banner, playmat fallback (CH-11) | Feature-V | Sprint 3 | AC-V-02 … 07 · U, I, C, E, M → **Pass**: TEST-V-02 … 05, TEST-V-07 (S3-06; red `b03009c`, green `4a98485`); TEST-V-06 (manual, deployed, `V-06-64a63a3.txt`) | — |
@@ -127,11 +127,11 @@ test (component test or Playwright) · **M** manual check with recorded evidence
 | NFR-07 | One safe error shape | SR-02 | Sprint 1 | AC-SR2-01 · I → **Pass**: TEST-SR2-01, TEST-SR2-04 | 2, 3 |
 | NFR-08 | No horizontal scroll at 390 / 768 / 1440 px | SR-05, Feature-C | Sprint 1 (Sprint 1 screens) | AC-SR5-01 · E → **Pass**: TEST-SR5-01 | 2 (TEST-SR5-05 and the theme check TEST-C-08, Sprint 2 STS §2.9–2.10), 3 (all screens: AC-SR5-03 → TEST-SR5-03) |
 | NFR-09 | Loading, empty, error, field-validation states | Feature-C | Sprint 1 | AC-C-05 · E → **Pass**: TEST-C-05 | 2, 3 |
-| NFR-10 | Keyboard, labels, contrast, 0 serious axe issues | SR-05 | Sprint 3 | AC-SR5-02, AC-SR5-04, AC-Q-05, AC-R-05, AC-X-07 · E (axe), M (keyboard) → **Pass**: TEST-SR5-02 (S3-07, `2bbecbc`), TEST-SR5-04 (S3-07, `9357c33`); **Planned**: TEST-Q-05, TEST-R-05; **Pass**: TEST-X-07 (S3-11, `432c98d`) (Sprint 3 STS) | 2 (theme contrast: AC-C-08 → **Pass**: TEST-C-08, red `ec3e8a0`, green `e671f38`; S2-08 adds edit, store profile and past and cancelled cards) |
+| NFR-10 | Keyboard, labels, contrast, 0 serious axe issues | SR-05 | Sprint 3 | AC-SR5-02, AC-SR5-04, AC-Q-05, AC-R-05, AC-Y-05, AC-X-07 · E (axe), M (keyboard) → **Pass**: TEST-SR5-02 (S3-07, `2bbecbc`), TEST-SR5-04 (S3-07, `9357c33`); TEST-Q-05 (S3-02, `5000cbc`), TEST-R-05 (S3-03, `5b123bc`), TEST-Y-05 (S3-12, `5cc284e`), TEST-X-07 (S3-11, `432c98d`; flake fixed in `d593c15`) (Sprint 3 STS) | 2 (theme contrast: AC-C-08 → **Pass**: TEST-C-08, red `ec3e8a0`, green `e671f38`; S2-08 adds edit, store profile and past and cancelled cards) |
 | NFR-11 | UTC storage, Bangkok display, server clock | SR-03 | Sprint 1 | AC-SR3-01 · U → **Pass**: TEST-SR3-01, TEST-SR3-02 | 2, 3 |
 | NFR-12 | < 500 ms p95 with 500 events / 5,000 registrations | SR-06 | Sprint 3 | AC-SR6-01, AC-SR6-02 · M (autocannon, recorded) → **Pass**: TEST-SR6-01, TEST-SR6-02 (red `9e78e87`, green `5e9e26f`; `evidence/perf-5e9e26f.txt`) | — |
 | NFR-13 | Environment config, no secrets, health check, Docker-ready | SR-04 | Sprint 1 (design) | AC-SR4-01 · I, M → **Pass**: TEST-SR4-01 | Lab 5 (Docker, CI/CD, GCP) |
-| NFR-14 | Every AC linked to a test; every BR has a negative test | SR-07 | Sprint 1 | AC-SR7-01 · M (traceability review) → **Pass**: TEST-SR7-01 | 2, 3 (at `v1.0.0`: AC-SR7-02 → **Planned**: TEST-SR7-02) |
+| NFR-14 | Every AC linked to a test; every BR has a negative test | SR-07 | Sprint 1 | AC-SR7-01 · M (traceability review) → **Pass**: TEST-SR7-01 | 2, 3 (at `v1.0.0`: AC-SR7-02 → **Pass**: TEST-SR7-02 on the release candidate `58a6225`, S3-09: `sts:check` for Sprints 1, 2 and 3 with every AC recorded and every BR rejected; this matrix reviewed row by row) |
 | NFR-15 | Schema validation, no state change by GET, text shown as text | SR-02, Feature-C | Sprint 1 | AC-SR2-02, AC-SR2-03, AC-C-06 · I, E → **Pass**: TEST-SR2-02, TEST-SR2-03, TEST-SR2-05, TEST-C-06 | 2, 3 |
 | NFR-16 | 5 failed sign-ins in 10 min → 429 | Feature-T | Sprint 3 | AC-T-01 … 05 · U, I, C → **Pass**: TEST-T-01 … 06 (Sprint 3 STS; red `cf56d8d`, green `b7e2447`; release candidate `4f61f77`; live S3-T01 on `v0.3.0`) | — |
 | NFR-17 | Safe image uploads (CH-11) | Feature-V, SR-04 | Sprint 3 | AC-V-01, AC-V-03, AC-V-06 · U, I, M → **Pass**: TEST-V-01, TEST-V-03 (S3-06; red `b03009c`, green `4a98485`); TEST-V-06 (manual, deployed, `V-06-64a63a3.txt`) | — |
@@ -152,24 +152,24 @@ The matrix names the feature that **first proves** a requirement. These requirem
 features, which must rerun or extend the same checks. Each later feature's contract repeats the requirement in its
 own acceptance criteria.
 
-| Req. | Established by (sprint) | Also relied on by (sprint) | What the later feature must re-check |
-|---|---|---|---|
-| FR-02 | Feature-A (1) | Feature-T (3) | The lock-out message stays as generic as the bad-password message |
-| BR-01 | Feature-D (1) | Feature-L (2) | Capacity edits respect 1–256 |
-| BR-04 | Feature-F, Feature-G (1) | Feature-J, Feature-K, Feature-O (2) | Drafts hidden from others; cancelled shown but closed; filters never return drafts |
-| BR-06 | Feature-G, SR-01 (1) | Feature-N (2) | After a cancel, one new active registration is allowed, and never two |
-| BR-13 | Feature-B, Feature-D (1) | Feature-K (2) | Only organizers create drafts |
-| NFR-02 | Feature-B, SR-02 (1) | Feature-E, H, I (1); Feature-K, O (2); Feature-S (3) | Each new endpoint is added to the permission-matrix test |
-| NFR-07 | SR-02 (1) | Feature-D, Feature-G (1) | Their rejections use the shared error shape |
-| NFR-08 | SR-05 (1) | Feature-C, Feature-F (1); every later screen | Each new screen is added to the three-width check |
-| NFR-09 | Feature-C (1) | Feature-H (1); every later screen | Each new list or form has loading, empty and error states |
-| NFR-10 | SR-05 (3) | Feature-Q, R, X (3) | Report, summary and tournament tables are readable by screen readers and keyboard (AC-Q-05, AC-R-05, AC-X-07) |
-| NFR-11 | SR-03 (1) | Feature-D, F (1); Feature-L, M (2); Feature-P (3) | Every time boundary is tested with a fixed clock |
-| NFR-12 | SR-06 (3) | Feature-J (2), Feature-R (3) | Filtered list and summary meet the 500 ms target |
-| BR-14 | Feature-B, E, I (1) | Feature-K, L, O (2); Feature-P, Q, R, V, W, X (3) | Every new owner-only endpoint answers 404 to another organizer (TEST-B-03 rows; AC-W-05, AC-X-06) |
-| BR-17 | Feature-B (1) | Feature-U (2); Feature-V (3) | Store profile and uploads use the session identity only |
-| BR-16 | Feature-B, F, H, I (1) | Feature-X (3), with the D-32 exception | A player sees only their own opponent's display name; no standings, no other names (TEST-X-05) |
-| NFR-05 | Feature-G (1) | Feature-L, N, O (2); Feature-P (3) | Every write that takes the event lock has a 20-round race test (SDS §4.3a); cancel and re-register at the same time as others still never exceed capacity |
+| Req. | Established by (sprint) | Also relied on by (sprint) | What the later feature must re-check | Result on the `v1.0.0` candidate `58a6225` |
+|---|---|---|---|---|
+| FR-02 | Feature-A (1) | Feature-T (3) | The lock-out message stays as generic as the bad-password message | TEST-T-03 (an unknown email gets a `429` body identical to a real one) **Pass** |
+| BR-01 | Feature-D (1) | Feature-L (2) | Capacity edits respect 1–256 | TEST-L-02 **Pass** |
+| BR-04 | Feature-F, Feature-G (1) | Feature-J, Feature-K, Feature-O (2) | Drafts hidden from others; cancelled shown but closed; filters never return drafts | TEST-K-02, TEST-J-04, TEST-O-02 **Pass** |
+| BR-06 | Feature-G, SR-01 (1) | Feature-N (2) | After a cancel, one new active registration is allowed, and never two | TEST-N-02, TEST-N-06 **Pass** |
+| BR-13 | Feature-B, Feature-D (1) | Feature-K (2) | Only organizers create drafts | TEST-K-05 **Pass** |
+| NFR-02 | Feature-B, SR-02 (1) | Feature-E, H, I (1); Feature-K, O (2); Feature-S (3) | Each new endpoint is added to the permission-matrix test | TEST-B-03 rows E-13 … E-32 (Sprint 2 and 3 STS; each in its feature's API file) **Pass** |
+| NFR-07 | SR-02 (1) | Feature-D, Feature-G (1) | Their rejections use the shared error shape | TEST-SR2-03, 04 rows added in Sprints 2 and 3 **Pass** |
+| NFR-08 | SR-05 (1) | Feature-C, Feature-F (1); every later screen | Each new screen is added to the three-width check | TEST-SR5-05 (Sprint 2); TEST-SR5-03 (14 screens × 3 widths) and the width checks of TEST-Q-05, R-05, V-07, X-07, Y-04 (Sprint 3) **Pass** |
+| NFR-09 | Feature-C (1) | Feature-H (1); every later screen | Each new list or form has loading, empty and error states | the component tests of each new page, for example TEST-S-05 (History) and TEST-Y-03 (no matching events) **Pass** |
+| NFR-10 | SR-05 (3) | Feature-Q, R, X (3) | Report, summary and tournament tables are readable by screen readers and keyboard (AC-Q-05, AC-R-05, AC-X-07) | TEST-SR5-02, TEST-Q-05, TEST-R-05, TEST-X-07, TEST-Y-05 **Pass** |
+| NFR-11 | SR-03 (1) | Feature-D, F (1); Feature-L, M (2); Feature-P (3) | Every time boundary is tested with a fixed clock | fixed-clock unit and API tests of each feature, for example TEST-P-02, TEST-P-04 (check-in window edges) **Pass** |
+| NFR-12 | SR-06 (3) | Feature-J (2), Feature-R (3) | Filtered list and summary meet the 500 ms target | TEST-SR6-01, 02 **Pass** (`evidence/perf-58a6225.txt`: p95 16.1 / 30.3 / 12.2 / 18.6 ms) |
+| BR-14 | Feature-B, E, I (1) | Feature-K, L, O (2); Feature-P, Q, R, V, W, X (3) | Every new owner-only endpoint answers 404 to another organizer (TEST-B-03 rows; AC-W-05, AC-X-06) | TEST-Q-04, TEST-R-02, TEST-V-04, TEST-W-05, TEST-X-06 and the TEST-B-03 rows **Pass** |
+| BR-17 | Feature-B (1) | Feature-U (2); Feature-V (3) | Store profile and uploads use the session identity only | TEST-V-04 **Pass** |
+| BR-16 | Feature-B, F, H, I (1) | Feature-X (3), with the D-32 exception | A player sees only their own opponent's display name; no standings, no other names (TEST-X-05) | TEST-S-04, TEST-X-05 **Pass** |
+| NFR-05 | Feature-G (1) | Feature-L, N, O (2); Feature-P (3) | Every write that takes the event lock has a 20-round race test (SDS §4.3a); cancel and re-register at the same time as others still never exceed capacity | TEST-L-03, TEST-N-06, TEST-O-06 (Sprint 2); TEST-P-06, TEST-W-06, 20 rounds each (Sprint 3) **Pass** |
 
 ---
 
@@ -239,10 +239,10 @@ has at least one rejection criterion, so NFR-14's "negative test for every BR" h
 
 | Check | Result |
 |---|---|
-| Every FR, BR and NFR in SRS v0.9 appears in the matrix (no requirement changes since v0.7) | 79 / 79 — no gaps |
+| Every FR, BR and NFR in SRS v0.10 appears in the matrix (no requirement changes since v0.7) | 79 / 79 — no gaps |
 | Every Sprint 2 requirement has at least one planned AC | 15 / 15 (44 ACs in the Sprint 2 contracts) |
-| Every Sprint 3 requirement has at least one planned AC | 24 / 24 (53 ACs in the Sprint 3 contracts) |
-| Requirements implemented but not yet verified | Sprint 2: none, 15 / 15 **Pass** on the release candidate `2075544` (S2-08, 27 Nov 2026; FR-28 Pass for its Sprint 2 ACs). Sprint 3 rows: **Planned** |
+| Every Sprint 3 requirement has at least one planned AC | 24 / 24 (58 ACs in the Sprint 3 contracts: 53, plus AC-Y-01 … 05 of Feature-Y, which extends FR-07 and FR-24) |
+| Requirements implemented but not yet verified | Sprint 2: none, 15 / 15 **Pass** on the release candidate `2075544` (S2-08, 27 Nov 2026; FR-28 Pass for its Sprint 2 ACs). Sprint 3: none, 24 / 24 **Pass** from their Issues' green commits and rerun on the release candidate `58a6225` (S3-09, 7 Dec 2026) |
 | Every Sprint 1 requirement has at least one planned AC | 40 / 40 |
 | Every planned AC traces back to a requirement | 47 / 47 |
 | Matrix owners agree with the feature inventory | yes. Differences are the later users listed in §2.5 |
@@ -320,3 +320,4 @@ was approved by the TA before any code (D-39).
 | S3-06 | 5 Dec 2026 | FR-30 logo and FR-31 Pass from S3-06 (TEST-V-01 … 05, 07; red `b03009c`, green `4a98485`); NFR-17 Pass for the server rules (TEST-V-01, TEST-V-03); TEST-V-06 Pass on the deployed service (manual, `V-06-64a63a3.txt`) | Team (AI-assisted) |
 | S3-08 | 6 Dec 2026 | NFR-12 Pass from S3-08 (red `9e78e87`, green `5e9e26f`) | Team (AI-assisted) |
 | S3-11 | 7 Dec 2026 | FR-34, FR-35, FR-36, BR-23, BR-24 and the AC-X-07 part of NFR-10 Pass from S3-11 (red `5238671`, green `432c98d`) | Team (AI-assisted) |
+| v0.13 | 7 Dec 2026 | S3-09 release records: covers the #118, S3-01, #122, S3-02, S3-03, S3-10, S3-04, S3-06, S3-08 and S3-11 rows above. FR-28 (AC-P-01, AC-P-03, JRN-05), NFR-10 (TEST-Q-05, R-05, Y-05) and NFR-14 (TEST-SR7-02) Pass; Feature-Y added to FR-07 and FR-24; §2.5 gains the result of each re-check; §4: all 24 Sprint 3 requirements Pass, rerun on the release candidate `58a6225`, so all 79 requirements Pass | Team (AI-assisted) |
