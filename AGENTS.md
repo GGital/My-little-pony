@@ -79,6 +79,7 @@ If two PRs still pick the same number, the PR that merges second renumbers.
   | `e2e/sprint-2/responsive.spec.ts` | `docs/sprints/sprint-2/evidence/responsive/` | `EVIDENCE=1` |
   | `e2e/sprint-3/responsive.spec.ts` | `docs/sprints/sprint-3/evidence/S3-07-*` | `S3_SIDE=before` or `after` |
   | `e2e/sprint-3/s3-NN-evidence.spec.ts` | `docs/sprints/sprint-3/evidence/S3-NN-*` | `S3_SIDE=before` or `after` |
+  | `scripts/perf.mjs` | `docs/sprints/sprint-3/evidence/perf-<commit>.txt` | none: a manual run against the perf database, appends one file named after the commit |
 
   Run only the spec you mean, for example `S2_SIDE=after npx playwright test e2e/sprint-2/s2-06-evidence.spec.ts`.
   A new evidence spec follows the same pattern and adds its row here.
