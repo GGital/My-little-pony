@@ -11,6 +11,8 @@ function identity(raw, label) {
   const host = u.hostname.toLowerCase()
   const port = u.port || '5432'
   const database = decodeURIComponent(u.pathname.replace(/^\//, ''))
+  // Prisma uses the LAST schema value, so a repeated parameter could hide the real schema from this guard.
+  if (u.searchParams.getAll('schema').length > 1) throw new Error(`${label} must not repeat the schema parameter`)
   const schema = u.searchParams.get('schema') ?? 'public'
   return { host, port, database, schema }
 }

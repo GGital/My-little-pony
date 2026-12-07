@@ -16,8 +16,12 @@ describe('assertPerfDatabase', () => {
     expect(() => assertPerfDatabase(env('postgresql://app:perfpass@localhost:5432/tcg_other?schema=public'))).toThrow(/name a perf/)
     expect(() => assertPerfDatabase(env(`postgresql://app:secret@localhost:5432/tcg_other?application_name=perf`))).toThrow(/name a perf/)
   })
+  it('rejects a repeated schema parameter (Prisma uses the last one)', () => {
+    expect(() => assertPerfDatabase(env('postgresql://app:secret@localhost:5432/tcg?schema=perf&schema=public'))).toThrow(/repeat the schema/)
+    expect(() => assertPerfDatabase({ ...env('postgresql://app:secret@localhost:5432/tcg?schema=tcg_perf'), DATABASE_URL: `${DEV}&schema=other` })).toThrow(/repeat the schema/)
+  })
   it('rejects the same database written differently', () => {
-    expect(() => assertPerfDatabase(env('postgresql://app:secret@LOCALHOST:5432/tcg_perf?schema=public'.replace('tcg_perf', 'tcg')))).toThrow()
+    expect(() => assertPerfDatabase(env('postgresql://app:secret@LOCALHOST:5432/tcg?schema=public'))).toThrow(/same database/)
     expect(() => assertPerfDatabase({ DATABASE_URL: 'postgresql://a@h/perf', DATABASE_URL_PERF: 'postgresql://b@H:5432/perf?schema=public' } as NodeJS.ProcessEnv)).toThrow(/same database/)
   })
   it('rejects a missing or malformed URL', () => {
