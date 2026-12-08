@@ -1,0 +1,24 @@
+V100-persistence: data written before the v1.0.0 redeploy, read after it
+Run at 2026-12-08 19:07 Bangkok (UTC+7), on revision tcg-event-hub-00025-cp7. Event 88 and its banner were written on 6 Dec 2026 on revision
+tcg-event-hub-00023-2kk (V-06-64a63a3.txt); the logo on 5 Dec. Deploy demo run 48046267534 replaced the service with v1.0.0 on 8 Dec.
+
+$ python3 deploy/persistence_check.py <URL> 88 "Pre-rift" 55c51064c82171a0c008e54e94ddca43bd24367c
+PASS event 88 "Pre-rift" is present
+PASS running commit 55c51064c82171a0c008e54e94ddca43bd24367c
+exit 0
+
+$ curl -s <URL>/api/version
+{"commit":"55c51064c82171a0c008e54e94ddca43bd24367c"}
+
+
+$ curl -sI <URL>/media/banners/2e725389-c235-489e-bcd3-a805d3a2f41a.webp
+HTTP/2 200 
+content-type: image/webp
+x-content-type-options: nosniff
+content-length: 24182
+
+$ curl -sI <URL>/media/logos/2ea26df8-c191-4e86-ba3d-51e293d0efd3.webp
+HTTP/2 200 
+content-type: image/webp
+x-content-type-options: nosniff
+content-length: 10762
