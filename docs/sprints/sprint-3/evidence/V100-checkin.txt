@@ -1,0 +1,24 @@
+[2026-12-08 19:13] /api/version = {"commit":"55c51064c82171a0c008e54e94ddca43bd24367c"}
+[2026-12-08 19:13] WAITING: please sign in as Dragon's Den in the browser window
+[2026-12-08 19:13] signed in as Dragon's Den
+[2026-12-08 19:13] published event 100 "V100 live check 1208 19:13", start 2026-12-08T20:18 Bangkok
+[2026-12-08 19:13] WAITING: please sign in as Mint in the browser window
+[2026-12-08 19:14] signed in as Mint
+[2026-12-08 19:14] Mint registered
+[2026-12-08 19:14] WAITING: please sign in as Dragon's Den in the browser window
+[2026-12-08 19:14] signed in as Dragon's Den
+[2026-12-08 19:14] check-in not open yet; retrying in 20 s
+[2026-12-08 19:14] check-in not open yet; retrying in 20 s
+[2026-12-08 19:15] check-in not open yet; retrying in 20 s
+[2026-12-08 19:15] check-in not open yet; retrying in 20 s
+[2026-12-08 19:15] check-in not open yet; retrying in 20 s
+[2026-12-08 19:16] check-in not open yet; retrying in 20 s
+[2026-12-08 19:16] check-in not open yet; retrying in 20 s
+[2026-12-08 19:17] check-in not open yet; retrying in 20 s
+[2026-12-08 19:17] check-in not open yet; retrying in 20 s
+[2026-12-08 19:17] check-in not open yet; retrying in 20 s
+[2026-12-08 19:18] Mint checked in at the door
+[2026-12-08 19:18] after reload: Mint still shows Checked in (stored)
+[2026-12-08 19:18] E-08 200: counts {"active":1,"checkedIn":1}, Mint status CHECKED_IN, checked in by Dragon's Den
+[2026-12-08 19:18] History panel: HISTORY 8 Dec · 19:18 — Dragon's Den checked a player in 8 Dec · 19:13 — Dragon's Den published the event
+[2026-12-08 19:18] signed out; done
