@@ -72,6 +72,8 @@ export const AppShell: React.FC<{ children?: React.ReactNode }> = ({ children })
               <NavLink to="/organizer" end>
                 Dashboard
               </NavLink>
+              <NavLink to="/organizer/summary">Summary</NavLink>
+              <NavLink to="/organizer/store">Store profile</NavLink>
               <NavLink to="/organizer/events/new">+ Create event</NavLink>
             </>
           )}
@@ -108,13 +110,6 @@ export const AppShell: React.FC<{ children?: React.ReactNode }> = ({ children })
                       {home.label}
                     </Link>
                   </li>
-                  {organizer && (
-                    <li>
-                      <Link to="/organizer/store" onClick={() => setMenuOpen(false)}>
-                        Store profile
-                      </Link>
-                    </li>
-                  )}
                   <li>
                     <button type="button" className="acct-menu__danger" onClick={handleSignOut}>
                       Sign out

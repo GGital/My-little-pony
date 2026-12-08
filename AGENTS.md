@@ -77,7 +77,9 @@ If two PRs still pick the same number, the PR that merges second renumbers.
   | `e2e/sprint-1/lab7-ch13.spec.ts` | `docs/labs/lab07/evidence/` | `L7_SIDE=before` or `after` |
   | `e2e/sprint-2/s2-NN-evidence.spec.ts` | `docs/sprints/sprint-2/evidence/S2-NN-*` | `S2_SIDE=before` or `after` |
   | `e2e/sprint-2/responsive.spec.ts` | `docs/sprints/sprint-2/evidence/responsive/` | `EVIDENCE=1` |
+  | `e2e/sprint-3/responsive.spec.ts` | `docs/sprints/sprint-3/evidence/S3-07-*` | `S3_SIDE=before` or `after` |
   | `e2e/sprint-3/s3-NN-evidence.spec.ts` | `docs/sprints/sprint-3/evidence/S3-NN-*` | `S3_SIDE=before` or `after` |
+  | `scripts/perf.mjs` | `docs/sprints/sprint-3/evidence/perf-<commit>.txt` | none: a manual run against the perf database, appends one file named after the commit |
 
   Run only the spec you mean, for example `S2_SIDE=after npx playwright test e2e/sprint-2/s2-06-evidence.spec.ts`.
   A new evidence spec follows the same pattern and adds its row here.
@@ -91,3 +93,19 @@ If two PRs still pick the same number, the PR that merges second renumbers.
 3. Rerun the server, client and E2E suites and the client build. Run `npm run sts:check` and
    `npm run secret:scan`.
 4. In the PR body, list the AI use, the contribution, and the red and green commits with their run counts.
+
+## 7. When another PR merges into staging
+
+Two open PRs that both add a row at the end of the same table conflict as soon as the first one merges. On 2 Dec 2026,
+#122 and #123 both turned to "This branch has conflicts" when #124 merged. A clean local merge made *before* that
+proves nothing, because GitHub's merge ignores `merge=union` (§2).
+
+1. After any PR merges into `sprint-N-staging`, every other open branch re-does §6 steps 1 and 2 straight away, before
+   it asks for review or merges. Do not wait for someone to notice.
+2. GitHub's mergeable state is the truth: check `gh pr view <n> --json mergeable` after you push. Merge locally; never
+   use the web conflict editor.
+3. The workflow `.github/workflows/pr-conflict-watch.yml` comments on every open PR that a push to `main` or
+   `sprint-*-staging` left conflicting. A PR with that comment merges staging before anything else.
+4. Resolve by keeping both sides' rows. Where two PRs changed the **same** row (a status), keep the later fact and say
+   so in the merge commit.
+

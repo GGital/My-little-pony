@@ -8,9 +8,14 @@ import { SignInPage } from './pages/SignInPage';
 import { EventList } from '../pages/EventList';
 import { EventDetail } from '../pages/EventDetail';
 import { MyEvents } from '../pages/MyEvents';
+import { History } from '../pages/History';
 import { CreateEvent } from '../pages/organizer/CreateEvent';
 import { EditEvent } from '../pages/organizer/EditEvent';
 import { Dashboard as OrganizerDashboard } from '../pages/organizer/Dashboard';
+import { AttendanceReport } from '../pages/organizer/AttendanceReport';
+import { Summary } from '../pages/organizer/Summary';
+import { Tournament } from '../pages/organizer/Tournament';
+import { MyTournament } from '../pages/MyTournament';
 import { Registrations } from '../pages/organizer/Registrations';
 import { StoreProfile } from '../pages/organizer/StoreProfile';
 
@@ -31,6 +36,22 @@ export const AppRoutes: React.FC = () => {
           element={
             <RequireRole role="PARTICIPANT">
               <MyEvents />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/me/registrations/:id/tournament"
+          element={
+            <RequireRole role="PARTICIPANT">
+              <MyTournament />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/me/history"
+          element={
+            <RequireRole role="PARTICIPANT">
+              <History />
             </RequireRole>
           }
         />
@@ -73,6 +94,33 @@ export const AppRoutes: React.FC = () => {
           element={
             <RequireRole role="ORGANIZER">
               <Registrations />
+            </RequireRole>
+          }
+        />
+
+        <Route
+          path="/organizer/events/:id/attendance"
+          element={
+            <RequireRole role="ORGANIZER">
+              <AttendanceReport />
+            </RequireRole>
+          }
+        />
+
+        <Route
+          path="/organizer/summary"
+          element={
+            <RequireRole role="ORGANIZER">
+              <Summary />
+            </RequireRole>
+          }
+        />
+
+        <Route
+          path="/organizer/events/:id/tournament"
+          element={
+            <RequireRole role="ORGANIZER">
+              <Tournament />
             </RequireRole>
           }
         />

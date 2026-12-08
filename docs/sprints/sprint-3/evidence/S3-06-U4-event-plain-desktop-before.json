@@ -1,0 +1,13 @@
+{
+  "id": "S3-06-U4-event-plain-desktop",
+  "side": "before",
+  "action": "A visitor opens /events/3 (Dragon's Den, no banner, no logo) at 1280 px",
+  "expected": "After: the playmat pattern in the banner and \"DD\" in the logo circle",
+  "actual": {
+    "playmat": false,
+    "logo": null
+  },
+  "time": "2026-12-04T17:48:26.278Z",
+  "commit": "54bd510",
+  "screenshot": "S3-06-U4-event-plain-desktop-before.png"
+}

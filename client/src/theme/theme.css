@@ -1202,6 +1202,21 @@ textarea.form-control {
   color: var(--text-muted);
 }
 
+/* ---------- Tablets and phones (< 900 px): the organizer's header (logo, four links, account) needs its own row for the links ---------- */
+@media (max-width: 899.98px) {
+  .app-header {
+    padding: 10px 24px;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+  }
+  .app-nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
 /* ---------- Phones (< 768 px) ---------- */
 @media (max-width: 767.98px) {
   .app-header {

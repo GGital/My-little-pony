@@ -1,0 +1,62 @@
+{
+  "id": "S3-12-Y4-1440",
+  "side": "after",
+  "action": "Quantum Cards opens /organizer/summary at 1440 px",
+  "expected": "After: each value is in the same tile, under its label (verticalOffset > 0, horizontalGap < 0, same column); 2 tiles a row at 390 px. Before: label in one column, value in another (horizontalGap large and positive), same row",
+  "actual": {
+    "figures": [
+      {
+        "label": "Events",
+        "value": "1",
+        "labelRight": 330,
+        "valueLeft": 193,
+        "horizontalGap": -137,
+        "verticalOffset": 22
+      },
+      {
+        "label": "Cancelled",
+        "value": "0",
+        "labelRight": 513,
+        "valueLeft": 376,
+        "horizontalGap": -137,
+        "verticalOffset": 22
+      },
+      {
+        "label": "Registrations",
+        "value": "2",
+        "labelRight": 697,
+        "valueLeft": 560,
+        "horizontalGap": -137,
+        "verticalOffset": 22
+      },
+      {
+        "label": "Check-ins",
+        "value": "1",
+        "labelRight": 880,
+        "valueLeft": 743,
+        "horizontalGap": -137,
+        "verticalOffset": 22
+      },
+      {
+        "label": "Average seats filled",
+        "value": "25%",
+        "labelRight": 1063,
+        "valueLeft": 926,
+        "horizontalGap": -137,
+        "verticalOffset": 22
+      },
+      {
+        "label": "Attendance rate",
+        "value": "50%",
+        "labelRight": 1247,
+        "valueLeft": 1110,
+        "horizontalGap": -137,
+        "verticalOffset": 22
+      }
+    ],
+    "noPageScroll": true
+  },
+  "time": "2026-12-05T15:18:13.685Z",
+  "commit": "4adea8d",
+  "screenshot": "S3-12-Y4-1440-after.png"
+}

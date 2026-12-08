@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import { ApiError } from '../../api/errors'
 import type { ApiErrorDetail, EventChange, EventDetail } from '../../api/types'
+import { BannerBox } from '../../components/BannerBox'
 import { EventFields, toBangkokIso, toBangkokLocal, type EventFormValues } from '../../components/EventFields'
 import { ErrorState } from '../../components/ErrorState'
 import { Loading } from '../../components/Loading'
@@ -224,6 +225,10 @@ export const EditEvent: React.FC = () => {
           </form>
 
           <div className="cols__side">
+            {/* A banner goes straight to E-25, on its own, apart from the form's SAVE CHANGES; a cancelled event keeps its last one (409). */}
+            {event.status !== 'CANCELLED' && (
+              <BannerBox eventId={event.id} bannerUrl={event.bannerUrl ?? null} onUploaded={(bannerUrl) => setEvent((e) => (e ? { ...e, bannerUrl } : e))} />
+            )}
             <section className="box manage-box">
               <h2>Your event</h2>
               <p className="d-flex gap-2 flex-wrap">

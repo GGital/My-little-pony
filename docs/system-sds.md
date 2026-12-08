@@ -1,7 +1,7 @@
 # System-Level Software Design Specification (SDS)
 
-Project: **TCG Event Hub** · Document version: v0.15 — Sprint 2 line with Lab 7 CH-13 merged in (v0.14 reviewed in PR #76; v0.2 reviewed in PR 2; changes in §14)
-Inputs: [`srs.md`](srs.md) v0.7 · [`features.md`](features.md) v0.5 · [`traceability.md`](traceability.md) v0.6 ·
+Project: **TCG Event Hub** · Document version: v0.16 — Sprint 3 release `v1.0.0` (S3-09); v0.15 Sprint 2 line with Lab 7 CH-13 merged in (v0.14 reviewed in PR #76; v0.2 reviewed in PR 2; changes in §14)
+Inputs: [`srs.md`](srs.md) v0.9 · [`features.md`](features.md) v0.7 · [`traceability.md`](traceability.md) v0.12 ·
 [`ui/design-direction.md`](ui/design-direction.md) v0.6 · [`diagrams/`](diagrams/README.md)
 
 This is step 4 of the course design process. It fixes the decisions that **every** feature shares: the stack, how
@@ -301,7 +301,7 @@ gives the ordering we need (SD-08).
 |---|---|
 | Migrations | `prisma migrate dev` locally, `prisma migrate deploy` in CI and Lab 5. Each schema change is one migration committed with the feature that needs it. Migrations are never edited after merge |
 | Seed (`server/prisma/seed.ts`) | **Idempotent**: upserts users by email and events by `seedKey`, so running it twice creates nothing new (NFR-06, AC-SR1-02). The exact accounts and events are listed in Sprint 1 contracts §0.3 |
-| Seed contents | 2 organizers (Quantum Cards, Dragon's Den), 4 participants (one with no registrations, for empty states), 6 events: open with seats, almost full, full, already started, one per organizer at least, plus a 1-seat event for the concurrency demo |
+| Seed contents | 2 organizers (Quantum Cards, Dragon's Den), 4 participants (one with no registrations, for empty states), 6 events: open with seats, almost full, full, already started, one per organizer at least, plus a 1-seat event for the concurrency demo. Sprint 2 adds EV-7 (draft), EV-8 (cancelled) and EV-9 (deadline passed); Sprint 3 adds EV-10 (ended, with a check-in, a no-show and a cancellation; S3-01), so `v0.3.0` seeds 10 events. EV-11 comes with S3-10 |
 | Seed password | Read from the `SEED_PASSWORD` environment variable. `.env.example` holds a placeholder only. The README tells testers to choose their own local value. No real password is in Git or the PDF |
 | Test database | A separate database (`DATABASE_URL_TEST`). Integration tests run migrations once, then truncate tables before each test file |
 
@@ -383,7 +383,8 @@ wrong role. They exist only for convenience. The server repeats every check.
 | 409 | `CAPACITY_BELOW_REGISTERED`, `EVENT_STARTED`, `ALREADY_CANCELLED`, `NOT_IN_CHECK_IN_WINDOW`, `ALREADY_CHECKED_IN` | Sprint 2–3 rule conflicts (BR-09, BR-15, BR-12, BR-18, BR-19) |
 | 409 | `ALREADY_PUBLISHED`, `NOT_PUBLISHED` | Publish an already published event; cancel a draft (Sprint 2, D-16) |
 | 409 | `REGISTRATION_NOT_ACTIVE`, `NOT_CHECKED_IN` | Check in a cancelled registration; undo a check-in that does not exist (Sprint 3) |
-| 409 | `NOT_A_TOURNAMENT`, `TOURNAMENT_STARTED`, `TOURNAMENT_NOT_RUNNING`, `NOT_ENOUGH_PLAYERS`, `ROUND_NOT_COMPLETE`, `ROUND_LOCKED`, `NO_ROUNDS_LEFT`, `ALREADY_DROPPED`, `EVENT_NOT_IN_PROGRESS` | Tournament rules BR-21 … BR-23 (Sprint 3, CH-12) |
+| 409 | `NOT_A_TOURNAMENT`, `TOURNAMENT_STARTED`, `TOURNAMENT_NOT_RUNNING`, `NOT_ENOUGH_PLAYERS`, `ROUND_NOT_COMPLETE`, `ROUND_LOCKED`, `NO_ROUNDS_LEFT`, `ALREADY_DROPPED`, `EVENT_NOT_IN_PROGRESS`, `PAIRING_IMPOSSIBLE` | Tournament rules BR-21 … BR-23 (Sprint 3, CH-12); `PAIRING_IMPOSSIBLE`: no pairing without a rematch is left (S3-10, BR-22) |
+| 422 | `ROUNDS_OUT_OF_RANGE` | Tournament rounds below 1 or above the BR-21 maximum (Sprint 3, S3-10) |
 | 400 | `IMAGE_UNREADABLE` | The upload cannot be decoded, or is over the pixel limit (Sprint 3, NFR-17) |
 | 422 | `IMAGE_TOO_SMALL` | Logo under 256 × 256 or banner under 1200 × 400 (Sprint 3) |
 | 413 | `PAYLOAD_TOO_LARGE` | Request body over 100 kB, or an image over its limit |
@@ -435,8 +436,8 @@ path, method, guard and owner feature.
 | E-32 | `GET /api/me/registrations/:id/tournament` | participant + own | X | 3 |
 
 E-04 gains query parameters in Sprint 2 (`q`, `type`, `format`, `game`, `from`, `to`, `seatsAvailable`, `include`,
-`page`; Sprint 2 contracts §7 and §11.1). Media files are served by the bucket (`MEDIA_BASE_URL`), or by the
-server at `/media/*` with the local driver; they are not API endpoints.
+`page`; Sprint 2 contracts §7 and §11.1). Media files are answered by the server at `GET`/`HEAD /media/<key>` from the
+store of either driver (`MEDIA_BASE_URL`), with `nosniff`; they are not API endpoints.
 
 ---
 
@@ -523,16 +524,21 @@ The full flow is in diagram D2 ([`diagrams/seq-auth.png`](diagrams/seq-auth.png)
 | `LOG_LEVEL` | `info` | server | no |
 | `GIT_SHA` | `local`; the full commit SHA in a pipeline image | `GET /api/version`, page footer (Lab 5 R-08) | no |
 | `TRUST_PROXY` | `1` on Cloud Run | Express `trust proxy` for correct protocol | no |
+| `MEDIA_DRIVER` | `local`; `gcs` on Cloud Run (Sprint 3) | `MediaStore` | no |
+| `MEDIA_BUCKET` | empty locally; the bucket name on Cloud Run (`<project>-tcg-event-hub-media`, created by `deploy/deploy.sh`) | `MediaStore` (gcs) | no |
+| `MEDIA_BASE_URL` | `http://localhost:3000/media`; the service's own `/media` on Cloud Run (`https://<service>-<project number>.<region>.run.app/media`), no trailing slash | `logoUrl`, `bannerUrl` | no |
 
 Rules:
 - `config.ts` reads and validates every server variable at start-up with zod, and **refuses to start** with a
   one-line message naming the variable (never its value) if `DATABASE_URL` or `APP_ORIGIN` is missing or any value
   is malformed. `NODE_ENV`, `PORT`, `LOG_LEVEL` and `TRUST_PROXY` default to the examples above (`TRUST_PROXY` to 0).
   `DATABASE_URL_TEST` and `SEED_PASSWORD` are read by the tests and the seed script only.
+  `DATABASE_URL_PERF` (SR-06, S3-08) is read by `seed:perf` and `scripts/perf.mjs` only; it is a commented line in `.env.example`, not a row above.
+  The seed refuses it when it equals `DATABASE_URL` or `DATABASE_URL_TEST` or does not name "perf".
 - `index.ts` checks the configuration **before** loading Prisma, because `@prisma/client` reads `server/.env` when
   it is imported and would otherwise hide a missing `DATABASE_URL`.
 - Real values live only in local `.env` files, which `.gitignore` excludes, and in GCP Secret Manager (Lab 5).
-- The client has **no secrets**. Vite only exposes `VITE_*` variables, and we define none in Sprint 1.
+- The client has **no secrets**. Vite only exposes `VITE_*` variables, and we define none.
 - A secret scan of the repository (gitleaks or the GitHub secret scanner) is part of the release checklist
   (AC-SR4-01).
 
@@ -549,7 +555,7 @@ pipeline); the smoke test checks it equals the released image tag, and the page 
 The same Express app serves the built React app (`client/dist`) after `/api`, with `index.html` for client-side
 routes (SD-01). On `SIGTERM` the server stops taking requests, finishes open ones and closes the database pool.
 
-### 9.3 Planned GCP deployment (built in Lab 5)
+### 9.3 GCP deployment (built in Lab 5, used for every release since `v0.1.0`)
 
 ```
  GitHub (main) ──► CI: build + test ──► Artifact Registry (image) ──► Cloud Run job: prisma migrate deploy
@@ -560,7 +566,7 @@ routes (SD-01). On `SIGTERM` the server stops taking requests, finishes open one
 
 | Part | Plan | Why |
 |---|---|---|
-| Image | Multi-stage Dockerfile: build client → build server → `node:22-slim` runtime, non-root, only production dependencies | Small and reproducible |
+| Image | Multi-stage Dockerfile: build client → build server → `node:24-alpine` runtime, non-root, only production dependencies | Small and reproducible |
 | Runtime | Cloud Run service, 1 container, min instances 0–1, listens on `$PORT` | Simple; same-origin cookie |
 | Database | Cloud SQL for PostgreSQL 16 with automated backups | **Durable storage**: data survives restarts and redeploys (NFR-06) |
 | Migrations | Run `prisma migrate deploy` as a separate Cloud Run job before routing traffic to a new revision | Never migrate from many instances at once |
@@ -569,17 +575,13 @@ routes (SD-01). On `SIGTERM` the server stops taking requests, finishes open one
 | Logs | JSON lines to stdout → Cloud Logging; never passwords, tokens or cookies | NFR-03 |
 | Pipeline | GitHub Actions: on PR run lint, type-check, unit, integration (Postgres service container) and build; on merge to `main`, build the image and deploy after manual approval | Spec §5.3: failed checks block the release path |
 
-### 9.4 Planned variables (Sprint 3, Feature-V, Issue S3-06)
+### 9.4 Media variables (Sprint 3, Feature-V, Issue S3-06)
 
-These variables are not in the code yet, so they are kept out of §9.1: TEST-SR4-01 checks that §9.1,
-`.env.example` and `config.ts` name the same variables. The S3-06 PR moves these rows into §9.1 when it adds
-them to `.env.example` and `config.ts`.
-
-| Variable | Example (`.env.example`) | Used by | Secret? |
-|---|---|---|---|
-| `MEDIA_DRIVER` | `local`; `gcs` on Cloud Run (Sprint 3) | `MediaStore` | no |
-| `MEDIA_BUCKET` | empty locally; the bucket name on Cloud Run | `MediaStore` (gcs) | no |
-| `MEDIA_BASE_URL` | `http://localhost:3000/media`; `https://storage.googleapis.com/<bucket>` | `logoUrl`, `bannerUrl` | no |
+`MEDIA_DRIVER`, `MEDIA_BUCKET` and `MEDIA_BASE_URL` moved into §9.1 when S3-06 added them to `.env.example` and
+`config.ts` (TEST-SR4-01 checks that the three lists name the same variables). `config.ts` refuses to start when
+`MEDIA_DRIVER` is `gcs` and `MEDIA_BUCKET` is empty, or when `MEDIA_BASE_URL` is not a web address or ends with a
+slash. With `local`, the server also serves the folder `server/.media` under `/media`; with `gcs`, the bucket is read
+directly by the browser and the Cloud Run service account is its `roles/storage.objectAdmin` (§9.3).
 
 ---
 
@@ -601,7 +603,7 @@ Design points:
 - **No mocks for persistence:** integration tests never mock Prisma (course rule: "mock-only persistence is not
   evidence").
 - **Commands** (README): `npm --prefix server test`, `npm --prefix client test`, `npx playwright test`, plus
-  `npm run build` for both. Results are recorded with the commit id for Part F.
+  `npm run build` for both. Results are recorded with the commit id in each sprint's STS §6.
 
 ---
 
@@ -643,7 +645,7 @@ Design points:
 
 | ID | Issue | Plan |
 |---|---|---|
-| OI-01 | Exact Lab 5 GCP resources (project, region, access) are given in the Lab 5 handout | Keep §9.3 as the plan; adjust names when the handout arrives |
+| OI-01 | Exact Lab 5 GCP resources (project, region, access) are given in the Lab 5 handout | Resolved in Lab 5: project `cpe334-en007`, region `asia-southeast1`, service `tcg-event-hub`, migration job `tcg-event-hub-migrate` (§9.3) |
 | OI-02 | Q-01 (public event list) and Q-02 (TCG context) still need the TA's confirmation | No design change expected; if the list must be private, E-04/E-05 gain the "signed in" guard |
 
 ## 14. Change log
@@ -666,3 +668,9 @@ Design points:
 | v0.14 | 21 Nov 2026 | `MEDIA_*` rows move from §9.1 to a new §9.4 (planned, S3-06), because TEST-SR4-01 requires §9.1 to match `.env.example` and `config.ts` | Team (AI-assisted) |
 | v0.9.1 | 23 Nov 2026 | Lab 7 change CH-13 (Issue #77): §2.4 BR-02 row uses start ≥ `clock.now()` + 60 min; §6.2 `EVENT_TIME_INVALID` wording. Same status and code, no schema change. A maintenance version on the Sprint 1 line | Team (AI-assisted) |
 | v0.15 | 25 Nov 2026 | Lab 7 CH-13 (v0.9.1, Sprint 1 line, PR #88) merged into the Sprint 2 line: §2.4 BR-02 row and the §6.2 `EVENT_TIME_INVALID` wording; the Sprint 2 and 3 §6.2 rows are kept | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | §4 seed contents list the Sprint 2 and 3 seed events (10 at `v0.3.0`); §9.3 is the deployment in use, not a plan; the image is `node:24-alpine` (as §3 since v0.8); OI-01 resolved; leftover "Sprint 1" and "Part F" wording removed | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | Inputs line names the current SRS v0.9, features v0.7 and traceability v0.12 | Team (AI-assisted) |
+| S3-10 | 4 Dec 2026 | §6.2: `PAIRING_IMPOSSIBLE` (409) and `ROUNDS_OUT_OF_RANGE` (422) added for Feature-W | Team (AI-assisted) |
+| S3-06 | 5 Dec 2026 | §9.1 and §9.4: `MEDIA_DRIVER`, `MEDIA_BUCKET` and `MEDIA_BASE_URL` move into §9.1 now that `config.ts` and `.env.example` have them; the bucket is `<project>-tcg-event-hub-media`, created by `deploy/deploy.sh`, private; the app answers `/media/<key>` so the `nosniff` header holds (found by the first deployed check, TEST-V-06) | Team (AI-assisted) |
+| S3-08 | 6 Dec 2026 | §9.1: `DATABASE_URL_PERF` for the perf seed and run (read by `seed:perf` and `scripts/perf.mjs` only) | Team (AI-assisted) |
+| v0.16 | 7 Dec 2026 | S3-09 release records: covers the #122, S3-10, S3-06 and S3-08 rows above. No design change in S3-09 | Team (AI-assisted) |

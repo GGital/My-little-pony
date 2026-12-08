@@ -51,7 +51,7 @@ describe('AppShell navigation (TEST-C-01)', () => {
     expect(screen.queryByRole('link', { name: /Sign in/i })).not.toBeInTheDocument();
   });
 
-  it('renders links exactly for Organizer: Events, Dashboard, + Create event, ORGANIZER badge', () => {
+  it('renders links exactly for Organizer: Events, Dashboard, Summary, Store profile, + Create event, ORGANIZER badge', () => {
     const organizerUser: AuthUser = {
       id: 1,
       displayName: 'Quantum Cards',
@@ -69,7 +69,7 @@ describe('AppShell navigation (TEST-C-01)', () => {
 
     const nav = screen.getByRole('navigation');
     const navLinks = within(nav).getAllByRole('link').map((el) => el.textContent?.trim());
-    expect(navLinks).toEqual(['Events', 'Dashboard', '+ Create event']);
+    expect(navLinks).toEqual(['Events', 'Dashboard', 'Summary', 'Store profile', '+ Create event']);
 
     // User display & role badge
     expect(screen.getByText('Quantum Cards')).toBeInTheDocument();

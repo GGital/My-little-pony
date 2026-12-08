@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { checkInWindow, decideCheckIn, decideUndo, isCheckInOpen } from '../../../src/domain/attendance-rules.js'
+import {
+  attendanceRate,
+  checkInWindow,
+  decideCheckIn,
+  decideUndo,
+  eventPhase,
+  fillRate,
+  formatRate,
+  isCheckInOpen,
+} from '../../../src/domain/attendance-rules.js'
 
 // TEST-P-02 (U) and TEST-P-04 (U) · Feature-P (Sprint 3 contracts §0.1, §1). The check-in window is
 // `startAt − 60 min ≤ now < endAt` (D-26); E-18 and E-19 check the window first, then the registration's status.
@@ -55,5 +64,70 @@ describe('TEST-P-04 (U) decideCheckIn and decideUndo per status (AC-P-04, BR-18,
       expect(decideCheckIn({ registrationStatus: status, ...event }, outside), status).toBe('NOT_IN_CHECK_IN_WINDOW')
       expect(decideUndo({ registrationStatus: status, ...event }, E), status).toBe('NOT_IN_CHECK_IN_WINDOW')
     }
+  })
+})
+
+// Feature-Q (Sprint 3 contracts §0.1, §2; D-26, BR-20). The rates are unrounded numbers from 0 to 1 and `null` when there
+// is nothing to divide; the UI rounds half up to a whole percent ("—" for null).
+describe('TEST-Q-01 (U) attendanceRate, fillRate and formatRate (AC-Q-01, FR-23, BR-20)', () => {
+  it('attendanceRate(16, 5) is 16 ÷ 21 (checkedIn ÷ (checkedIn + noShow))', () => {
+    expect(attendanceRate(16, 5)).toBeCloseTo(0.7619, 4)
+    expect(attendanceRate(16, 5)).toBe(16 / 21)
+  })
+
+  it('fillRate(21, 24) is active ÷ capacity', () => {
+    expect(fillRate(21, 24)).toBe(0.875)
+    expect(fillRate(0, 24)).toBe(0)
+  })
+
+  it.each([
+    [16 / 21, '76%'],
+    [0.875, '88%'],
+    [2 / 3, '67%'],
+    [0.145, '15%'], // half up at the exact half, though 0.145 is stored a hair below it
+    [0.004, '0%'],
+    [0, '0%'],
+    [1, '100%'],
+  ])('formatRate(%s) → %s (rounds half up to a whole percent)', (rate, text) => {
+    expect(formatRate(rate)).toBe(text)
+  })
+
+  it('formatRate(null) → "—"', () => {
+    expect(formatRate(null)).toBe('—')
+  })
+})
+
+describe('TEST-Q-02 (U) eventPhase at the boundaries (AC-Q-02, BR-20, NFR-11, D-26)', () => {
+  const base = { status: 'PUBLISHED' as const, ...event }
+  it.each([
+    ['S − 1 min', at(S, -1), 'UPCOMING'],
+    ['S (in progress from here)', S, 'IN_PROGRESS'],
+    ['E − 1 min', at(E, -1), 'IN_PROGRESS'],
+    ['E (ended from here)', E, 'ENDED'],
+    ['E + 1 min', at(E, 1), 'ENDED'],
+  ])('a published event at %s → %s', (_label, now, phase) => {
+    expect(eventPhase(base, now)).toBe(phase)
+  })
+
+  it('a cancelled event is CANCELLED whatever the time (before, during or after)', () => {
+    for (const now of [at(S, -1), at(S, 1), at(E, 1)]) expect(eventPhase({ ...base, status: 'CANCELLED' }, now)).toBe('CANCELLED')
+  })
+
+  it('a draft before its start is UPCOMING', () => {
+    expect(eventPhase({ ...base, status: 'DRAFT' }, at(S, -1))).toBe('UPCOMING')
+  })
+})
+
+describe('TEST-Q-03 (U) attendanceRate with nothing to divide (AC-Q-03, BR-20)', () => {
+  it('attendanceRate(0, 0) is null, not 0 and not NaN', () => {
+    expect(attendanceRate(0, 0)).toBeNull()
+  })
+
+  it('attendanceRate(0, 4) is 0: four no-shows and no check-in is a real 0%', () => {
+    expect(attendanceRate(0, 4)).toBe(0)
+  })
+
+  it('fillRate(0, 0) is null rather than NaN', () => {
+    expect(fillRate(0, 0)).toBeNull()
   })
 })

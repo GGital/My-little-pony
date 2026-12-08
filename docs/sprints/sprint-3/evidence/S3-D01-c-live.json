@@ -1,0 +1,12 @@
+{
+  "id": "S3-D01-c",
+  "action": "JRN-01: Nok opens My Events",
+  "expected": "The event is listed with its time",
+  "actual": {
+    "row": "NOV\n29\nSUN 29 NOV 2026 · 14:13\nS3-D01 live check 11-29 13:11\nCasual · Constructed\nMagic: The Gathering\nQuantum Cards · Bangkok\nREGISTERED\nCancel registration"
+  },
+  "url": "https://tcg-event-hub-932557875237.asia-southeast1.run.app/me/registrations",
+  "time": "2026-11-29T06:11:38.280Z",
+  "deployedCommit": "424eb6f2ce6b10caa2277b3b18506da74a342329",
+  "screenshot": "S3-D01-c-live.png"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "S3-03-R4",
+  "side": "before",
+  "action": "Mint (a player) and a visitor call E-21; Dragon's Den calls it and opens the page over the 30 days before and after today, which holds every seed event",
+  "expected": "Mint: 403; the visitor: 401; Dragon's Den's 200 lists only its own events (EV-3, EV-4, EV-5, EV-8 cancelled) and none of Quantum Cards' (no EV-1, EV-2, EV-6, EV-9, EV-10)",
+  "actual": {
+    "participant": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "visitor": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "dragonDen": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+    },
+    "dragonTables": null
+  },
+  "time": "2026-12-04T12:12:11.982Z",
+  "commit": "690983a",
+  "screenshot": "S3-03-R4-before.png"
+}

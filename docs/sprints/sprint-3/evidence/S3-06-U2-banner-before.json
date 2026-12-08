@@ -1,0 +1,12 @@
+{
+  "id": "S3-06-U2-banner",
+  "side": "before",
+  "action": "Quantum Cards opens /organizer/events/1/edit and adds a 1600 × 600 banner",
+  "expected": "After: a drop zone, then a preview with the top and bottom 20 % shaded, a dashed logo corner, and Replace / Remove banner",
+  "actual": {
+    "bannerBox": false
+  },
+  "time": "2026-12-04T17:48:22.920Z",
+  "commit": "54bd510",
+  "screenshot": "S3-06-U2-banner-empty-before.png"
+}

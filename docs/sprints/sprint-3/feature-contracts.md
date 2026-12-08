@@ -1,6 +1,6 @@
 # Sprint 3 Feature Engineering Contracts
 
-Project: **TCG Event Hub** · Sprint 3 (23 Nov – 13 Dec 2026) · Document version: v0.2 — **draft for team review** (changes in §15)
+Project: **TCG Event Hub** · Sprint 3 (23 Nov – 13 Dec 2026) · Document version: v0.4 — Sprint 3 release `v1.0.0` (S3-09); v0.3 approved in PR #76; Feature-P and Feature-T released in `v0.3.0` (changes in §15)
 Inputs: [`../../srs.md`](../../srs.md) v0.9 · [`../../features.md`](../../features.md) v0.7 ·
 [`../../traceability.md`](../../traceability.md) v0.12 · [`../../system-sds.md`](../../system-sds.md) v0.15 ·
 [`../plan.md`](../plan.md) v0.3 §4 · [`../../ui/design-direction.md`](../../ui/design-direction.md) v0.6 ·
@@ -50,11 +50,22 @@ Rates are returned as unrounded numbers from 0 to 1. The UI rounds half up to a 
 { "items": [ /* rows */ ], "event": { "...EventSummary": "…" },
   "+checkIn": { "open": true, "state": "NOT_YET | OPEN | CLOSED", "opensAt": "…", "closesAt": "…" },
   "+counts": { "active": 20, "checkedIn": 12 } }
+// S3-10: E-08's "event" also carries "+type" ("CASUAL | TOURNAMENT | RELEASE"), so Door check-in links a TOURNAMENT to its page
+
+// TournamentView (E-26, E-27, E-29, E-31: Feature-W; Feature-X adds results entry and the winner)
+{ "event": { "...EventSummary": "…" }, "status": "NOT_STARTED | RUNNING | FINISHED",
+  "rounds": 3, "maxRounds": 3, "defaultRounds": 3,          // maxRounds and defaultRounds are null before the start with fewer than 2 players
+  "currentRound": 1, "roundComplete": false,                // null before the start; every table of the round has a result
+  "candidates": [ { "registrationId": 31, "displayName": "Mint" } ],   // before the start only: the checked-in players
+  "matches": [ { "id": 7, "table": 1, "a": { "entryId": 2, "displayName": "Ploy" },
+                 "b": { "entryId": 5, "displayName": "Boss" } /* null = bye */, "result": { "aWins": 2, "bWins": 0, "draws": 0 } /* or null */ } ],
+  "standings": [ { "rank": 1, "entryId": 2, "displayName": "Ploy", "points": 3, "wins": 1, "losses": 0, "draws": 0, "dropped": false } ] }
 
 // AttendanceReport (E-20)
 { "event": { "...EventSummary": "…" }, "phase": "UPCOMING | IN_PROGRESS | ENDED | CANCELLED",
   "capacity": 24, "active": 20, "checkedIn": 15, "noShow": 5, "cancelled": 3, "eventCancelled": 0,
-  "fillRate": 0.8333, "attendanceRate": 0.75 }        // noShow and attendanceRate are null until ENDED
+  "fillRate": 0.8333, "attendanceRate": 0.75,         // noShow and attendanceRate are null until ENDED
+  "+cancelReason": null }                             // the owner's reason when phase is CANCELLED, otherwise null
 
 // OrganizerSummary (E-21)
 { "from": "2026-11-01", "to": "2026-11-30", "events": 6, "cancelledEvents": 1,
@@ -93,6 +104,8 @@ the live check-in demonstration. After the seed: 6 users, **11** events. AC-SR1-
 | 409 `EVENT_NOT_IN_PROGRESS` **new** | E-26 | "A tournament can start once the event has started." |
 | 409 `TOURNAMENT_STARTED`, `TOURNAMENT_NOT_RUNNING` **new** | E-26 … E-30 | "The tournament has already started." · "The tournament isn't running." |
 | 409 `NOT_ENOUGH_PLAYERS` **new** | E-26, E-27 | "At least 2 checked-in players are needed." |
+| 409 `PAIRING_IMPOSSIBLE` **new** *(S3-10)* | E-27, E-29 | "The next round cannot be paired without a rematch." |
+| 422 `ROUNDS_OUT_OF_RANGE` **new** *(S3-10)* | E-26 | "That number of rounds doesn't work." (the field message says "Choose between 1 and {max} rounds.") |
 | 409 `ROUND_NOT_COMPLETE`, `NO_ROUNDS_LEFT`, `ROUND_LOCKED`, `ALREADY_DROPPED` **new** | E-27 … E-30 | "Enter every result of round {n} first." · "All {n} rounds are paired. Finish the tournament." · "Round {n} is closed: the next round has been paired." · "{name} has already dropped." |
 
 ### 0.5 Decisions made with these contracts (recorded in SRS §10.1)
@@ -196,7 +209,8 @@ updates without reloading the page.
 
 **Rules:** `noShow` and `attendanceRate` are `null` until the event has ended (§0.1). `attendanceRate` is also
 `null` when `checkedIn + noShow = 0`. For a cancelled event, `phase = CANCELLED`, the `EVENT_CANCELLED` count is
-reported, and both rates are `null`. Drafts work too (all zeros), so an owner never meets an error page.
+reported, `cancelReason` carries the reason the owner gave (it is `null` on every other event), and both rates
+(`attendanceRate` and `fillRate`) are `null`. Drafts work too (all zeros), so an owner never meets an error page.
 
 **Permissions:** owner only. Other organizer 404, participant 403, visitor 401.
 
@@ -251,6 +265,8 @@ back to Door check-in.
   over counted events. `checkIns` = `CHECKED_IN`.
 - `averageFillRate` = the mean of each counted event's fill rate. `attendanceRate` = Σ checked in ÷ Σ (checked in +
   no-show) over **ended** counted events.
+- The range is counted in days from `from` to `to`, both included: 366 days is the longest (D-30), 367 is `400`. The
+  page's default is the 30 days that end today (today − 29 … today, Bangkok).
 - NFR-12: with 500 events and 5,000 registrations, p95 < 500 ms (measured by SR-06).
 
 **Permissions:** organizers; always only the caller's events (BR-14). Participant 403, visitor 401.
@@ -268,7 +284,7 @@ captions; on phones the per-event table scrolls inside its own box, never the pa
 
 | AC | Given | When | Then |
 |---|---|---|---|
-| **AC-R-01** | Quantum Cards in November: 3 ended events (fill 75%, 50%, 100%; attendance 8/10, 3/5, 0/0), 1 upcoming event (fill 25%), 1 cancelled event, 1 draft | E-21 `from=2026-11-01&to=2026-11-30` | `events 4`, `cancelledEvents 1`, the draft absent; `registrations` and `checkIns` equal independent counts; `averageFillRate` = mean(0.75, 0.5, 1, 0.25) = 0.625; `attendanceRate` = 11/15; `rows` has 4 entries in `startAt` order |
+| **AC-R-01** | Quantum Cards in November: 3 ended events (fill 75%, 50%, 100%; attendance 5/6, 3/5, 3/4), 1 upcoming event (fill 25%), 1 cancelled event, 1 draft | E-21 `from=2026-11-01&to=2026-11-30` | `events 4`, `cancelledEvents 1`, the draft absent; `registrations` and `checkIns` equal independent counts; `averageFillRate` = mean(0.75, 0.5, 1, 0.25) = 0.625; `attendanceRate` = 11/15; `rows` has 4 entries in `startAt` order |
 | **AC-R-02** | events at 23:30 Bangkok on 30 Nov and at 00:30 Bangkok on 1 Dec; Dragon's Den events in the same range | E-21 `to=2026-11-30` as Quantum Cards | the 23:30 event is included, the 00:30 one is not; no Dragon's Den event appears |
 | **AC-R-03** | Quantum Cards | `from` after `to`; a 367-day range; `from=2026-02-30`; no `to`; `organizerId=2`; a range with no events | `400` ×5 naming the key; the empty range gives `200` with 0 counts and both rates `null` (shown "—") |
 | **AC-R-04** | — | E-21 by Mint and by a visitor | `403`, `401` |
@@ -421,9 +437,9 @@ note, the confirmation before Remove, errors in an alert that names the fix, and
 | E-25 | `PUT /api/organizer/events/:id/banner` (raw image) · `DELETE` | `200 { "bannerUrl" }` · `204` | 400 · 401 · 403 · 404 · 409 `ALREADY_CANCELLED` · 413 · 415 · 422 |
 
 **Data:**
-- `User.logoKey` and `Event.bannerKey`, both `varchar(80) null` (SDS §4.1), in migration `0006_media`.
-- Environment variables: `MEDIA_DRIVER`, `MEDIA_BUCKET`, `MEDIA_BASE_URL` (SDS §9.4 until S3-06 adds them to the code, then §9.1).
-- A GCS bucket with public-read objects. The service account gets `roles/storage.objectAdmin` on that bucket only.
+- `User.logoKey` and `Event.bannerKey`, both `varchar(80) null` (SDS §4.1), in migration `20261205090000_s3-06_media` (AGENTS.md §4: timestamped folder).
+- Environment variables: `MEDIA_DRIVER`, `MEDIA_BUCKET`, `MEDIA_BASE_URL` (SDS §9.1).
+- A private GCS bucket. The service account gets `roles/storage.objectAdmin` on that bucket only. The app answers `GET`/`HEAD /media/<key>` from the bucket with `image/webp`, `x-content-type-options: nosniff` and a one-year immutable cache, because a bucket URL cannot send `nosniff`; `MEDIA_BASE_URL` is the service's own `/media`.
 
 | AC | Given | When | Then |
 |---|---|---|---|
@@ -432,7 +448,7 @@ note, the confirmation before Remove, errors in an alert that names the fix, and
 | **AC-V-03** | — | E-25 with 5 MB + 1 byte; a PNG sent as `image/jpeg`; an SVG; a text file sent as `image/png`; 1199 × 400; a 30,000 × 30,000 PNG | `413`; accepted (the bytes decide); `415`; `415`; `422 IMAGE_TOO_SMALL`; `400 IMAGE_UNREADABLE`; nothing is stored after any failure |
 | **AC-V-04** | event X (Quantum Cards); cancelled event C | E-25 on X by Dragon's Den, Mint, a visitor and with a foreign Origin; E-25 on C by the owner; E-24 by Mint | `404`, `403`, `401`, `403`; `409 ALREADY_CANCELLED`; `403`; no object is written |
 | **AC-V-05** | a logo and a banner exist | `DELETE` on E-24 and E-25; then E-05 | `204` ×2; `logoUrl` and `bannerUrl` are `null`; the objects are gone; the page shows initials and the playmat |
-| **AC-V-06** | the deployed candidate on Cloud Run | upload a banner, fetch its URL, deploy a new revision, fetch again | `200`, `content-type: image/webp`, `x-content-type-options: nosniff`; the object is in the bucket; still there after the new revision |
+| **AC-V-06** | the deployed candidate on Cloud Run | upload a banner, fetch its URL (the service's `/media/banners/<uuid>.webp`), deploy a new revision, fetch again | `200`, `content-type: image/webp`, `x-content-type-options: nosniff`; the object is in the private bucket; still there after the new revision |
 | **AC-V-07** | the store profile and banner box in the browser | a 7 MB photo; a GIF; Remove logo then Keep it, then Remove logo; at 390 / 768 / 1440 px | "Resized from …" and success; the alert names the GIF and the fix with focus on the file input; the confirmation appears and Keep it changes nothing; the preview shades the cropped strips; no horizontal scroll |
 
 **Planned tests:** TEST-V-01 … 07 (U, I, C, E2E, M for V-06).
@@ -462,22 +478,32 @@ Decisions D-31, D-35, D-36 · Design SDS SD-14
    `ROUND_NOT_COMPLETE` and `NO_ROUNDS_LEFT`, and pairs the next round by the Swiss rules (BR-22) from the current
    standings (Feature-X).
 5. **Drop** on a player row calls `POST /api/organizer/tournament-entries/:id/drop` (E-29). The entry is not
-   paired again. Its results and place in the standings stay (FR-37). A drop is allowed only between rounds: the
-   entry's match in the current round must have a result.
+   paired again. Its results and place in the standings stay (FR-37). A drop is allowed at any time while the
+   tournament runs (S3-10, decided with Phattaratorn on 4 Dec). If the entry's match in the current round has no
+   result, the other player wins it 2–0, reported by the owner at the moment of the drop; so a round never waits for
+   a player who has left. A drop is refused with `409 PAIRING_IMPOSSIBLE`, and nothing changes, when a round is still
+   to come and the players who would be left (fewer than 2, or only pairs that have already met) could not be paired
+   without a rematch (BR-22).
 6. `pairRound(entries, history, seed)` is a pure function in `server/src/domain/tournament/pairing.ts` (SD-14):
    - **Round 1:** a seeded shuffle.
    - **Later rounds:** order by standings, then pair from the top, each entry with the highest-placed entry it has
      not met. When a score group can't be paired, its lowest entry floats down to the next group. A backtracking
-     search guarantees no rematch.
-   - **Bye:** with an odd count, the bye goes to the lowest entry without one.
+     search guarantees no rematch. No match joins entries further apart in points than the round needs: the largest
+     gap is the smallest one for which a pairing without a rematch exists (S3-10, clarifies AC-W-03).
+   - **Bye:** with an odd count, the bye goes to the lowest entry without one that still leaves a pairing.
+   - **Ranking before Feature-X:** match points (win 3, draw 1, loss 0, a bye is a win), then the earlier registration;
+     S3-11 adds OMW%, GW% and OGW% to the same ranking. When no pairing without a rematch exists, `pairRound` returns
+     none and E-27 answers `409 PAIRING_IMPOSSIBLE`.
 
 **Rules, validation, boundaries:** BR-21 (who can be paired, rounds 1 … the maximum) and BR-22 (Swiss pairing, no
 rematch, one bye) as in Behaviour 2, 4 and 6. The order of checks (E-26, E-27, E-29) is 401 → 403 → 403 (Origin) → 400 (path, body) → 404 (missing or not owner)
 → lock → 409 `ALREADY_CANCELLED` → 409 `NOT_A_TOURNAMENT` → E-26: 409 `TOURNAMENT_STARTED`, 409
-`EVENT_NOT_IN_PROGRESS`, 409 `NOT_ENOUGH_PLAYERS`, 422 `rounds` out of range · E-27: 409 `TOURNAMENT_NOT_RUNNING`,
-409 `ROUND_NOT_COMPLETE`, 409 `NO_ROUNDS_LEFT`, 409 `NOT_ENOUGH_PLAYERS` (fewer than 2 active entries) · E-29: 409
-`TOURNAMENT_NOT_RUNNING`, 409 `ALREADY_DROPPED`, 409 `ROUND_NOT_COMPLETE` (the entry's current match has no result)
-→ 200/201.
+`EVENT_NOT_IN_PROGRESS` (not started, or already ended: `startAt ≤ now < endAt`), 409 `NOT_ENOUGH_PLAYERS`, 422
+`ROUNDS_OUT_OF_RANGE` (`rounds` below 1 or above the maximum; a `rounds` that is not a whole number is a `400`) · E-27:
+409 `TOURNAMENT_NOT_RUNNING`, 409 `ROUND_NOT_COMPLETE`, 409 `NO_ROUNDS_LEFT`, 409 `NOT_ENOUGH_PLAYERS` (fewer than 2
+active entries), 409 `PAIRING_IMPOSSIBLE` · E-29: 409 `TOURNAMENT_NOT_RUNNING`, 409 `ALREADY_DROPPED`, 409
+`PAIRING_IMPOSSIBLE` (the entry's missing result is no longer a reason to refuse: Behaviour 5) → 200/201. A missing
+or foreign entry is `404 NOT_FOUND`.
 
 **Permissions:** owner only; other organizer 404, participant 403, visitor 401.
 
@@ -490,12 +516,13 @@ makes them safe anyway). After pairing, the live region announces "Round 2 paire
 | # | Request | Success | Failures |
 |---|---|---|---|
 | E-26 | `POST …/events/:id/tournament/start` `{ rounds? }` | `201 TournamentView` | 400 · 401 · 403 · 404 · 409 (five codes) · 415 · 422 |
-| E-27 | `POST …/events/:id/tournament/rounds` `{}` | `201 TournamentView` | 400 · 401 · 403 · 404 · 409 (five codes) |
+| E-27 | `POST …/events/:id/tournament/rounds` `{}` | `201 TournamentView` | 400 · 401 · 403 · 404 · 409 (five codes, with `PAIRING_IMPOSSIBLE`) |
 | E-29 | `POST /api/organizer/tournament-entries/:id/drop` `{}` | `200 TournamentView` | 400 · 401 · 403 · 404 · 409 (three codes) |
 | E-31 | `GET …/events/:id/tournament` | `200 TournamentView` (status, rounds, current round, matches, standings) | 400 · 401 · 403 · 404 · 409 `NOT_A_TOURNAMENT` |
 
-**Data:** the Event tournament fields, `TournamentEntry`, `TournamentRound` and `Match` (SDS §4.1, §4.3), in
-migration `0007_tournaments`.
+**Data:** the Event tournament fields, `TournamentEntry`, `TournamentRound` and `Match` (SDS §4.1, §4.3), in the
+migration `20261204090000_s3-10_tournaments` (AGENTS.md §4: a timestamp, not `0007_tournaments`). A trigger gives a
+`TOURNAMENT` event the status `NOT_STARTED` and every other type none, so E-06, E-13 and the seed need no code for it.
 
 | AC | Given | When | Then |
 |---|---|---|---|
@@ -582,13 +609,83 @@ with a caption; percentages use tabular figures; results are announced in the li
 |---|---|---|---|
 | **AC-X-01** | round 1 of a running tournament | E-28 with 2–1–0, 0–2–0, 1–1–1; then `{3,3,0}`, `{0,0,0}`, `{2,-1,0}`, `{1.5,0,0}`, and on the bye | `200` each, and points 3/0, 0/3, 1/1 in the standings; the four bad bodies `400` naming the field; the bye `409 ROUND_LOCKED`; the stored row has `reportedById` = the owner |
 | **AC-X-02** | round 1 complete, then round 2 paired | E-28 changing a round-1 result; E-28 changing a round-2 result twice | `409 ROUND_LOCKED`, round 1 unchanged; `200` twice, and the last value wins |
-| **AC-X-03** | a hand-computed fixture: 6 players, 3 rounds, one bye, one draw, one drop | E-31 standings | rank, points, OMW%, GW% and OGW% equal the worked values in STS §1.3 to 4 decimal places, including a tie broken by OMW% and a player whose opponents are under the 1/3 floor |
+| **AC-X-03** | a hand-computed fixture (STS §1.3): 5 players, 3 rounds, two byes, one draw, one drop | E-31 standings | rank, points, OMW%, GW% and OGW% equal the worked values in STS §1.3 to 4 decimal places, including a tie broken by OMW% and a player whose opponents are under the 1/3 floor |
 | **AC-X-04** | final round complete | E-30; then E-28, E-27, E-29, E-26; E-31; Ploy's History (E-22) | `200 FINISHED` with `winner` = rank 1; the four writes `409 TOURNAMENT_NOT_RUNNING` / `TOURNAMENT_STARTED`; standings unchanged; History shows Ploy's `placing` |
 | **AC-X-05** | Mint plays Ploy at table 2 in round 2 | E-32 for Mint's registration as Mint; as Ploy (her registration id); as Quantum Cards; as a visitor; stringify Mint's body | Mint sees table 2, opponent "Ploy", her own record, points and rank; Ploy gets `404`; organizer `403`; visitor `401`; Mint's body has no other player's name, no `standings` and no email |
 | **AC-X-06** | the finished tournament | E-30 by another organizer, a participant, a visitor; E-30 before the final round | `404`, `403`, `401`; `409 ROUND_NOT_COMPLETE` |
 | **AC-X-07** | the tournament page and the player view in the browser | enter results with the quick buttons; finish; axe scan; 390 / 768 / 1440 px; print view | results save with the busy state and live-region text; "Winner: …" shows; 0 serious axe issues; tables keep their captions; no page-level horizontal scroll; the print view shows table, player A, player B |
 
 **Planned tests:** TEST-X-01 … 07 (U, I, C, E2E).
+
+---
+
+## 8a. Feature-Y — Organizer Dashboard Filters and a Readable Summary (S3-12)
+
+**Links:** FR-07, FR-24; NFR-08, NFR-10, NFR-11 · Depends on: Feature-E (E-07), Feature-R · Issue S3-12 *(added after
+the v0.3 contracts: the team asked on 5 Dec for an easier way to manage published events and for Summary figures that
+sit next to their labels)*
+
+**Behaviour**
+1. `/organizer` keeps its list and gains a **Filter your events** form above it, shown only when the organizer owns at
+   least one event. Filtering runs in the page on the list E-07 already returns (it is not paged), and every control
+   applies as soon as it changes (no submit button):
+   - **Search**: events whose title, venue or city contains the text (case-insensitive, at most 100 characters);
+   - **Status**: All statuses · Draft · Published (all) · Upcoming · In progress · Ended · Cancelled. Published (all)
+     is Upcoming + In progress + Ended;
+   - **Game**: All games · the seven games of Feature-U; **Event type**: All types · Casual · Tournament · Release;
+   - **From** and **To**: native date inputs, Bangkok days of `startAt`, both included (D-22), with four presets that
+     fill them: **This week** (Monday to Sunday), **This month**, **Next 30 days** (today … today + 29) and **Past**
+     (no start, to yesterday);
+   - **Sort**: Start, earliest first (default, the order E-07 sends) · Start, latest first · Title A–Z · Fewest seats
+     left (then earliest start).
+2. All filters combine with AND. The page says how many it shows ("Showing 3 of 11 events", a status region), lists
+   each active filter as a chip with a remove button, and offers **Clear all**.
+3. With filters on and nothing left, the list is replaced by "No events match these filters" with a **Clear filters**
+   button. An organizer with no events at all still sees "Create your first event" and no filter form.
+4. The filters are in the URL (`?q&status&game&type&from&to&sort`, a default is left out), so a reload, a link and the
+   back button keep them. Values the page does not know are ignored. A start date after the end date shows "The end
+   date must be on or after the start date." under To and the dates are not applied.
+5. E-07 items gain `phase` (below), so the page never compares times itself (NFR-11). A card shows "In progress" or
+   "Ended" instead of "Published" when that is the phase; an upcoming event still reads "Published".
+6. **Publish** works from a filtered list. After it, the row takes the filters again (a draft leaves a Draft-only
+   list) and focus moves to the result count, so a keyboard user is not left on a button that has gone.
+7. **Summary** (Feature-R) shows its six figures as tiles, the label directly above the value in the same box, two
+   tiles a row at 390 px and more as the width allows. The per-event table keeps its columns, but they take only the
+   width they need, so a title, its start and its two rates stay close; a seats-filled bar sits beside the percentage.
+   Every figure, caption, table and request of Feature-R is unchanged (AC-R-01 … 05 hold as written).
+
+**Rules, validation, boundaries**
+- `phase` is `DRAFT` when the status is `DRAFT`, otherwise `eventPhase` of §0.1 on the server clock: `UPCOMING`
+  below `startAt`, `IN_PROGRESS` from `startAt` to just before `endAt`, `ENDED` from `endAt`, and `CANCELLED`.
+- The date range compares the Bangkok day of `startAt` with `From` and `To` as strings (`YYYY-MM-DD`). "Today" for the
+  presets is the Bangkok day, as on the Summary page; it only chooses dates and decides nothing about an event.
+- A preset is shown as pressed (`aria-pressed`) while the two dates equal it.
+- Sorting never changes E-07; it is a copy sorted in the page.
+
+**Permissions:** organizers; always only the caller's events (BR-14). E-07 is unchanged for participants (403) and
+visitors (401).
+
+**UI:** every control has a visible label; the form is a `search` landmark named "Filter your events"; chips and
+presets are buttons reachable by Tab; the count is a polite live region; the empty state is not announced as an
+error; no page-level horizontal scroll at 390, 768 and 1440 px; contrast as the theme.
+
+**API**
+
+| # | Request | Success | Failures |
+|---|---|---|---|
+| E-07 | `GET /api/organizer/events` *(changed)* | `200 { items: [ …EventSummary, "+phase": "DRAFT \| UPCOMING \| IN_PROGRESS \| ENDED \| CANCELLED" ] }`, still unpaged, `startAt` then `id` | 401 · 403 |
+
+**Data:** no new fields or migrations.
+
+| AC | Given | When | Then |
+|---|---|---|---|
+| **AC-Y-01** | Quantum Cards owns a draft, an upcoming, an in-progress, an ended and a cancelled event; the clock is exactly `startAt` of one and exactly `endAt` of another | E-07 | each item carries `phase` `DRAFT`, `UPCOMING`, `IN_PROGRESS`, `ENDED`, `CANCELLED`; at `startAt` it is `IN_PROGRESS`, at `endAt` it is `ENDED`; the order and the other fields are those of before; no other organizer's event appears |
+| **AC-Y-02** | an organizer list holding every status, phase, game and type, on several Bangkok days (one at 23:30 and one at 00:30 across midnight) | the filter rules: each status, game, type and search text; a range; two filters together; each sort | only the matching events remain, in the chosen order; Published (all) is the three live phases; the 23:30 event counts on its Bangkok day; search matches title, venue and city, ignoring case; presets compute the Bangkok week, month, next 30 days and past |
+| **AC-Y-03** | the dashboard in the browser, with a fetch stub | choose filters; type a search; remove one chip; Clear all; match nothing; set From after To; reload with the filters in the URL; Publish a draft under Draft | the count, chips and list follow every change; "No events match these filters" with Clear filters shows when nothing matches and "Create your first event" only when there are no events; the reversed range shows its message and is not applied; the URL holds the filters and reopens with them; the published row leaves the Draft list and focus is on the count |
+| **AC-Y-04** | the Summary page of Feature-R | open it with data; at 390 / 768 / 1440 px | each figure's value sits in the same tile as its label, under it (the value's top is within 40 px of the label's bottom, in the label's column); 2 tiles per row at 390 px; the per-event table is not stretched to the page width; the tables, captions and row headers of AC-R-05 are unchanged |
+| **AC-Y-05** | the dashboard (with filters on) and the Summary page, in the real browser | axe scan; Tab through the filters; 390 / 768 / 1440 px | 0 serious or critical issues; every control has a name and is reached in reading order; `scrollWidth ≤ innerWidth` at all three widths |
+
+**Planned tests:** TEST-Y-01 … 05 (U, I, C, E2E).
 
 ---
 
@@ -681,6 +778,8 @@ sprints on the `v1.0.0` candidate. The traceability matrix gets each requirement
 | Feature-P | Check-ins become tournament entries; check-in stays possible after the start, but a late player is not entered (D-31) | TEST-W-01 |
 | SR-02, TEST-SR2-03 / 04 | Route table and new codes | Rows added |
 | SR-08 | Check-in and undo are recorded | TEST-P-01, P-03 |
+| Feature-E, E-07 *(S3-12)* | Items gain `phase`; the Dashboard filters its list | TEST-E-01 still green; TEST-Y-01 … 03 |
+| Feature-R, Summary page *(S3-12)* | Figures drawn as tiles; per-event table narrower. No figure, request or AC changes | TEST-R-05 still green; TEST-Y-04 |
 
 ## 13. Journeys (E2E, on the release candidate)
 
@@ -709,6 +808,8 @@ sprints on the `v1.0.0` candidate. The traceability matrix gets each requirement
 | Feature-X *(CH-12)* | AC-X-01 … 07 | 7 |
 | **Total** | | **53** |
 
+S3-12 adds Feature-Y, AC-Y-01 … 05 (5 ACs; the total above is the v0.3 count of 53, so 58 with Feature-Y).
+
 Requirements established in Sprint 3 ([`../plan.md`](../plan.md) §5): FR-21, FR-22, FR-23, FR-24, FR-25, FR-31,
 FR-32 … FR-37 · BR-18 … BR-24 · NFR-10, NFR-12, NFR-16, NFR-17, NFR-18 (24). FR-30 (logo part) and NFR-08 (all screens) are completed
 here. Each one is linked to at least one AC above.
@@ -725,3 +826,10 @@ here. Each one is linked to at least one AC above.
 | S3-01 | 28 Nov 2026 | S3-01: §0.2 E-08 `checkIn` gains `state` (NOT_YET, OPEN, CLOSED), so Behaviour 4 can say "opens at" or "closed at" without the page comparing times; §1 Data: the migration folder has a timestamp name (AGENTS.md §4); E-15 clears the check-in fields when it cancels an event with players already checked in (BR-19; the attendance rows keep the history); JRN-05: EV-4 belongs to Dragon's Den, not Quantum Cards. The server messages of the two new codes are fixed text; the page adds the player's name | Team (AI-assisted) |
 | S3-05 | 28 Nov 2026 | §5 Feature-T: the `LoginAttempt` migration is `20261128010000_s3-05_login_attempt` (timestamped folder, AGENTS.md §4), not `0005_sprint3_attendance`, which S3-01 replaced with its own timestamped folder. No AC changes | Team (AI-assisted) |
 | S3-05 | 29 Nov 2026 | §5 Feature-T: F is the 5th-newest failure (review of PR #120); sign-ins for one email are serialised, TEST-T-06 added | Team (AI-assisted) |
+| v0.3 | 29 Nov 2026 | `v0.3.0` release records (#122): covers the #118, S3-01 and S3-05 rows above; out of draft (approved in PR #76) | Team (AI-assisted) |
+| S3-02 | 3 Dec 2026 | S3-02: §0.2 and §2 Rules: the E-20 `AttendanceReport` gains `cancelReason` (the owner's reason, `null` unless `phase` is `CANCELLED`), because AC-Q-03 and TEST-Q-03 require the report to show the reason and the shape had no field for it (decided with the team on 3 Dec: one request, the API test can assert it); on a cancelled event `fillRate` is `null` as well as `attendanceRate` ("both rates"). No AC changes | Team (AI-assisted) |
+| S3-03 | 4 Dec 2026 | S3-03: §3 Rules: the range length counts both end days (366 is the longest, 367 is `400`) and the default range is today − 29 … today; AC-R-01: the Given's per-event attendance was 8/10, 3/5, 0/0, which cannot go with fills of 75%, 50% and 100% (an ended event's active seats are its checked-in plus its no-shows, so a 100% fill cannot have 0/0), so it reads 5/6, 3/5, 3/4: the same 11 of 15 in total, the same fills and the same expected numbers. No expected result changes | Team (AI-assisted) |
+| S3-10 | 4 Dec 2026 | S3-10: §0.2 E-08's `event` gains `type` and the `TournamentView` shape is written down; §0.4 adds `409 PAIRING_IMPOSSIBLE` and `422 ROUNDS_OUT_OF_RANGE` (the contract named a 422 for rounds out of range but no code); §7 Behaviour 5 (decided with Phattaratorn on 4 Dec): a drop is allowed at any time, an open match of the dropped entry is won 2–0 by the other player, and a drop that leaves no pairing without a rematch is refused; Behaviour 6: the largest point gap is the smallest that allows a pairing, the bye also needs a pairing, and ranking is points then registration until S3-11; E-26 refuses an event that has ended as not in progress; Data: the migration folder has a timestamp name. No AC changes | Team (AI-assisted) |
+| S3-12 | 5 Dec 2026 | S3-12: new §8a Feature-Y (organizer Dashboard filters and a tile layout for the Summary figures), AC-Y-01 … 05; E-07 items gain `phase`; two rows in §12. No earlier AC changes | Team (AI-assisted) |
+| S3-06 | 5 Dec 2026 | S3-06: §6: the migration folder is `20261205090000_s3-06_media` (AGENTS.md §4) and the three variables are in SDS §9.1; the error order is 401, 403 role, 403 Origin, 400 path, 413, 404, 409, 415, 400 `IMAGE_UNREADABLE`, 422 `IMAGE_TOO_SMALL` (an oversized body is read before the owner check, so 413 comes before 404 for it); `E-23` (`GET /organizer/store`) gains `logoUrl`; the "N upcoming events" in the Remove question is counted in the browser from E-07 (not cancelled, not started); the browser resize note is "Resized from X MB to Y MB"; after the first deployed check, pictures are answered by the app at `/media/<key>` (a bucket URL cannot send `nosniff`), the bucket is private and `MEDIA_BASE_URL` is the service's `/media`. No AC changes | Team (AI-assisted) |
+| v0.4 | 7 Dec 2026 | S3-09 release records: covers the S3-02, S3-03, S3-10, S3-12 and S3-06 rows above. §8 AC-X-03 now describes the STS §1.3 fixture it is tested with (5 players, two byes; it said 6 players and one bye), found by S3-11 | Team (AI-assisted) |

@@ -1,0 +1,28 @@
+{
+  "id": "S3-02-Q2",
+  "side": "after",
+  "action": "Dragon's Den opens the report of EV-4 (Live Now Casual), which started an hour before the seed and has not ended",
+  "expected": "No-shows and Attendance rate read \"After the event ends\"; E-20 answers 200 IN_PROGRESS with noShow null and attendanceRate null",
+  "actual": {
+    "table": {
+      "caption": "Attendance for Live Now Casual",
+      "rows": [
+        "Capacity: 8",
+        "Registered: 1",
+        "Cancelled by players: 0",
+        "Checked in: 0",
+        "No-shows: After the event ends",
+        "Attendance rate: After the event ends",
+        "Seats filled: 13%"
+      ]
+    },
+    "e20": {
+      "status": 200,
+      "body": "{\"event\":{\"id\":4,\"title\":\"Live Now Casual\",\"type\":\"CASUAL\",\"format\":\"CONSTRUCTED\",\"venueName\":\"Dragon's Den\",\"city\":\"Bangkok\",\"startAt\":\"2026-12-02T16:06:30.875Z\",\"endAt\":\"2026-12-02T20:06:30.875Z\",\"feeLabel\":null,\"capacity\":8,\"registeredCount\":1,\"seatsRemaining\":7,\"status\":\"PUBLISHED\",\"game\":\"LORCANA\",\"store\":{\"displayName\":\"Dragon's Den\",\"logoUrl\":null},\"registrationDeadline\":\"2026-12-02T16:06:30.875Z\"},\"phase\":\"IN_PROGRESS\",\"capacity\":8,\"active\":1,\"checkedIn\":0,\"noShow\":null,\"cancelled\":0,\"eventCancelled\":0,\"fillRate\":0.125,\"attendanceRate\":null,\"cancelReason\":null}"
+    },
+    "notFoundPage": 0
+  },
+  "time": "2026-12-02T17:06:32.684Z",
+  "commit": "5000cbc",
+  "screenshot": "S3-02-Q2-after.png"
+}

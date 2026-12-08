@@ -1,0 +1,39 @@
+{
+  "id": "S3-03-R3",
+  "side": "before",
+  "action": "Quantum Cards asks E-21 for the five bad queries and an empty range, and opens the page on a range of more than a year",
+  "expected": "Five 400s that name from, to or organizerId (\"The end date must be on or after the start date.\", \"Choose at most one year.\", …); the empty range is 200 with zero counts and both rates null; the page shows \"Choose at most one year.\" under To and no table",
+  "actual": {
+    "queries": {
+      "fromAfterTo": {
+        "status": 404,
+        "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+      },
+      "over367Days": {
+        "status": 404,
+        "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+      },
+      "notARealDate": {
+        "status": 404,
+        "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+      },
+      "noTo": {
+        "status": 404,
+        "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+      },
+      "unknownKey": {
+        "status": 404,
+        "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+      },
+      "emptyRange": {
+        "status": 404,
+        "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"There is nothing here.\"}}"
+      }
+    },
+    "pageErrors": [],
+    "tableCount": 0
+  },
+  "time": "2026-12-04T12:12:06.435Z",
+  "commit": "690983a",
+  "screenshot": "S3-03-R3-before.png"
+}

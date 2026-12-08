@@ -1,0 +1,43 @@
+{
+  "id": "S3-10-W2",
+  "side": "after",
+  "action": "Dragon's Den calls E-26 on EV-4 (CASUAL), on EV-3 (starts in 4 days), on EV-11 with rounds 3, 0 and \"2\"",
+  "expected": "409 NOT_A_TOURNAMENT; 409 EVENT_NOT_IN_PROGRESS; 422 ROUNDS_OUT_OF_RANGE naming rounds (twice); 400 VALIDATION_FAILED; EV-11 is still NOT_STARTED afterwards (the start screen shows)",
+  "actual": {
+    "casual": {
+      "status": 409,
+      "body": "{\"error\":{\"code\":\"NOT_A_TOURNAMENT\",\"message\":\"This event isn't a tournament.\"}}"
+    },
+    "notStarted": {
+      "status": 409,
+      "body": "{\"error\":{\"code\":\"EVENT_NOT_IN_PROGRESS\",\"message\":\"A tournament can start once the event has started.\"}}"
+    },
+    "threeRounds": {
+      "status": 422,
+      "body": "{\"error\":{\"code\":\"ROUNDS_OUT_OF_RANGE\",\"message\":\"That number of rounds doesn't work.\",\"details\":[{\"field\":\"rounds\",\"message\":\"Choose between 1 and 2 rounds.\"}]}}"
+    },
+    "zeroRounds": {
+      "status": 422,
+      "body": "{\"error\":{\"code\":\"ROUNDS_OUT_OF_RANGE\",\"message\":\"That number of rounds doesn't work.\",\"details\":[{\"field\":\"rounds\",\"message\":\"Choose between 1 and 2 rounds.\"}]}}"
+    },
+    "textRounds": {
+      "status": 400,
+      "body": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Some details need fixing.\",\"details\":[{\"field\":\"rounds\",\"message\":\"Invalid input: expected number, received string\"}]}}"
+    },
+    "startScreenAfter": [
+      {
+        "caption": "Checked-in players",
+        "rows": [
+          "PLAYER",
+          "Mint",
+          "Ploy",
+          "Boss",
+          "Nok"
+        ]
+      }
+    ]
+  },
+  "time": "2026-12-04T13:49:35.655Z",
+  "commit": "b03cf4e",
+  "screenshot": "S3-10-W2-after.png"
+}

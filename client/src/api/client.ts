@@ -54,6 +54,12 @@ export const api = {
       body: body !== undefined ? JSON.stringify(body) : undefined,
       ...options,
     }),
+  put: <T>(url: string, body?: unknown, options?: RequestOptions) =>
+    apiRequest<T>(url, {
+      method: 'PUT',
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      ...options,
+    }),
   patch: <T>(url: string, body?: unknown, options?: RequestOptions) =>
     apiRequest<T>(url, {
       method: 'PATCH',

@@ -5,16 +5,23 @@ import express, { type Router } from 'express'
 import type { PrismaClient } from '@prisma/client'
 import type { Config } from './config.js'
 import { authRouter } from './http/auth.routes.js'
+import { attendanceRouter } from './http/attendance.routes.js'
+import { summaryRouter } from './http/summary.routes.js'
+import { tournamentRouter } from './http/tournament.routes.js'
 import { checkInRouter } from './http/checkin.routes.js'
 import { jsonBody } from './http/body.js'
+import { isImageUpload, mediaFilesRouter, mediaRouter } from './http/media.routes.js'
 import { errorHandler, sendError } from './http/errors.js'
 import { eventsRouter } from './http/events.routes.js'
 import { healthRouter } from './http/health.js'
+import { historyRouter } from './http/history.routes.js'
 import { meRouter } from './http/me.routes.js'
 import { loadSession } from './http/session.js'
 import { organizerRouter } from './http/organizer.routes.js'
 import { storeRouter } from './http/store.routes.js'
 import { createLogger, type Logger } from './log.js'
+import { createMediaStore, type MediaStore } from './media/store.js'
+import { setMediaBaseUrl } from './media/url.js'
 
 export type AppDeps = {
   prisma: PrismaClient
@@ -24,6 +31,8 @@ export type AppDeps = {
   extraRoutes?: (api: Router) => void
   /** Folder holding the built React app. Default: client/dist next to server/ (the same layout in the image). */
   staticDir?: string
+  /** Where uploaded images go (Feature-V). Default: the driver named by MEDIA_DRIVER. Tests pass a store on a temporary folder. */
+  media?: MediaStore
 }
 
 const BUILT_CLIENT = fileURLToPath(new URL('../../client/dist', import.meta.url))
@@ -35,25 +44,36 @@ export function createApp({
   log = createLogger(config.LOG_LEVEL),
   extraRoutes,
   staticDir = BUILT_CLIENT,
+  media = createMediaStore(config),
 }: AppDeps) {
   const app = express()
   app.disable('x-powered-by')
   app.set('trust proxy', config.TRUST_PROXY)
+  setMediaBaseUrl(config.MEDIA_BASE_URL)
 
   const api = express.Router()
-  api.use(jsonBody())
+  api.use(jsonBody(isImageUpload))
   api.use(healthRouter(prisma, log, config.GIT_SHA))
   api.use(loadSession(prisma)) // SDS §2.3 step 2: every route after health knows its caller
   api.use('/auth', authRouter(prisma, config))
   api.use(organizerRouter(prisma, config))
   api.use(checkInRouter(prisma, config)) // Sprint 3 Feature-P: E-18, E-19
+  api.use(attendanceRouter(prisma)) // Sprint 3 Feature-Q: E-20
+  api.use(historyRouter(prisma)) // Sprint 3 Feature-S: E-22
+  api.use(summaryRouter(prisma)) // Sprint 3 Feature-R: E-21
+  api.use(tournamentRouter(prisma, config)) // Sprint 3 Feature-W: E-26, E-27, E-29, E-31
   api.use(storeRouter(prisma, config))
+  api.use(mediaRouter(prisma, config, media)) // Sprint 3 Feature-V: E-24, E-25
   api.use(eventsRouter(prisma, config))
   api.use(meRouter(prisma, config))
   extraRoutes?.(api)
   api.use((_req, res) => sendError(res, 'NOT_FOUND'))
   api.use(errorHandler(log))
   app.use('/api', api)
+
+  // Every picture is answered here, from the store of either driver: a WebP we made, never sniffed, cached for good since a
+  // new upload gets a new key (AC-V-06). A bucket URL cannot send nosniff, so the bucket stays private.
+  app.use('/media', mediaFilesRouter(media))
 
   // SD-01: the same container serves the built React app. /api never reaches here (its own 404 above).
   // Without a client build (local API-only runs) only /api is served.

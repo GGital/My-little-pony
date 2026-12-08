@@ -1,0 +1,28 @@
+/* Event banner and playmat (Sprint 3 Feature-V, design-direction §5.4). Feature-local; tokens come from theme.css. */
+.event-banner {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink-900);
+  color: #8ccbd2; /* the playmat's zone outlines; --primary-line on the dark mat */
+  /* A 3 : 1 upload is shown whole on a phone; a wide screen caps it at 240 px (a cover crop, below). */
+  aspect-ratio: 3 / 1;
+}
+.event-banner__img,
+.event-banner__playmat {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.event-banner__img {
+  object-fit: cover;
+}
+.event-banner__mat {
+  fill: var(--ink-800);
+}
+
+@media (min-width: 768px) {
+  .event-banner {
+    aspect-ratio: auto;
+    height: 240px;
+  }
+}

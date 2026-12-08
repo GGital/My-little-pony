@@ -59,6 +59,8 @@ export interface EventDetail extends EventSummary {
   /** Public on a cancelled event, null otherwise (E-05). Always sent by the server; optional so older fixtures still type-check. */
   cancelReason?: string | null;
   cancelledAt?: string | null;
+  /** Sprint 3 Feature-V: the stored banner, or null (the page shows the playmat). Optional so older fixtures still compile. */
+  bannerUrl?: string | null;
   hasStarted: boolean;
   viewer: {
     action: ViewerAction;
@@ -113,6 +115,8 @@ export interface EventRegistrationsResponse {
   event: {
     id: number;
     title: string;
+    /** Sprint 3 (S3-10): Door check-in links to the tournament page when this is TOURNAMENT. Optional so older fixtures still compile. */
+    type?: string;
     capacity: number;
     registeredCount: number;
     seatsRemaining: number;

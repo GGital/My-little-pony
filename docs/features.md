@@ -1,12 +1,12 @@
 # Complete Feature Inventory
 
 Project: **TCG Event Hub** — Event Registration and Attendance System
-Document version: v0.7 — draft for team review in PR #76 (CH-11 incl. store contact, CH-12, D-38 theme); v0.2 approved in PR #1 (4 Nov 2026)
-Source of requirements: [`docs/srs.md`](srs.md) v0.7 · Next document: `docs/traceability.md`
+Document version: v0.8 — Sprint 3 release `v1.0.0` (S3-09); v0.7 approved in PR #76 (CH-11 incl. store contact, CH-12, D-38 theme); v0.2 approved in PR #1 (4 Nov 2026)
+Source of requirements: [`docs/srs.md`](srs.md) v0.10 (no requirement changes since v0.7) · Next document: `docs/traceability.md`
 
 This is step 2 of the course design process. The whole product is split into **features**: pieces small enough to
 specify, build, test and review on their own, yet large enough to give a user something they can see. Each feature
-has a stable ID (`Feature-A` … `Feature-X`) that never changes meaning. A withdrawn feature keeps its ID and is
+has a stable ID (`Feature-A` … `Feature-Y`) that never changes meaning. A withdrawn feature keeps its ID and is
 marked *Withdrawn*.
 
 Some requirements belong to **no single screen**, such as the database, the error format, or deployment. They are
@@ -50,6 +50,7 @@ How the pieces connect:
 | **Feature-V** | Store Logo and Event Banner *(CH-11)* | Upload, replace and remove a store logo and a per-event banner (PNG, JPEG or WebP, re-encoded on the server, stored in a GCS bucket), with initials and a playmat pattern as fallbacks. | 3 |
 | **Feature-W** | Swiss Pairings and Rounds *(CH-12)* | Start the tournament of a `TOURNAMENT` event from its checked-in players, choose the number of rounds, pair round 1 from a stored random seed and each later round by the Swiss method with no rematches and at most one bye per player, and drop players between rounds. | 3 |
 | **Feature-X** | Match Results, Standings and Winner *(CH-12)* | Record and correct match results for the current round, standings with OMW% / GW% / OGW% tiebreakers, finishing the tournament with the winner and final placings, and each player's own view of their table, opponent, record and placing. | 3 |
+| **Feature-Y** | Organizer Dashboard Filters and a Readable Summary *(team enhancement, S3-12)* | On the organizer Dashboard: search, filters (status and phase, game, event type, Bangkok date range with presets), sort, a result count, active-filter chips and Clear all, kept in the URL; E-07 items carry their `phase` on the server clock. The Summary page shows its figures as tiles. Extends Feature-E (FR-07) and Feature-R (FR-24); no new requirement. | 3 |
 
 ## 2. System responsibilities (cross-cutting)
 
@@ -94,6 +95,7 @@ How the pieces connect:
 | Feature-V | FR-30 (logo), FR-31 | BR-14, BR-17 | NFR-17, NFR-13 | Feature-U, SR-04 |
 | Feature-W | FR-32, FR-33, FR-37 | BR-21, BR-22, BR-14 | NFR-18, NFR-05 | Feature-P, SR-08 |
 | Feature-X | FR-34, FR-35, FR-36 | BR-23, BR-24, BR-16 (D-32 exception) | NFR-02 | Feature-W, Feature-S |
+| Feature-Y | FR-07, FR-24 (extends them) | BR-14 | NFR-08, NFR-10, NFR-11 | Feature-E, Feature-R |
 | SR-01 | — | BR-05, BR-06 (database constraints) | NFR-06 | — |
 | SR-02 | FR-16 (error reasons) | — | NFR-02 (check order), NFR-07, NFR-15 | — |
 | SR-03 | — | BR-02, BR-08, BR-18 (time boundaries) | NFR-11 | — |
@@ -157,3 +159,6 @@ Both students review each other's Pull Requests, so each student reads and appro
 | v0.5 | 21 Nov 2026 | CH-12: Feature-W (Swiss pairings and rounds) and Feature-X (results, standings, winner), Sprint 3; coverage against SRS v0.7 (37 FR, 24 BR, 18 NFR = 79 IDs) | Team (AI-assisted) |
 | v0.6 | 21 Nov 2026 | Feature-U scope gains the store's public contact details (FR-30, D-37) | Team (AI-assisted) |
 | v0.7 | 21 Nov 2026 | Feature-C: theme revised in Sprint 2 (D-38, Deep Lagoon, Inter, Manrope) | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | Header: v0.7 was approved in PR #76 (it still said "draft for team review") | Team (AI-assisted) |
+| #122 | 29 Nov 2026 | Source line names SRS v0.9 | Team (AI-assisted) |
+| v0.8 | 7 Dec 2026 | S3-09 release records: covers the two #122 rows above. Feature-Y (S3-12, organizer Dashboard filters and Summary tiles) added to §1 and §3: built in Sprint 3 as a team enhancement that extends Feature-E (FR-07) and Feature-R (FR-24); it was in the Sprint 3 contracts (§8a) but missing here | Team (AI-assisted) |

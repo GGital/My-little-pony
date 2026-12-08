@@ -120,9 +120,17 @@ export const Registrations: React.FC = () => {
         }
         action={
           <div className="ptop__actions">
-            <Link to={`/events/${event.id}`} className="btn-soft" aria-label={`View ${event.title}`}>
+            <Link to={`/events/${event.id}`} className="btn-soft" aria-label={`View event ${event.title}`}>
               View event
             </Link>
+            <Link to={`/organizer/events/${event.id}/attendance`} className="btn-soft" aria-label={`Attendance for ${event.title}`}>
+              Attendance
+            </Link>
+            {event.type === 'TOURNAMENT' && (
+              <Link to={`/organizer/events/${event.id}/tournament`} className="btn-soft" aria-label={`Tournament for ${event.title}`}>
+                Tournament
+              </Link>
+            )}
             <Link to="/organizer" className="btn-soft">
               Dashboard
             </Link>

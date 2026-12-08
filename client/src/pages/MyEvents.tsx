@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
 import type { ParticipantRegistration } from '../api/types'
 import { CancelRegistrationDialog } from '../components/CancelRegistrationDialog'
@@ -9,6 +9,7 @@ import { EventCard } from '../components/EventCard'
 import { Icon } from '../components/Icon'
 import { Notice } from '../components/Notice'
 import { EVENT_TABS, PageTop } from '../components/PageTop'
+import { Link } from 'react-router-dom'
 import { formatEventTime } from '../utils/formatEventTime'
 import './MyEvents.css'
 
@@ -20,6 +21,11 @@ export const MyEvents: React.FC = () => {
   const [cancelling, setCancelling] = useState<ParticipantRegistration | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [alert, setAlert] = useState<string | null>(null)
+  // SR-05 (AC-SR5-04): the dialog closing must not drop focus, so the success notice takes it.
+  const toastRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (toast) toastRef.current?.focus()
+  }, [toast])
 
   /** `silent` reloads the rows after a 409 without replacing the page by the loading state. */
   const load = useCallback(async (silent = false) => {
@@ -43,7 +49,7 @@ export const MyEvents: React.FC = () => {
         {(toast || alert) && (
           <div className="page-alerts">
             {toast && (
-              <Notice tone="success" onClose={() => setToast(null)}>
+              <Notice tone="success" boxRef={toastRef} onClose={() => setToast(null)}>
                 {toast}
               </Notice>
             )}
@@ -117,11 +123,16 @@ export const MyEvents: React.FC = () => {
                       }
                     />
                     {/* The card is one link, so its button sits under it instead of inside it. */}
-                    {canCancel && (
+                    {(canCancel || (status === 'CHECKED_IN' && event.type === 'TOURNAMENT')) && (
                       <div className="registration-row__actions">
-                        <button type="button" className="btn-soft btn-soft--danger" onClick={() => setCancelling(registration)}>
+                        {status === 'CHECKED_IN' && event.type === 'TOURNAMENT' && (
+                          <Link to={`/me/registrations/${id}/tournament`} className="btn-soft">
+                            My tournament
+                          </Link>
+                        )}
+                        {canCancel && <button type="button" className="btn-soft btn-soft--danger" onClick={() => setCancelling(registration)}>
                           Cancel registration
-                        </button>
+                        </button>}
                       </div>
                     )}
                   </div>

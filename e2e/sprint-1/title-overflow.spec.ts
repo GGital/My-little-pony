@@ -80,13 +80,13 @@ test.describe('TEST-L6-56 (E2E) — 100-character title layout and seat info vis
       expect(scrollWidth, `no horizontal scroll on /events/:id at ${width}px`).toBeLessThanOrEqual(innerWidth)
 
       // 2. h1 title wraps within its container: scrollWidth <= clientWidth
-      const h1 = page.locator('.dhead h1')
+      const h1 = page.locator('.evd__title h1')
       await expect(h1).toBeVisible()
       const { h1ScrollWidth, h1ClientWidth } = await h1.evaluate(el => ({
         h1ScrollWidth: el.scrollWidth,
         h1ClientWidth: el.clientWidth,
       }))
-      expect(h1ScrollWidth, `.dhead h1 scrollWidth fits clientWidth at ${width}px`).toBeLessThanOrEqual(h1ClientWidth)
+      expect(h1ScrollWidth, `.evd__title h1 scrollWidth fits clientWidth at ${width}px`).toBeLessThanOrEqual(h1ClientWidth)
     })
   }
 })

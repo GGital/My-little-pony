@@ -1,0 +1,38 @@
+{
+  "id": "S3-03-R1",
+  "side": "after",
+  "action": "Quantum Cards opens /organizer/summary: the default range is the last 30 days up to today (Bangkok), where only EV-10 (Last Week's League Night) has started",
+  "expected": "From and To are 30 days up to today; \"Summary from … to …\": Events 1, Cancelled 0, Registrations 2, Check-ins 1, Average seats filled 25%, Attendance rate 50%; one event row, linked to its report; E-21 answers 200 with the same numbers",
+  "actual": {
+    "from": "2026-11-05",
+    "to": "2026-12-04",
+    "tables": [
+      {
+        "caption": "Summary from 2026-11-05 to 2026-12-04",
+        "rows": [
+          "Events: 1",
+          "Cancelled: 0",
+          "Registrations: 2",
+          "Check-ins: 1",
+          "Average seats filled: 25%",
+          "Attendance rate: 50%"
+        ]
+      },
+      {
+        "caption": "Events in this range",
+        "rows": [
+          "EVENT: STARTS: SEATS FILLED: ATTENDANCE RATE",
+          "Last Week's League Night: Fri 27 Nov 2026 · 19:13: 25%: 50%"
+        ]
+      }
+    ],
+    "e21": {
+      "status": 200,
+      "body": "{\"from\":\"2026-11-05\",\"to\":\"2026-12-04\",\"events\":1,\"cancelledEvents\":0,\"registrations\":2,\"checkIns\":1,\"averageFillRate\":0.25,\"attendanceRate\":0.5,\"rows\":[{\"id\":10,\"title\":\"Last Week's League Night\",\"startAt\":\"2026-11-27T12:13:51.286Z\",\"phase\":\"ENDED\",\"fillRate\":0.25,\"attendanceRate\":0.5}]}"
+    },
+    "eventLinks": 1
+  },
+  "time": "2026-12-04T12:13:53.680Z",
+  "commit": "13f5234",
+  "screenshot": "S3-03-R1-after.png"
+}

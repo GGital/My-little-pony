@@ -1,8 +1,8 @@
-import type { Prisma, PrismaClient, RegistrationStatus } from '@prisma/client'
+import type { EventType, Prisma, PrismaClient, RegistrationStatus } from '@prisma/client'
 import { now } from '../clock.js'
 import type { Actor } from './actor.js'
 import { ownedEventWhere } from './actor.js'
-import { checkInWindow, type CheckInWindow } from './attendance-rules.js'
+import { checkInWindow, eventPhase, type CheckInWindow, type EventPhase } from './attendance-rules.js'
 import { summarySelect, toSummary, type EventSummary } from './events.read.js'
 
 export type OrganizerRegistrationRow = {
@@ -23,6 +23,8 @@ export type EventRegistrationsResult = {
   event: {
     id: number
     title: string
+    /** Sprint 3 (S3-10): Door check-in links to the tournament page for a TOURNAMENT. */
+    type: EventType
     capacity: number
     registeredCount: number
     seatsRemaining: number
@@ -62,14 +64,19 @@ export const toOrganizerRow = (r: OrganizerRowRecord): OrganizerRegistrationRow 
  * Sorted startAt asc, then id asc (contracts §8 Feature-E).
  * Permissions: organizer only; the query is where organizerId = actor.id (BR-14).
  */
-export async function listOrganizerEvents(db: PrismaClient, actor: Actor): Promise<{ items: EventSummary[] }> {
+export async function listOrganizerEvents(db: PrismaClient, actor: Actor): Promise<{ items: (EventSummary & { phase: OrganizerPhase })[] }> {
   const events = await db.event.findMany({
     where: { organizerId: actor.id },
     orderBy: [{ startAt: 'asc' }, { id: 'asc' }],
     select: summarySelect,
   })
-  return { items: events.map(toSummary) }
+  // Sprint 3 Feature-Y (contracts §8a): each item says where it is on the server clock, so the Dashboard never compares times.
+  const at = now()
+  return { items: events.map((e) => ({ ...toSummary(e), phase: e.status === 'DRAFT' ? ('DRAFT' as const) : eventPhase(e, at) })) }
 }
+
+/** E-07 `phase`: a draft is DRAFT, otherwise the §0.1 phase (CANCELLED included). */
+export type OrganizerPhase = 'DRAFT' | EventPhase
 
 /**
  * E-08: lists registrations for an event owned by the signed-in organizer (contracts §12 Feature-I), the Door
@@ -87,6 +94,7 @@ export async function getOrganizerEventRegistrations(
     select: {
       id: true,
       title: true,
+      type: true,
       capacity: true,
       startAt: true,
       endAt: true,
@@ -108,6 +116,7 @@ export async function getOrganizerEventRegistrations(
     event: {
       id: event.id,
       title: event.title,
+      type: event.type,
       capacity: event.capacity,
       registeredCount,
       seatsRemaining,

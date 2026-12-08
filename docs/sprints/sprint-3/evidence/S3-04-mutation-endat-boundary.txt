@@ -1,0 +1,4 @@
+     × one millisecond before endAt it is still absent; at endAt it appears as ATTENDED; the upcoming one stays absent 18ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/sprint-3/history.api.test.ts > TEST-S-03 (I) · AC-S-03, NFR-11: upcoming and in-progress registrations are not history yet > one millisecond before endAt it is still absent; at endAt it appears as ATTENDED; the upcoming one stays absent
+      Tests  1 failed | 12 passed (13)

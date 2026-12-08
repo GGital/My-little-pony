@@ -1,0 +1,13 @@
+{
+  "id": "S3-D01-b",
+  "action": "JRN-01: Nok searches Find an Event, opens the event and presses REGISTER",
+  "expected": "\"You're in.\" and 1 / 8 seats",
+  "actual": {
+    "heading": "You're in.",
+    "seats": "SEATS\n1 / 8\n\n7 seats left\n\nPlayer names are private. Only the organizer of this event can see who registered.\n\nYou're in.\n\nYour seat at S3-D01 live check 11-29 13:11 is held. See you at the table.\n\nWHEN\nSun 29 Nov 2026 · 14:13\nWHERE\nQuantum Cards, Bangkok\nSEATS\n1 / 8 taken · 7 left\n\nCheck in at the counter when you arrive.\n\nSee it in My Events"
+  },
+  "url": "https://tcg-event-hub-932557875237.asia-southeast1.run.app/events/65",
+  "time": "2026-11-29T06:11:37.712Z",
+  "deployedCommit": "424eb6f2ce6b10caa2277b3b18506da74a342329",
+  "screenshot": "S3-D01-b-live.png"
+}
